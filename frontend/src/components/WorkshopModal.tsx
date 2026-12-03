@@ -39,6 +39,7 @@ export function WorkshopModal({
     if (open) {
       setTopic(recommendedTopic);
       setError(null);
+      setGenerated(null);
     }
   }, [open, recommendedTopic]);
 
@@ -59,7 +60,15 @@ export function WorkshopModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#1E242B]/55 backdrop-blur-[1px] flex items-center justify-center p-3">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="AI 动态加练工坊"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 bg-[#1E242B]/55 backdrop-blur-[1px] flex items-center justify-center p-3"
+    >
       <div className="pixel-card w-full max-w-xl max-h-[90vh] overflow-y-auto p-5 space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div>

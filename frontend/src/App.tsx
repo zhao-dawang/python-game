@@ -257,6 +257,8 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
     runSeqRef.current += 1;
     victoryShownForResultRef.current = null;
     setIsRunning(false);
+    setRobotMood("idle");
+    setRobotSpeech(null);
     handleCodeChange(activeLevel.starterCode);
     dispatchPlayback({ type: "RESET" });
   };
@@ -265,6 +267,14 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
     setEngineError(null);
     void runnerRef.current?.init().catch(() => {});
   };
+
+  // Blur editor when any modal/drawer opens so typing/Alt+A never leaks behind the backdrop
+  const anyModalOpen = levelModalOpen || workshopOpen || skillTreeOpen || victoryOpen;
+  useEffect(() => {
+    if (anyModalOpen && document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+  }, [anyModalOpen]);
 
   // Global keyboard shortcuts: Alt+A runs code; Escape closes any open modal/drawer
   useEffect(() => {
@@ -297,15 +307,15 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
         !e.metaKey &&
         (e.code === "KeyA" || e.key.toLowerCase() === "a")
       ) {
-        if (levelModalOpen || workshopOpen || skillTreeOpen || victoryOpen) return;
         e.preventDefault();
         e.stopPropagation();
+        if (anyModalOpen) return;
         void handleRun();
       }
     };
     window.addEventListener("keydown", onKeyDown, true);
     return () => window.removeEventListener("keydown", onKeyDown, true);
-  }, [handleRun, levelModalOpen, workshopOpen, skillTreeOpen, victoryOpen]);
+  }, [anyModalOpen, handleRun, levelModalOpen, workshopOpen, skillTreeOpen, victoryOpen]);
 
   const currentIdxInCurriculum = CURRICULUM_LEVELS.findIndex((l) => l.id === activeLevel.id);
   const nextCurriculumLevel =
@@ -410,7 +420,7 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
       </header>
 
       {/* Approach A Symmetric Layout: Left & Right columns stretch to exact matching height on desktop */}
-      <main className="flex-1 max-w-[1440px] w-full mx-auto p-3.5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start lg:items-stretch">
+      <main className="flex-1 max-w-[1440px] w-full mx-auto p-3.5 grid grid-cols-1 lg:grid-cols-12 gap-4 content-start lg:content-normal items-start lg:items-stretch">
         {/* Mobile Section Switcher */}
         <div className="grid grid-cols-4 lg:hidden gap-1.5">
           {(
@@ -438,7 +448,11 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
         </div>
 
         {/* LEFT PANE (7 cols): BIG Code Editor ON TOP + Compact Goals / Variable Boxes / Print Output */}
-        <section className="lg:col-span-7 space-y-3.5 min-w-0 flex flex-col">
+        <section
+          className={`lg:col-span-7 space-y-3.5 min-w-0 ${
+            mobileTab === "code" ? "flex flex-col" : "hidden lg:flex lg:flex-col"
+          }`}
+        >
           {/* TOP: Big Python 3 Code Editor Card (stretches on desktop to align cleanly with right pane) */}
           <div
             className={`pixel-card p-4 space-y-3 lg:flex-1 ${
@@ -600,7 +614,11 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
         </section>
 
         {/* RIGHT PANE (5 cols): Approach A — Compact Interactive Robot Stage ON TOP + 3-Beat Panel + AI Mentor */}
-        <section className="lg:col-span-5 space-y-3.5 min-w-0 flex flex-col">
+        <section
+          className={`lg:col-span-5 space-y-3.5 min-w-0 ${
+            mobileTab !== "code" ? "flex flex-col" : "hidden lg:flex lg:flex-col"
+          }`}
+        >
           {/* TOP OF RIGHT PANE: Interactive Pixel Robot Companion Stage */}
           <div
             className={`pixel-card overflow-hidden ${
@@ -819,16 +837,22 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
         open={skillTreeOpen}
         progress={progress}
         onImportProgress={(next) => {
+          runSeqRef.current += 1;
+          victoryShownForResultRef.current = null;
+          setIsRunning(false);
+          setRobotMood("idle");
+          setRobotSpeech(null);
+          setVictoryOpen(false);
           setProgress(next);
-          if (next.lastLevelId) {
-            const target = CURRICULUM_LEVELS.find((l) => l.id === next.lastLevelId);
-            if (target) {
-              setActiveLevel(target);
-              setCustomSource(null);
-              setCode(next.drafts[target.id] ?? target.starterCode);
-              dispatchPlayback({ type: "RESET" });
-            }
-          }
+          const target =
+            (next.lastLevelId
+              ? CURRICULUM_LEVELS.find((l) => l.id === next.lastLevelId)
+              : undefined) ??
+            (customSource === null ? activeLevel : CURRICULUM_LEVELS[0]);
+          setActiveLevel(target);
+          setCustomSource(null);
+          setCode(next.drafts[target.id] ?? target.starterCode);
+          dispatchPlayback({ type: "RESET" });
         }}
         onClose={() => setSkillTreeOpen(false)}
       />

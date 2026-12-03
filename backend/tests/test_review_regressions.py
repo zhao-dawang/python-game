@@ -44,6 +44,8 @@ def test_sandbox_blocks_module_leaks_frame_escapes_and_import_alias():
         "sum(1 for _ in range(100000000))\n",
         "x = 10 ** 10 ** 6\n",
         "x = pow(10, 1000000)\n",
+        'x = "{0.__globals__[sys].modules[os].name}".format(move)\n',
+        'x = "{m.__globals__}".format_map({"m": move})\n',
     ]
     for code in exploits:
         res = run_level(lv, code, max_ticks=200)

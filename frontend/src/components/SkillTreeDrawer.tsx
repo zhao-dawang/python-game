@@ -24,8 +24,10 @@ export function SkillTreeDrawer({
 
   const totalLevels = CURRICULUM_LEVELS.length;
   const maxStars = totalLevels * 3;
-  const totalCleared = Object.keys(progress.completed).length;
-  const totalStars = Object.values(progress.completed).reduce((acc, v) => acc + v.stars, 0);
+  const validIds = new Set(CURRICULUM_LEVELS.map((l) => l.id));
+  const validEntries = Object.entries(progress.completed).filter(([id]) => validIds.has(id));
+  const totalCleared = validEntries.length;
+  const totalStars = validEntries.reduce((acc, [, v]) => acc + v.stars, 0);
   const weakTopic = getRecommendedWeakTopic(progress);
 
   const handleExport = () => {
@@ -52,7 +54,15 @@ export function SkillTreeDrawer({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#1E242B]/55 backdrop-blur-[1px] flex justify-end">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="AI 应用开发 Python 能力图谱"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 bg-[#1E242B]/55 backdrop-blur-[1px] flex justify-end"
+    >
       <div className="w-full max-w-md bg-[#FFFDF8] border-l-2 border-[#1E242B] h-full overflow-y-auto p-5 space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">

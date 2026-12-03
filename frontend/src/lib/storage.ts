@@ -130,9 +130,10 @@ export function saveDraftCode(
   code: string,
   isCustom = false
 ): PlayerProgress {
+  if (isCustom) return progress;
   const next: PlayerProgress = {
     ...progress,
-    lastLevelId: isCustom ? progress.lastLevelId : levelId,
+    lastLevelId: levelId,
     drafts: { ...progress.drafts, [levelId]: code },
   };
   persistProgress(next);

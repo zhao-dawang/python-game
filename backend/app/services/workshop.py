@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import random
 import re
 import subprocess
@@ -125,6 +126,24 @@ def _run_level_isolated(
         "max_ticks=payload['max_ticks'], max_actions=payload['max_actions'])\n"
         "sys.stdout.write(json.dumps(res, ensure_ascii=False))\n"
     )
+    clean_env = {
+        k: v
+        for k, v in os.environ.items()
+        if k.upper()
+        in {
+            "PATH",
+            "SYSTEMROOT",
+            "WINDIR",
+            "TEMP",
+            "TMP",
+            "HOME",
+            "PYTHONPATH",
+            "PYTHONUTF8",
+            "LANG",
+            "LC_ALL",
+        }
+    }
+    clean_env["PYTHONUTF8"] = "1"
     proc = subprocess.run(
         [sys.executable, "-c", runner_script],
         input=json.dumps(
@@ -137,6 +156,7 @@ def _run_level_isolated(
             ensure_ascii=False,
         ),
         cwd=str(_BACKEND_DIR),
+        env=clean_env,
         capture_output=True,
         text=True,
         timeout=2.5,

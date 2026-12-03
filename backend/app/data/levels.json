@@ -6281,7 +6281,7 @@
     ],
     "starRule": {
       "requiredBadge": "has_try_except",
-      "tip": "30 关满星毕业！你已具备 AI 应用开发 Python 核心功底！"
+      "tip": "50 关满星毕业！你已具备 AI 应用开发 Python 核心功底！"
     },
     "syntaxCard": {
       "title": "完整 Agent Tool Calling 安全闭环",
@@ -6327,13 +6327,13 @@
     "offlineHints": {
       "lv1": "try/except 解析 JSON → 列表推导式过滤 tool in ALLOWED → executed = execute_tool_plan(safe) → print(len(executed))。",
       "lv2": "execute_tool_plan(safe) 会返回执行过的工具名列表，用 len(executed) 就能拿到数量 5。",
-      "lv3": "把前 7 章学到的全部功力串在一起就是这道毕业题！"
+      "lv3": "把前 9 章学到的全部功力串在一起就是这道毕业题！"
     },
     "aiMappingCard": {
-      "title": "30 关全通毕业！你已亲手写出完整 AI Agent 执行核",
+      "title": "50 关全通毕业！你已亲手写出完整 AI Agent 执行核",
       "gameCode": "executed = execute_tool_plan(safe)\nprint(len(executed))",
       "realAiCode": "for tc in msg.tool_calls:\n    if tc.function.name in TOOL_REGISTRY:\n        TOOL_REGISTRY[tc.function.name](**json.loads(tc.function.arguments))",
-      "takeaway": "从第 1 关 1 行 print(\"Hello\") 到 30 关亲手写 RAG 防幻觉与 Agent 调度核，你已经具备上手 AI 应用开发项目的实战 Python 能力！"
+      "takeaway": "从第 1 关 1 行 print(\"Hello\") 到 50 关亲手写 RAG 防幻觉与 Agent 调度核，你已经具备上手 AI 应用开发项目的实战 Python 能力！"
     },
     "quickSnippets": [
       "json.loads(raw_plan)",

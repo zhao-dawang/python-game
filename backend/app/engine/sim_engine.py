@@ -2,7 +2,7 @@
 
 Single source of truth shared between:
 1. Frontend Pyodide Web Worker (imported directly as raw text at Vite build time)
-2. Backend FastAPI server (imported directly to verify 18 curriculum levels and
+2. Backend FastAPI server (imported directly to verify 50 curriculum levels and
    deterministically gate AI-generated workshop levels)
 
 IMPORTANT: Standard library imports ONLY so this module runs identically in
@@ -102,6 +102,8 @@ FORBIDDEN_ATTRS = {
     "sys",
     "os",
     "builtins",
+    "format",
+    "format_map",
 }
 
 ALLOWED_DUNDER_ATTRS = {
@@ -1207,7 +1209,7 @@ def run_level(
         "say": say,
         "get_pos": get_pos,
         "get_energy": get_energy,
-        # Ch 3-6 Workshop & AI Dev APIs
+        # Ch 5-10 Workshop & AI Dev APIs
         "get_stock": get_stock,
         "deliver": deliver,
         "get_orders": get_orders,
