@@ -67,15 +67,11 @@ const workshopTheme = EditorView.theme(
   { dark: true }
 );
 
-import type { CommandCard } from "../types/game";
-
 interface CodeEditorProps {
   value: string;
   onChange: (next: string) => void;
   activeLine: number | null;
   onRunShortcut: () => void;
-  quickSnippets: string[];
-  commandCards?: CommandCard[];
 }
 
 export function CodeEditor({
@@ -83,8 +79,6 @@ export function CodeEditor({
   onChange,
   activeLine,
   onRunShortcut,
-  quickSnippets,
-  commandCards,
 }: CodeEditorProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const viewRef = useRef<EditorView | null>(null);
@@ -182,41 +176,21 @@ export function CodeEditor({
     <div className="flex flex-col flex-1 min-h-0">
       <div
         ref={containerRef}
-        className="flex-1 min-h-[280px] sm:min-h-[300px] rounded-lg overflow-hidden border-2 border-[#1E242B] bg-[#232A36]"
+        className="flex-1 min-h-[290px] sm:min-h-[320px] rounded-lg overflow-hidden border-2 border-[#1E242B] bg-[#232A36]"
       />
 
-      {/* Bilingual Command Chips (Python syntax + plain Chinese meaning) */}
-      <div className="mt-3 space-y-1.5">
-        <div className="text-xs font-bold text-[#555E6B]">
-          本关可用指令（点击直接插入代码，不用死记拼写）：
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {(commandCards && commandCards.length > 0
-            ? commandCards
-            : quickSnippets.map((s) => ({ code: s, zh: "" }))
-          ).map((item) => (
-            <button
-              key={item.code}
-              type="button"
-              onClick={() => insertSnippet(item.code)}
-              className="px-2.5 py-1.5 text-[13px] bg-[#FFFDF8] hover:bg-[#FDECC8] border-2 border-[#1E242B] rounded-lg cursor-pointer transition-colors flex items-center gap-1.5 shadow-[1px_1px_0_#1E242B]"
-            >
-              <span className="font-mono font-bold text-[#1E242B]">{item.code}</span>
-              {item.zh && (
-                <span className="text-xs text-[#4B5460] border-l border-[#1E242B]/25 pl-1.5">
-                  {item.zh}
-                </span>
-              )}
-            </button>
-          ))}
+      {/* Mobile-only symbol keys (desktop users type freely with zero spoiler chips) */}
+      <div className="mt-2 flex sm:hidden flex-wrap items-center gap-1.5">
+        {["    ", "()", '""', ":", "{}", "[]"].map((sym) => (
           <button
+            key={sym}
             type="button"
-            onClick={() => insertSnippet("    ")}
-            className="px-2.5 py-1.5 text-xs font-mono bg-[#EAE1CE] hover:bg-[#DFD2B8] border border-[#1E242B]/50 rounded-lg cursor-pointer sm:hidden"
+            onClick={() => insertSnippet(sym)}
+            className="px-2.5 py-1 text-xs font-mono bg-[#EAE1CE] border border-[#1E242B]/50 rounded-md cursor-pointer"
           >
-            ⇥ 缩进 4 格
+            {sym === "    " ? "⇥ 缩进" : sym}
           </button>
-        </div>
+        ))}
       </div>
     </div>
   );

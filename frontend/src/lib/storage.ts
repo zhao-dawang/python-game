@@ -1,6 +1,6 @@
 import type { PlayerProgress, WorkshopTopic } from "../types/game";
 
-export const STORAGE_KEY = "pybot_quest_progress_v1";
+export const STORAGE_KEY = "pybot_quest_progress_v2";
 
 const VALID_WORKSHOP_TOPICS = new Set<WorkshopTopic>([
   "variables_fstring",

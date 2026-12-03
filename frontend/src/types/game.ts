@@ -44,12 +44,20 @@ export interface LevelGoal {
   [key: string]: unknown;
 }
 
-export interface WalkthroughStep {
-  title: string;
-  instruction: string;
-  checkRegex: string | null;
-  insertHint: string | null;
-  replacePattern?: string | null;
+export interface BeatQuiz {
+  prompt: string;
+  code: string;
+  options: string[];
+  answerIndex: number;
+  explain: string;
+}
+
+export interface BeatDebugDrill {
+  prompt: string;
+  buggyCode: string;
+  options: string[];
+  answerIndex: number;
+  explain: string;
 }
 
 export interface CommandCard {
@@ -97,7 +105,8 @@ export interface LevelSpec {
     snippet: string;
     visualBoxes?: { name: string; value: string; kind: string }[];
   };
-  walkthrough?: WalkthroughStep[];
+  beat1Quiz?: BeatQuiz;
+  beat2Debug?: BeatDebugDrill;
   commandCards?: CommandCard[];
   offlineHints: {
     lv1: string;

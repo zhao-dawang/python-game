@@ -39,7 +39,7 @@ import {
 import { PythonRunner, type EngineStatus } from "./engine/pythonRunner";
 import { PixelStage } from "./components/PixelStage";
 import { CodeEditor } from "./components/CodeEditor";
-import { GuidedWalkthrough } from "./components/GuidedWalkthrough";
+import { ThreeBeatPanel } from "./components/ThreeBeatPanel";
 import { MentorDock } from "./components/MentorDock";
 import { WorkshopModal } from "./components/WorkshopModal";
 import { VictoryModal } from "./components/VictoryModal";
@@ -66,7 +66,6 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
 
   const [playback, dispatchPlayback] = useReducer(playbackReducer, initialPlaybackState);
   const [showCoords, setShowCoords] = useState(true);
-  const [showWalkthrough, setShowWalkthrough] = useState(true);
   const [stagePanelOpen, setStagePanelOpen] = useState(true);
   const [mobileTab, setMobileTab] = useState<"code" | "guide" | "stage" | "mentor">("code");
 
@@ -166,7 +165,6 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
       setCode(progress.drafts[level.id] ?? level.starterCode);
       dispatchPlayback({ type: "RESET" });
       setVictoryOpen(false);
-      setShowWalkthrough(true);
     },
     [progress.drafts]
   );
@@ -224,29 +222,6 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
     handleCodeChange(activeLevel.starterCode);
     dispatchPlayback({ type: "RESET" });
   };
-
-  const handleInsertStepHint = useCallback(
-    (snippet: string, replacePattern?: string | null) => {
-      setCode((prev) => {
-        let next: string;
-        if (replacePattern) {
-          const re = new RegExp(replacePattern);
-          if (re.test(prev)) {
-            next = prev.replace(re, snippet);
-          } else {
-            const trimmedEnd = prev.replace(/\s+$/, "");
-            next = trimmedEnd ? `${trimmedEnd}\n${snippet}\n` : `${snippet}\n`;
-          }
-        } else {
-          const trimmedEnd = prev.replace(/\s+$/, "");
-          next = trimmedEnd ? `${trimmedEnd}\n${snippet}\n` : `${snippet}\n`;
-        }
-        setProgress((p) => saveDraftCode(p, activeLevel.id, next));
-        return next;
-      });
-    },
-    [activeLevel.id]
-  );
 
   const handleRetryEngine = () => {
     setEngineError(null);
@@ -455,8 +430,6 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
               onChange={handleCodeChange}
               activeLine={activeExecLine}
               onRunShortcut={() => void handleRun()}
-              quickSnippets={activeLevel.quickSnippets}
-              commandCards={activeLevel.commandCards}
             />
           </div>
 
@@ -720,18 +693,12 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
           </div>
         </section>
 
-        {/* RIGHT PANE (5 cols): Step-by-Step Tutorial ON TOP + Socratic AI Mentor */}
+        {/* RIGHT PANE (5 cols): Duolingo 3-Beat Learning Panel + Collapsible Socratic AI Mentor */}
         <section className="lg:col-span-5 space-y-3.5 min-w-0 flex flex-col">
           <div className={mobileTab === "guide" ? "block" : "hidden lg:block"}>
-            <GuidedWalkthrough
+            <ThreeBeatPanel
               level={activeLevel}
-              code={code}
               hasPassedRun={Boolean(playback.result?.passed)}
-              expanded={showWalkthrough}
-              onToggleExpand={() => setShowWalkthrough((v) => !v)}
-              onInsertHint={handleInsertStepHint}
-              onRunNow={() => void handleRun()}
-              canRun={!isRunning && engineStatus === "ready"}
             />
           </div>
 
