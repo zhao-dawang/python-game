@@ -1,6 +1,22 @@
+---
+domain:
+- nlp
+tags:
+- python
+- ai-education
+- pyodide
+- fastapi
+sdk: docker
+app_port: 7860
+license: Apache License 2.0
+---
+
 # 星核工坊 · PyBot Quest
 
 > **在浏览器里运行真实 Python 的像素风星际机器人工坊闯关游戏 —— 从 0 基础玩通 Python，直通 AI 应用开发岗位能力。**
+
+在线体验（魔搭创空间，国内免翻墙）：https://www.modelscope.cn/studios/zyynoah/Python-Game
+GitHub 仓库：https://github.com/zhao-dawang/python-game
 
 ## 为什么做这个项目
 - **告别传统刷题的枯燥**：把 B 站主流零基础教程、哈佛 CS50P 核心与 **AI 应用开发岗位实战 Python 能力**，融进 **10 大章 50 个渐进式像素机器人闯关任务** 里；每关采用多邻国式 **「① 猜结果 → ② 找个茬 → ③ 自己写」三拍节奏**，拒绝长篇大论刷屏，并支持浏览器本地**断点续玩**。
