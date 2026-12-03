@@ -69,7 +69,8 @@
 .cm-editor {
   height: 100%;
   font-family: "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, monospace;
-  font-size: 13.5px;
+  font-size: 15.5px;
+  line-height: 1.65;
 }
 
 .cm-scroller {

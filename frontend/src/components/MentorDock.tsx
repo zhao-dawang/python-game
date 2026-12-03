@@ -90,12 +90,12 @@ export function MentorDock({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="w-full flex items-center justify-between px-3 py-2 bg-[#F2EBD9] hover:bg-[#EAE1CE] border-b border-[#1E242B]/15 text-left cursor-pointer"
+        className="w-full flex items-center justify-between px-4 py-2.5 bg-[#F2EBD9] hover:bg-[#EAE1CE] border-b border-[#1E242B]/15 text-left cursor-pointer"
       >
         <div className="flex items-center gap-2">
           <Bot className="w-4 h-4 text-[#1F9D8B]" />
           <span className="font-bold text-sm">小星 · 苏格拉底 AI 导师</span>
-          <span className="text-[11px] px-1.5 py-0.5 rounded bg-[#FFFDF8] border border-[#1E242B]/30 text-[#555E6B]">
+          <span className="text-xs px-2 py-0.5 rounded bg-[#FFFDF8] border border-[#1E242B]/30 text-[#4B5460]">
             {replyMode === "online" ? "在线模型" : "离线规则"} · 不直接剧透答案
           </span>
         </div>
@@ -103,9 +103,9 @@ export function MentorDock({
       </button>
 
       {open && (
-        <div className="p-3 space-y-2.5 bg-[#FFFDF8]">
+        <div className="p-3.5 space-y-3 bg-[#FFFDF8]">
           {/* 3-level progressive hint buttons */}
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-2">
             {(
               [
                 { lv: 1 as const, label: "Lv.1 给思路" },
@@ -118,13 +118,13 @@ export function MentorDock({
                 type="button"
                 disabled={loading}
                 onClick={() => void askMentor(btn.lv)}
-                className={`pixel-btn px-2.5 py-1 text-xs font-bold cursor-pointer flex items-center gap-1 ${
+                className={`pixel-btn px-3 py-1.5 text-xs font-bold cursor-pointer flex items-center gap-1 ${
                   activeTier === btn.lv && reply
                     ? "bg-[#E89B2D] text-[#1E242B]"
                     : "bg-[#F6F1E7] hover:bg-[#FDECC8]"
                 }`}
               >
-                <Sparkles className="w-3 h-3" />
+                <Sparkles className="w-3.5 h-3.5" />
                 {btn.label}
               </button>
             ))}
@@ -139,28 +139,28 @@ export function MentorDock({
               setQuestion("");
               void askMentor(activeTier, q);
             }}
-            className="flex gap-1.5"
+            className="flex gap-2"
           >
             <input
               type="text"
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
-              placeholder="卡壳了？直接问小星（如：range(5) 从几开始？报错啥意思？）"
-              className="flex-1 min-w-0 px-2.5 py-1.5 text-xs rounded-md border-2 border-[#1E242B]/60 bg-white focus:outline-none focus:border-[#1F9D8B]"
+              placeholder="卡壳了？直接问小星（如：变量为什么要加引号？报错啥意思？）"
+              className="flex-1 min-w-0 px-3 py-2 text-sm rounded-lg border-2 border-[#1E242B]/60 bg-white focus:outline-none focus:border-[#1F9D8B]"
             />
             <button
               type="submit"
               disabled={loading || !question.trim()}
-              className="pixel-btn px-3 py-1.5 bg-[#1F9D8B] text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
+              className="pixel-btn px-3.5 py-2 bg-[#1F9D8B] text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
             >
-              <Send className="w-3 h-3" />
+              <Send className="w-3.5 h-3.5" />
               提问
             </button>
           </form>
 
           {/* Mentor response well */}
           {(reply || loading) && (
-            <div className="rounded-lg border border-[#1E242B]/25 bg-[#FBF7EE] p-2.5 text-xs leading-relaxed whitespace-pre-wrap text-[#232A36] max-h-40 overflow-y-auto">
+            <div className="rounded-lg border-2 border-[#1E242B]/20 bg-[#FBF7EE] p-3 text-sm leading-relaxed whitespace-pre-wrap text-[#232A36] max-h-48 overflow-y-auto">
               {reply || "小星正在结合你的代码和报错思考引导思路..."}
             </div>
           )}

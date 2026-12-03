@@ -288,13 +288,13 @@ export function PixelStage({
       </div>
 
       {/* Live telemetry strip */}
-      <div className="w-full flex flex-wrap items-center justify-between gap-2 text-xs font-mono px-1">
+      <div className="w-full flex flex-wrap items-center justify-between gap-2 text-sm font-mono px-1">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="px-2 py-0.5 rounded bg-[#EAE1CE] border border-[#1E242B]/30">
+          <span className="px-2.5 py-1 rounded-md bg-[#EAE1CE] border border-[#1E242B]/30 font-semibold">
             坐标 ({botX}, {botY}) · 朝向 {botDir}
           </span>
           <span
-            className={`px-2 py-0.5 rounded border border-[#1E242B]/30 font-semibold ${
+            className={`px-2.5 py-1 rounded-md border border-[#1E242B]/30 font-bold ${
               botEnergy <= 20
                 ? "bg-[#DC5342]/15 text-[#DC5342]"
                 : "bg-[#1F9D8B]/15 text-[#146E61]"

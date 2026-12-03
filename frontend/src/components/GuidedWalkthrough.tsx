@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import {
+  ArrowLeft,
   BookOpen,
   CheckCircle2,
   ChevronDown,
@@ -36,18 +37,25 @@ function buildFallbackSteps(level: LevelSpec): WalkthroughStep[] {
       insertHint: null,
     },
     {
-      title: "第 3 步：点击「运行」验证通关",
-      instruction: "点左侧黄色「运行」按钮看小机器人按你的代码行动！",
+      title: "第 3 步：按 Alt+A 或点「运行」验证通关",
+      instruction: "运行后观察左侧舞台动画和下方变量盒子的实时变化！",
       checkRegex: null,
       insertHint: null,
     },
   ];
 }
 
+function stripCommentLines(code: string): string {
+  return code
+    .split("\n")
+    .map((line) => (line.trimStart().startsWith("#") ? "" : line))
+    .join("\n");
+}
+
 function stepMatchesCode(step: WalkthroughStep, code: string): boolean {
   if (!step.checkRegex) return false;
   try {
-    return new RegExp(step.checkRegex, "s").test(code);
+    return new RegExp(step.checkRegex, "s").test(stripCommentLines(code));
   } catch {
     return false;
   }
@@ -63,9 +71,10 @@ export function GuidedWalkthrough({
   onRunNow,
   canRun,
 }: GuidedWalkthroughProps) {
-  const steps = level.walkthrough && level.walkthrough.length > 0
-    ? level.walkthrough
-    : buildFallbackSteps(level);
+  const steps =
+    level.walkthrough && level.walkthrough.length > 0
+      ? level.walkthrough
+      : buildFallbackSteps(level);
 
   const stepStates = useMemo(() => {
     return steps.map((s, idx) => {
@@ -81,48 +90,73 @@ export function GuidedWalkthrough({
   }, [stepStates, steps.length]);
 
   const completedCount = stepStates.filter(Boolean).length;
+  const visualBoxes = level.syntaxCard.visualBoxes ?? [];
 
   return (
-    <div className="rounded-xl border-2 border-[#1E242B] bg-[#FBF7EE] overflow-hidden">
+    <div className="pixel-card overflow-hidden">
       {/* Header strip */}
       <button
         type="button"
         onClick={onToggleExpand}
-        className="w-full flex items-center justify-between gap-2 px-3 py-2 bg-[#FDECC8] hover:bg-[#FCE0A6] border-b border-[#1E242B]/20 text-left cursor-pointer"
+        className="w-full flex items-center justify-between gap-2 px-4 py-2.5 bg-[#FDECC8] hover:bg-[#FCE0A6] border-b-2 border-[#1E242B]/15 text-left cursor-pointer"
       >
         <div className="flex items-center gap-2 min-w-0">
           <Sparkles className="w-4 h-4 text-[#B86F0A] shrink-0" />
-          <span className="font-black text-xs text-[#1E242B] truncate">
+          <span className="font-black text-sm text-[#1E242B] truncate">
             小星手把手教学 · {level.syntaxCard.title}
           </span>
-          <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-[#FFFDF8] border border-[#1E242B]/30 shrink-0">
+          <span className="text-xs font-bold px-2 py-0.5 rounded bg-[#FFFDF8] border border-[#1E242B]/30 shrink-0">
             进度 {completedCount}/{steps.length}
           </span>
         </div>
-        <span className="text-[11px] font-bold text-[#555E6B] flex items-center gap-0.5 shrink-0">
+        <span className="text-xs font-bold text-[#4B5460] flex items-center gap-1 shrink-0">
           {expanded ? "收起教学" : "展开教学"}
-          {expanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+          {expanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
         </span>
       </button>
 
       {expanded && (
-        <div className="p-3 space-y-2.5">
-          {/* 10-second plain-Chinese syntax micro-lesson (always visible, zero jargon) */}
-          <div className="rounded-lg border border-[#1E242B]/20 bg-[#FFFDF8] p-2.5 space-y-1.5">
-            <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#146E61]">
-              <BookOpen className="w-3.5 h-3.5 shrink-0" />
+        <div className="p-4 space-y-3 bg-[#FBF7EE]">
+          {/* Plain-Chinese Micro-Lesson */}
+          <div className="rounded-xl border-2 border-[#1E242B]/15 bg-[#FFFDF8] p-3.5 space-y-2.5">
+            <div className="flex items-center gap-1.5 text-sm font-extrabold text-[#146E61]">
+              <BookOpen className="w-4 h-4 shrink-0" />
               <span>10 秒先懂这一关的新招</span>
             </div>
-            <p className="text-xs text-[#232A36] leading-relaxed">
+            <p className="text-sm text-[#232A36] leading-relaxed">
               {level.syntaxCard.plainZh}
             </p>
-            <pre className="rounded bg-[#232A36] text-[#F4EFE6] px-2.5 py-1.5 text-[11.5px] font-mono overflow-x-auto leading-relaxed">
+
+            {/* Visual Box Diagram (makes variables, print(), f-string immediately concrete!) */}
+            {visualBoxes.length > 0 && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5">
+                {visualBoxes.map((box) => (
+                  <div
+                    key={box.name}
+                    className="rounded-lg border-2 border-[#1E242B] bg-[#FBF7EE] p-2.5 space-y-1 shadow-[2px_2px_0_#1E242B]"
+                  >
+                    <div className="flex items-center gap-1.5 font-mono text-sm">
+                      <span className="px-2 py-0.5 rounded bg-[#1F9D8B] text-white font-bold">
+                        {box.name}
+                      </span>
+                      <ArrowLeft className="w-4 h-4 text-[#B86F0A] shrink-0" />
+                      <span className="px-2 py-0.5 rounded bg-[#FDECC8] text-[#1E242B] font-bold border border-[#1E242B]/30 truncate">
+                        {box.value}
+                      </span>
+                    </div>
+                    <div className="text-xs font-semibold text-[#4B5460]">{box.kind}</div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <pre className="rounded-lg bg-[#232A36] text-[#F4EFE6] px-3 py-2.5 text-[13.5px] font-mono overflow-x-auto leading-relaxed">
               {level.syntaxCard.snippet}
             </pre>
           </div>
 
-          {/* Interactive 3-step live tracker */}
-          <div className="space-y-1.5">
+          {/* Interactive 3-Step Live Tracker */}
+          <div className="space-y-2">
             {steps.map((step, idx) => {
               const done = stepStates[idx];
               const isCurrent = idx === activeStepIdx && !hasPassedRun;
@@ -131,21 +165,21 @@ export function GuidedWalkthrough({
               return (
                 <div
                   key={step.title}
-                  className={`rounded-lg border-2 p-2.5 transition-colors ${
+                  className={`rounded-xl border-2 p-3 transition-colors ${
                     done
-                      ? "border-[#1F9D8B] bg-[#D9F5EC]/60"
+                      ? "border-[#1F9D8B] bg-[#D9F5EC]/65"
                       : isCurrent
-                        ? "border-[#1E242B] bg-[#FDECC8]/75 shadow-[2px_2px_0_#1E242B]"
-                        : "border-[#1E242B]/15 bg-[#FFFDF8]/75 opacity-80"
+                        ? "border-[#1E242B] bg-[#FDECC8]/80 shadow-[2px_2px_0_#1E242B]"
+                        : "border-[#1E242B]/15 bg-[#FFFDF8] opacity-85"
                   }`}
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-start gap-2 min-w-0">
+                  <div className="flex items-start justify-between gap-2.5">
+                    <div className="flex items-start gap-2.5 min-w-0">
                       {done ? (
-                        <CheckCircle2 className="w-4 h-4 text-[#1F9D8B] shrink-0 mt-0.5" />
+                        <CheckCircle2 className="w-5 h-5 text-[#1F9D8B] shrink-0 mt-0.5" />
                       ) : (
                         <span
-                          className={`w-4 h-4 rounded-full text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5 border border-[#1E242B] ${
+                          className={`w-5 h-5 rounded-full text-xs font-black flex items-center justify-center shrink-0 mt-0.5 border-2 border-[#1E242B] ${
                             isCurrent ? "bg-[#E89B2D] text-[#1E242B]" : "bg-[#EAE1CE] text-[#555E6B]"
                           }`}
                         >
@@ -153,31 +187,30 @@ export function GuidedWalkthrough({
                         </span>
                       )}
                       <div className="min-w-0">
-                        <div className="text-xs font-extrabold text-[#1E242B] flex items-center gap-1.5">
+                        <div className="text-sm font-extrabold text-[#1E242B] flex flex-wrap items-center gap-1.5">
                           <span>{step.title}</span>
                           {isCurrent && (
-                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#E89B2D] text-[#1E242B] font-black">
+                            <span className="text-xs px-1.5 py-0.5 rounded bg-[#E89B2D] text-[#1E242B] font-black">
                               当前这一步
                             </span>
                           )}
                           {done && (
-                            <span className="text-[10px] text-[#146E61] font-bold">✓ 已完成</span>
+                            <span className="text-xs text-[#146E61] font-bold">✓ 已完成</span>
                           )}
                         </div>
-                        <p className="text-xs text-[#2E3640] mt-0.5 leading-relaxed">
+                        <p className="text-sm text-[#2E3640] mt-1 leading-relaxed">
                           {step.instruction}
                         </p>
                       </div>
                     </div>
 
-                    {/* Action helper right on the active step */}
                     {!done && step.insertHint && (
                       <button
                         type="button"
                         onClick={() => onInsertHint(step.insertHint!, step.replacePattern)}
-                        className="pixel-btn shrink-0 px-2 py-1 bg-[#FFFDF8] hover:bg-[#D9F5EC] text-[11px] font-bold flex items-center gap-1 cursor-pointer"
+                        className="pixel-btn shrink-0 px-2.5 py-1.5 bg-[#FFFDF8] hover:bg-[#D9F5EC] text-xs font-extrabold flex items-center gap-1 cursor-pointer"
                       >
-                        <Plus className="w-3 h-3" />
+                        <Plus className="w-3.5 h-3.5" />
                         填入本步
                       </button>
                     )}
@@ -187,9 +220,9 @@ export function GuidedWalkthrough({
                         type="button"
                         disabled={!canRun}
                         onClick={onRunNow}
-                        className="pixel-btn shrink-0 px-2.5 py-1 bg-[#E89B2D] text-[#1E242B] text-[11px] font-black flex items-center gap-1 cursor-pointer"
+                        className="pixel-btn shrink-0 px-3 py-1.5 bg-[#E89B2D] text-[#1E242B] text-xs font-black flex items-center gap-1 cursor-pointer"
                       >
-                        <Play className="w-3 h-3 fill-current" />
+                        <Play className="w-3.5 h-3.5 fill-current" />
                         立即运行
                       </button>
                     )}

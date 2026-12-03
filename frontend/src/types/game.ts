@@ -95,6 +95,7 @@ export interface LevelSpec {
     title: string;
     plainZh: string;
     snippet: string;
+    visualBoxes?: { name: string; value: string; kind: string }[];
   };
   walkthrough?: WalkthroughStep[];
   commandCards?: CommandCard[];

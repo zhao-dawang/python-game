@@ -26,18 +26,17 @@ beforeEach(() => {
 });
 
 describe("PyBot Quest App Workbench", () => {
-  it("renders level 1-1 workbench with open step-by-step guide, live auto-tick, bilingual command chips, and Mentor hint", async () => {
+  it("renders level 1-1 print() lesson, big editor on top, live auto-tick, and Mentor hint", async () => {
     render(<App disableAutoInitRunner />);
     expect(screen.getByText("星核工坊 · PyBot Quest")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "初次启动" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /第一行输出 print\(\)/ })).toBeInTheDocument();
 
-    // Guided walkthrough + 10-second plain-Chinese lesson are visible BY DEFAULT (no click needed!)
-    expect(screen.getByText(/函数就像遥控器按钮/)).toBeInTheDocument();
-    expect(screen.getByText(/第 1 步：再往前走 1 格/)).toBeInTheDocument();
-    expect(screen.getByText("往前走 1 格")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /运行 \(Alt\+A\)/ })).toBeInTheDocument();
+    // Guided walkthrough + print() micro-lesson visible BY DEFAULT
+    expect(screen.getByText(/第 1 步：写出你的第一行 print\(\) 输出/)).toBeInTheDocument();
+    expect(screen.getByText("输出一句文字")).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: /运行 \(Alt\+A\)/ }).length).toBeGreaterThanOrEqual(1);
 
-    // Clicking "填入本步" on step 1 inserts move() and auto-completes step 1!
+    // Clicking "填入本步" on step 1 inserts print("Hello, PyBot!") and auto-completes step 1
     const fillBtns = screen.getAllByRole("button", { name: /填入本步/ });
     fireEvent.click(fillBtns[0]);
     expect(screen.getByText("进度 1/3")).toBeInTheDocument();

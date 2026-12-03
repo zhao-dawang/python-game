@@ -662,8 +662,14 @@ def _evaluate_goals(
             substrings = goal.get("substrings")
             if substrings is None:
                 substrings = [goal.get("substring", "")]
-            all_said = "\n".join(state["speeches"])
+            all_said = "\n".join(state["speeches"] + state["stdout"])
             passed = all(str(s) in all_said for s in substrings)
+        elif gtype == "stdout_contains":
+            substrings = goal.get("substrings")
+            if substrings is None:
+                substrings = [goal.get("substring", "")]
+            all_out = "\n".join(state["stdout"])
+            passed = all(str(s) in all_out for s in substrings)
         elif gtype == "say_exact":
             passed = str(goal.get("text", "")) in state["speeches"]
         elif gtype == "energy_min":
@@ -1167,7 +1173,7 @@ def run_level(
         if len(state["stdout"]) < 200 and state["stdout_chars"] < 16000:
             state["stdout"].append(line)
             state["stdout_chars"] += len(line)
-        _push_frame("print", stdout_line=line)
+        _push_frame("print", stdout_line=line, speech=line[:32])
 
     def _safe_import(
         name: str,

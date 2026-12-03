@@ -4,12 +4,13 @@
     "chapter": 1,
     "chapterTitle": "唤醒星核",
     "order": 1,
-    "title": "初次启动",
-    "story": "星核工坊清晨通电！让刚醒来的小机器人 PyBot 向前走 2 格，拾起第一枚琥珀能量晶石。",
+    "title": "第一行输出 print()",
+    "story": "学 Python 的全世界第一课就是用 print() 输出文字！先用 print(\"Hello, PyBot!\") 唤醒小机器人，再让它前进 2 格拾取晶石。",
     "topic": "variables_fstring",
     "concepts": [
-      "函数调用",
-      "顺序执行"
+      "print() 输出",
+      "顺序执行",
+      "函数调用"
     ],
     "grid": {
       "width": 5,
@@ -46,13 +47,19 @@
       "beacons": []
     },
     "scenarioData": {},
-    "starterCode": "# 点击「运行」试试！下面只走了 1 格，再补两行就能拿到晶石\nmove()\n",
-    "referenceSolution": "move()\nmove()\ncollect()\n",
+    "starterCode": "# Python 第一课：用 print() 让机器人开口打招呼！\n# 第 1 步：先在下面写一行 print(\"Hello, PyBot!\")\n\nmove()\n",
+    "referenceSolution": "print(\"Hello, PyBot!\")\nmove()\nmove()\ncollect()\n",
     "goals": [
+      {
+        "id": "g0",
+        "type": "stdout_contains",
+        "substring": "Hello",
+        "label": "用 print() 输出包含 Hello 的唤醒语"
+      },
       {
         "id": "g1",
         "type": "collect_all",
-        "label": "拾取能量晶石 C-01"
+        "label": "前进 2 格并拾取能量晶石 C-01"
       }
     ],
     "starRule": {
@@ -60,48 +67,66 @@
       "tip": "完成动作即可点亮 3 星！"
     },
     "syntaxCard": {
-      "title": "函数调用与顺序执行",
-      "plainZh": "函数就像遥控器按钮，写上名字加括号 () 就会按下执行；Python 会像读故事书一样从上到下一行行执行。",
-      "snippet": "move()     # 向前走 1 格\nmove()     # 再走 1 格\ncollect()  # 拾取脚下的晶石"
+      "title": "print() 屏幕输出 + 顺序执行",
+      "plainZh": "print(\"文字\") 是 Python 最常用的输出指令：括号里用引号包住文字，机器人就会大声说出来并打印到左侧终端！写多行指令时，Python 会严格从上到下一行行执行。",
+      "snippet": "print(\"Hello, PyBot!\")  # 输出文字（必须加引号）\nmove()                  # 向前走 1 格\ncollect()               # 拾取脚下晶石",
+      "visualBoxes": [
+        {
+          "name": "print(...)",
+          "value": "\"Hello, PyBot!\"",
+          "kind": "把括号里的内容输出到终端和气泡"
+        },
+        {
+          "name": "顺序执行",
+          "value": "第 1 行 → 第 2 行 → 第 3 行",
+          "kind": "像读故事书一样从上往下逐行运行"
+        }
+      ]
     },
     "offlineHints": {
-      "lv1": "先数一数 PyBot 离右边的琥珀晶石隔了几格，走到晶石正上方后还要执行「拾取」动作哦。",
-      "lv2": "当前代码只调用了 1 次 move()，还差 1 步才能站到晶石上，站上去后再加一行 collect()。",
-      "lv3": "类比：向前走两步并打招呼可以写成：\nmove()\nmove()\nsay('你好')"
+      "lv1": "一共两件事：① 用 print(\"Hello, PyBot!\") 输出唤醒语；② 连续走 2 格站到晶石上再 collect()。",
+      "lv2": "检查引号是不是英文双引号 \"\"，以及有没有写够 2 次 move() 再加 collect()。",
+      "lv3": "类比：先打招呼再走两步：\nprint(\"Hello\")\nmove()\nmove()"
     },
     "aiMappingCard": {
-      "title": "函数调用 = 调用大模型 API 的最小单位",
-      "gameCode": "move()\ncollect()",
-      "realAiCode": "response = client.chat.completions.create(...)\nprint(response.choices[0].message.content)",
-      "takeaway": "AI 应用开发里每一步（调模型、查知识库、存结果）本质都是按顺序调用一个个函数。"
+      "title": "print() = 开发和调试 AI 程序最常用的“透视镜”",
+      "gameCode": "print(\"Hello, PyBot!\")\nmove()\ncollect()",
+      "realAiCode": "reply = client.chat.completions.create(...)\nprint(reply.choices[0].message.content)",
+      "takeaway": "无论以后写多复杂的 AI 应用，print() 永远是你查看大模型返回结果和排查 Bug 的第一把武器。"
     },
     "quickSnippets": [
+      "print(\"Hello, PyBot!\")",
       "move()",
-      "collect()",
-      "turn_left()",
-      "turn_right()"
+      "collect()"
     ],
     "walkthrough": [
       {
-        "title": "第 1 步：再往前走 1 格",
-        "instruction": "小机器人离晶石隔了 2 格，编辑器里已有第 1 行 move()。请在第 2 行再写一行 move()（或直接点右边的「填入本步」）。",
-        "checkRegex": "(?:move\\s*\\(\\s*\\).*?move\\s*\\(\\s*\\)|move\\s*\\(\\s*2\\s*\\))",
-        "insertHint": "move()"
+        "title": "第 1 步：写出你的第一行 print() 输出",
+        "instruction": "在编辑器里写 print(\"Hello, PyBot!\")（注意引号和括号都是英文符号），唤醒小机器人！",
+        "checkRegex": "print\\s*\\(\\s*[\\\"'].*Hello.*[\\\"']\\s*\\)",
+        "insertHint": "print(\"Hello, PyBot!\")",
+        "replacePattern": "# 第 1 步：先在下面写一行 print\\(\\\"Hello, PyBot!\\\"\\)"
       },
       {
-        "title": "第 2 步：拾起脚下晶石",
-        "instruction": "走到晶石正上方后，再换一行写 collect()，告诉小机器人把晶石收进背包。",
-        "checkRegex": "collect\\s*\\(\\s*\\)",
-        "insertHint": "collect()"
+        "title": "第 2 步：再往前走 1 格并拾起晶石",
+        "instruction": "起点离晶石隔 2 格，下面已有 1 行 move()，再补一行 move() 和一行 collect()。",
+        "checkRegex": "(?:move\\s*\\(\\s*\\).*?move\\s*\\(\\s*\\)|move\\s*\\(\\s*2\\s*\\)).*?collect\\s*\\(\\s*\\)",
+        "insertHint": "move()\ncollect()",
+        "replacePattern": null
       },
       {
-        "title": "第 3 步：点击「运行」看效果！",
-        "instruction": "点左侧黄色「运行 (Alt+A)」按钮（或直接按 Alt+A），观察代码逐行高亮、小机器人前进并收走晶石！",
+        "title": "第 3 步：按 Alt+A（或点运行）看输出与动画！",
+        "instruction": "运行后注意看左边：机器人头顶会冒出你的 print() 气泡，下方终端也会打印出来！",
         "checkRegex": null,
-        "insertHint": null
+        "insertHint": null,
+        "replacePattern": null
       }
     ],
     "commandCards": [
+      {
+        "code": "print(\"Hello, PyBot!\")",
+        "zh": "输出一句文字"
+      },
       {
         "code": "move()",
         "zh": "往前走 1 格"
@@ -109,14 +134,6 @@
       {
         "code": "collect()",
         "zh": "捡脚下晶石"
-      },
-      {
-        "code": "turn_left()",
-        "zh": "左转 90°"
-      },
-      {
-        "code": "turn_right()",
-        "zh": "右转 90°"
       }
     ]
   },
@@ -125,13 +142,13 @@
     "chapter": 1,
     "chapterTitle": "唤醒星核",
     "order": 2,
-    "title": "能量变量",
-    "story": "晶石在前方 3 格处。这次先用变量记住步数 steps 和代号 tag，驱动 PyBot 移动、采集并喊出代号。",
+    "title": "彻底搞懂变量（装数据的盒子）",
+    "story": "如果每次都手写数字和名字，改起来太累！这关学会用「变量」把步数 3 和机器人名字存进带标签的盒子里，再用它们输出并拿晶石。",
     "topic": "variables_fstring",
     "concepts": [
-      "变量",
-      "int 与 str 类型",
-      "传参"
+      "变量赋值 =",
+      "数字 int 不加引号",
+      "文字 str 必须加引号"
     ],
     "grid": {
       "width": 6,
@@ -168,19 +185,19 @@
       "beacons": []
     },
     "scenarioData": {},
-    "starterCode": "# 把步数和名字存进变量（就像贴好标签的收纳盒）\nsteps = 1\ntag = \"PYBOT\"\n\nmove(steps)\n",
-    "referenceSolution": "steps = 3\ntag = \"PYBOT\"\nmove(steps)\ncollect()\nsay(tag)\n",
+    "starterCode": "# 【核心规律】变量名 = 值（意思是：把右边的数据装进左边的盒子里）\n# 数字不用加引号，文字必须加双引号！\nsteps = 1\nbot_name = \"\"\n\nprint(bot_name)\nmove(steps)\n",
+    "referenceSolution": "steps = 3\nbot_name = \"星核1号\"\n\nprint(bot_name)\nmove(steps)\ncollect()\n",
     "goals": [
       {
         "id": "g1",
-        "type": "collect_all",
-        "label": "采集晶石 C-02"
+        "type": "stdout_contains",
+        "substring": "星核1号",
+        "label": "给文字变量 bot_name 赋值 \"星核1号\" 并 print() 出来"
       },
       {
         "id": "g2",
-        "type": "say_contains",
-        "substring": "PYBOT",
-        "label": "用 say() 播报代号 PYBOT"
+        "type": "collect_all",
+        "label": "把数字变量 steps 改为 3，走到晶石处并 collect()"
       }
     ],
     "starRule": {
@@ -188,64 +205,78 @@
       "tip": "善用变量把数字和文字存起来！"
     },
     "syntaxCard": {
-      "title": "变量（带标签的收纳盒）",
-      "plainZh": "用等号 = 把数字（int）或文字（str，必须加引号）装进变量里，后面就能直接传给 move(steps) 或 say(tag)。",
-      "snippet": "steps = 3          # 整数不用加引号\ntag = \"PYBOT\"      # 字符串必须加引号\nmove(steps)"
+      "title": "变量 = 给数据贴标签的收纳盒",
+      "plainZh": "在 Python 里，等号 = 不是数学的“等于”，而是“装进去”！左边是盒子名字，右边是要装的数据。记住唯一铁律：数字（如 3）直接写、不加引号；文字（如 \"星核1号\"）必须用引号包起来！建好后，左边「变量盒子」面板会实时显示每个盒子里装了啥。",
+      "snippet": "steps = 3             # 把数字 3 装进 steps 盒子（不加引号）\nbot_name = \"星核1号\"   # 把文字装进 bot_name 盒子（必须加引号）\nprint(bot_name)       # 拿出盒子里的文字打印出来\nmove(steps)           # 拿出盒子里的数字 3，往前走 3 格",
+      "visualBoxes": [
+        {
+          "name": "steps",
+          "value": "3",
+          "kind": "整数 (int) · 直接写数字，不加引号"
+        },
+        {
+          "name": "bot_name",
+          "value": "\"星核1号\"",
+          "kind": "字符串 (str) · 文字必须加英文引号"
+        }
+      ]
     },
     "offlineHints": {
-      "lv1": "看看晶石距离起点是几格，修改 steps 变量的值，别忘了拾取晶石和用 say() 喊出代号。",
-      "lv2": "起点在 x=1，晶石在 x=4，所以 steps 应该是 3；走过去后补上 collect() 和 say(tag)。",
-      "lv3": "类比：把次数和口令装进变量再使用：\ncount = 2\nmsg = \"READY\"\nmove(count)\nsay(msg)"
+      "lv1": "只需要改两行、加一行：steps 改成 3，bot_name 改成 \"星核1号\"，最后一行加上 collect()。",
+      "lv2": "如果报 NameError，通常是文字忘了加引号！记住：数字 3 不加引号，文字 \"星核1号\" 必须加引号。",
+      "lv3": "类比：装一个数字和一个名字再打印：\ncount = 2\npet = \"小猫\"\nprint(pet)\nmove(count)"
     },
     "aiMappingCard": {
-      "title": "变量配置 = 大模型参数与配置管理",
-      "gameCode": "steps = 3\ntag = \"PYBOT\"\nmove(steps)",
-      "realAiCode": "model_name = \"deepseek-chat\"\ntemperature = 0.2\nmax_tokens = 1024",
-      "takeaway": "真实 AI 服务不会把参数写死在调用里，都会先用清晰变量管理模型名、温度和超时时间。"
+      "title": "变量 = 管理大模型的名字、温度和 Token 上限",
+      "gameCode": "steps = 3\nbot_name = \"星核1号\"\nmove(steps)",
+      "realAiCode": "model_name = \"deepseek-chat\"   # 文字变量（加引号）\nmax_tokens = 1024              # 数字变量（不加引号）",
+      "takeaway": "真实 AI 项目里，模型名称、接口地址、温度参数全都是这样装进变量里统一管理，改一处全局生效。"
     },
     "quickSnippets": [
       "steps = 3",
-      "move(steps)",
-      "collect()",
-      "say(tag)"
+      "bot_name = \"星核1号\"",
+      "print(bot_name)",
+      "collect()"
     ],
     "walkthrough": [
       {
-        "title": "第 1 步：把步数变量改成 3",
-        "instruction": "数一下起点 (1,1) 到晶石 (4,1) 隔了 3 格。把第 2 行的 steps = 1 改成 steps = 3。",
-        "checkRegex": "steps\\s*=\\s*3",
+        "title": "第 1 步：把数字盒子 steps 从 1 改成 3",
+        "instruction": "起点 (1,1) 到晶石 (4,1) 隔了 3 格。把第 3 行的 steps = 1 改成 steps = 3（数字不加引号），这样下面 move(steps) 就会自动走 3 格！",
+        "checkRegex": "steps\\s*=\\s*3\\b",
         "insertHint": "steps = 3",
         "replacePattern": "steps\\s*=\\s*1"
       },
       {
-        "title": "第 2 步：走到后采集晶石",
-        "instruction": "move(steps) 会自动按变量走 3 格，在它下面补一行 collect() 拾取晶石。",
-        "checkRegex": "collect\\s*\\(\\s*\\)",
-        "insertHint": "collect()"
+        "title": "第 2 步：给文字盒子 bot_name 装进 \"星核1号\"",
+        "instruction": "把第 4 行的 bot_name = \"\" 改成 bot_name = \"星核1号\"（文字必须加引号），下面 print(bot_name) 就会自动把盒子里的名字喊出来！",
+        "checkRegex": "bot_name\\s*=\\s*[\\\"']星核1号[\\\"']",
+        "insertHint": "bot_name = \"星核1号\"",
+        "replacePattern": "bot_name\\s*=\\s*\\\"\\\""
       },
       {
-        "title": "第 3 步：喊出代号变量",
-        "instruction": "最后加一行 say(tag)，让小机器人把变量 tag 里存的 \"PYBOT\" 播报出来，再点「运行」！",
-        "checkRegex": "say\\s*\\(\\s*tag\\s*\\)",
-        "insertHint": "say(tag)"
+        "title": "第 3 步：在最后补上 collect() 并按 Alt+A 运行",
+        "instruction": "走完 3 格站到晶石上后，在最后一行写 collect()。运行后看左边「变量盒子」里实时出现的 steps 和 bot_name！",
+        "checkRegex": "collect\\s*\\(\\s*\\)",
+        "insertHint": "collect()",
+        "replacePattern": null
       }
     ],
     "commandCards": [
       {
         "code": "steps = 3",
-        "zh": "把数字 3 存进变量"
+        "zh": "把数字 3 装进 steps"
       },
       {
-        "code": "move(steps)",
-        "zh": "按变量值走多格"
+        "code": "bot_name = \"星核1号\"",
+        "zh": "把文字装进 bot_name"
+      },
+      {
+        "code": "print(bot_name)",
+        "zh": "打印变量里的内容"
       },
       {
         "code": "collect()",
         "zh": "捡脚下晶石"
-      },
-      {
-        "code": "say(tag)",
-        "zh": "喊出变量文字"
       }
     ]
   },
@@ -254,12 +285,12 @@
     "chapter": 1,
     "chapterTitle": "唤醒星核",
     "order": 3,
-    "title": "星核播报 f-string",
-    "story": "中控台需要一份格式化简报！采集晶石后，用 f-string 把晶石编号和当前电量拼成一句话发给中控台。",
+    "title": "f-string 模板输出",
+    "story": "已经学会了 print() 和变量，怎么把多个变量漂亮地拼进同一句话里？用 Python 最爽的 f-string，一键把晶石编号和电量拼成简报打印出来！",
     "topic": "variables_fstring",
     "concepts": [
-      "f-string 格式化",
-      "返回值变量"
+      "f-string 模板拼接",
+      "print(f\"...\")"
     ],
     "grid": {
       "width": 5,
@@ -296,8 +327,8 @@
       "beacons": []
     },
     "scenarioData": {},
-    "starterCode": "move(2)\nitem = collect()\nenergy = get_energy()\n\n# 用 f\"...\" 拼出包含 item['id'] 和 energy 的播报，再调用 say()\n",
-    "referenceSolution": "move(2)\nitem = collect()\nenergy = get_energy()\nreport = f\"已采集:{item['id']}, 剩余电量:{energy}\"\nsay(report)\n",
+    "starterCode": "move(2)\nitem = collect()\nenergy = get_energy()\n\n# 引号前面加字母 f，就能把变量直接塞进花括号 {} 里：\n# 补全下面这行，把 item['id'] 和 energy 填进去并打印出来\nprint(f\"\")\n",
+    "referenceSolution": "move(2)\nitem = collect()\nenergy = get_energy()\nreport = f\"已采集:{item['id']}, 剩余电量:{energy}\"\nprint(report)\n",
     "goals": [
       {
         "id": "g1",
@@ -311,7 +342,7 @@
           "CORE-9",
           "96"
         ],
-        "label": "播报中同时包含 CORE-9 与剩余电量 96"
+        "label": "用 f-string 输出同时包含 CORE-9 与电量 96 的简报"
       }
     ],
     "starRule": {
@@ -319,9 +350,21 @@
       "tip": "用 f\"...{变量}...\" 语法拼接字符串即可点亮 3 星！"
     },
     "syntaxCard": {
-      "title": "f-string（Prompt 拼接神器）",
-      "plainZh": "在引号前写一个字母 f，就能在花括号 {} 里直接塞变量，Python 会自动把变量值填进去。",
-      "snippet": "name = \"星核\"\npower = 96\nsay(f\"目标:{name}, 电量:{power}\")"
+      "title": "f-string（往句子里挖空填变量）",
+      "plainZh": "在字符串引号前面写一个小写字母 f，句子里的花括号 {变量名} 就像填空题的空格，运行的时候 Python 会自动把盒子里的值填进去！",
+      "snippet": "name = \"CORE-9\"\nenergy = 96\nprint(f\"已采集:{name}, 剩余电量:{energy}\")\n# 输出结果：已采集:CORE-9, 剩余电量:96",
+      "visualBoxes": [
+        {
+          "name": "f\"...\"",
+          "value": "模板开关",
+          "kind": "引号前加 f 才会开启花括号自动替换"
+        },
+        {
+          "name": "{energy}",
+          "value": "96",
+          "kind": "花括号里写变量名，运行时自动变成变量的值"
+        }
+      ]
     },
     "offlineHints": {
       "lv1": "item['id'] 里存着晶石编号 'CORE-9'，energy 里存着剩余电量，把它们塞进 f\"...\" 里再传给 say()。",
@@ -341,32 +384,31 @@
     ],
     "walkthrough": [
       {
-        "title": "第 1 步：看懂上面已准备好的两个变量",
-        "instruction": "前 3 行已经帮你走过去采集并拿到了 item（里面有 item['id']）和 energy（当前电量 96）。",
+        "title": "第 1 步：看懂上面两个现成变量",
+        "instruction": "前 3 行已经帮你拿到晶石信息 item（编号在 item['id'] 里）和剩余电量 energy（96）。",
         "checkRegex": "energy\\s*=\\s*get_energy\\(\\)",
-        "insertHint": null
+        "insertHint": null,
+        "replacePattern": null
       },
       {
-        "title": "第 2 步：用 f-string 拼出一句播报",
-        "instruction": "引号前加字母 f，花括号 {} 里塞变量：report = f\"已采集:{item['id']}, 剩余电量:{energy}\"。",
+        "title": "第 2 步：往 f\"...\" 的花括号里填变量",
+        "instruction": "把 print(f\"\") 改成 print(f\"已采集:{item['id']}, 剩余电量:{energy}\")。",
         "checkRegex": "f[\\\"'].*\\{.*item\\[[\\\"']id[\\\"']\\].*\\}.*\\{.*energy.*\\}.*[\\\"']",
-        "insertHint": "report = f\"已采集:{item['id']}, 剩余电量:{energy}\""
+        "insertHint": "print(f\"已采集:{item['id']}, 剩余电量:{energy}\")",
+        "replacePattern": "print\\(f\\\"\\\"\\)"
       },
       {
-        "title": "第 3 步：调用 say(report) 发给中控",
-        "instruction": "最后加一行 say(report) 让机器人头顶弹出气泡，点「运行」看 Prompt 拼接效果！",
-        "checkRegex": "say\\s*\\(",
-        "insertHint": "say(report)"
+        "title": "第 3 步：按 Alt+A 运行看自动填空效果！",
+        "instruction": "运行后看左边终端和气泡：{item['id']} 自动变成了 CORE-9，{energy} 自动变成了 96！",
+        "checkRegex": "(?:print|say)\\s*\\(",
+        "insertHint": null,
+        "replacePattern": null
       }
     ],
     "commandCards": [
       {
-        "code": "f\"已采集:{item['id']}, 电量:{energy}\"",
-        "zh": "f-string 填变量"
-      },
-      {
-        "code": "say(report)",
-        "zh": "播报气泡给中控"
+        "code": "print(f\"已采集:{item['id']}, 剩余电量:{energy}\")",
+        "zh": "f-string 拼接变量并输出"
       },
       {
         "code": "get_energy()",
