@@ -158,8 +158,11 @@ export function CodeEditor({
       return;
     }
     const pos = view.state.selection.main.head;
-    const needNewline = pos > 0 && view.state.doc.sliceString(pos - 1, pos) !== "\n" && snippet.includes("(");
-    const text = needNewline ? `\n${snippet}` : snippet;
+    const line = view.state.doc.lineAt(pos);
+    const beforeCursor = line.text.slice(0, pos - line.from);
+    const indent = beforeCursor.match(/^\s*/)?.[0] ?? "";
+    const needNewline = beforeCursor.trim().length > 0 && snippet.includes("(");
+    const text = needNewline ? `\n${indent}${snippet}` : snippet;
     view.dispatch({
       changes: { from: pos, to: pos, insert: text },
       selection: { anchor: pos + text.length },

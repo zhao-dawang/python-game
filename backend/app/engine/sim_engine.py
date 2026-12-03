@@ -16,6 +16,7 @@ import copy
 import json
 import math
 import re
+import reprlib
 import sys
 import types
 from typing import Any
@@ -58,9 +59,9 @@ class PyBotActionError(PyBotError):
 # Sandbox security policy & AST instrumentation
 # ---------------------------------------------------------------------------
 
-ALLOWED_IMPORTS = {"json", "math", "re", "typing", "collections"}
+ALLOWED_IMPORTS = {"json", "math", "re", "typing"}
 
-FORBIDDEN_CALLS = {
+FORBIDDEN_NAMES = {
     "eval",
     "exec",
     "compile",
@@ -77,6 +78,30 @@ FORBIDDEN_CALLS = {
     "delattr",
     "memoryview",
     "help",
+}
+
+FORBIDDEN_ATTRS = {
+    "gi_frame",
+    "gi_code",
+    "gi_yieldfrom",
+    "cr_frame",
+    "cr_code",
+    "ag_frame",
+    "ag_code",
+    "f_back",
+    "f_globals",
+    "f_builtins",
+    "f_locals",
+    "f_code",
+    "tb_frame",
+    "tb_next",
+    "func_globals",
+    "func_code",
+    "codecs",
+    "enum",
+    "sys",
+    "os",
+    "builtins",
 }
 
 ALLOWED_DUNDER_ATTRS = {
@@ -97,6 +122,45 @@ DIR_DELTAS = {
     "S": (0, 1),
     "W": (-1, 0),
 }
+
+
+def _build_safe_modules() -> dict[str, Any]:
+    """Expose minimal safe namespaces instead of raw stdlib modules (prevents .sys/.codecs/.enum leaks)."""
+    safe_json = types.SimpleNamespace(
+        loads=json.loads,
+        dumps=json.dumps,
+        JSONDecodeError=json.JSONDecodeError,
+    )
+    safe_math = types.SimpleNamespace(
+        sqrt=math.sqrt,
+        floor=math.floor,
+        ceil=math.ceil,
+        fabs=math.fabs,
+        pi=math.pi,
+        e=math.e,
+    )
+    safe_re = types.SimpleNamespace(
+        search=re.search,
+        match=re.match,
+        findall=re.findall,
+        sub=re.sub,
+        split=re.split,
+        IGNORECASE=re.IGNORECASE,
+    )
+    safe_typing = types.SimpleNamespace(
+        Any=Any,
+        List=list,
+        Dict=dict,
+        Tuple=tuple,
+        Set=set,
+        Optional=Any,
+    )
+    return {
+        "json": safe_json,
+        "math": safe_math,
+        "re": safe_re,
+        "typing": safe_typing,
+    }
 
 
 class _SafetyAndBadgeVisitor(ast.NodeVisitor):
@@ -133,19 +197,29 @@ class _SafetyAndBadgeVisitor(ast.NodeVisitor):
             )
         self.generic_visit(node)
 
+    def visit_Name(self, node: ast.Name) -> None:
+        if node.id in FORBIDDEN_NAMES:
+            raise PyBotSecurityError(
+                f"沙箱安全拦截：出于安全保护，禁止引用内置符号 '{node.id}'"
+            )
+        self.generic_visit(node)
+
     def visit_Call(self, node: ast.Call) -> None:
-        if isinstance(node.func, ast.Name) and node.func.id in FORBIDDEN_CALLS:
+        if isinstance(node.func, ast.Name) and node.func.id in FORBIDDEN_NAMES:
             raise PyBotSecurityError(
                 f"沙箱安全拦截：出于安全保护，禁止调用内置函数 '{node.func.id}()'"
             )
         self.generic_visit(node)
 
     def visit_Attribute(self, node: ast.Attribute) -> None:
-        if node.attr.startswith("__") and node.attr.endswith("__"):
-            if node.attr not in ALLOWED_DUNDER_ATTRS:
-                raise PyBotSecurityError(
-                    f"沙箱安全拦截：禁止访问受保护内部属性 '{node.attr}'"
-                )
+        if node.attr in FORBIDDEN_ATTRS:
+            raise PyBotSecurityError(
+                f"沙箱安全拦截：禁止访问受保护内部属性 '{node.attr}'"
+            )
+        if node.attr.startswith("_") and node.attr not in ALLOWED_DUNDER_ATTRS:
+            raise PyBotSecurityError(
+                f"沙箱安全拦截：禁止访问私有或受保护属性 '{node.attr}'"
+            )
         self.generic_visit(node)
 
     def visit_For(self, node: ast.For) -> None:
@@ -204,9 +278,9 @@ class _SafetyAndBadgeVisitor(ast.NodeVisitor):
 
 
 class _LoopTickInstrumenter(ast.NodeTransformer):
-    """Injects `_pybot_tick(lineno)` into every loop to prevent infinite loops."""
+    """Injects loop/comprehension tick guards and wraps `**` to block CPU/RAM DoS."""
 
-    def _make_tick(self, lineno: int) -> ast.Expr:
+    def _make_tick_stmt(self, lineno: int) -> ast.Expr:
         call = ast.Expr(
             value=ast.Call(
                 func=ast.Name(id="_pybot_tick", ctx=ast.Load()),
@@ -218,22 +292,69 @@ class _LoopTickInstrumenter(ast.NodeTransformer):
         call.col_offset = 0
         return call
 
+    def _make_tick_expr(self, lineno: int) -> ast.Call:
+        call = ast.Call(
+            func=ast.Name(id="_pybot_tick_expr", ctx=ast.Load()),
+            args=[ast.Constant(value=lineno)],
+            keywords=[],
+        )
+        call.lineno = lineno
+        call.col_offset = 0
+        return call
+
+    def _guard_generators(self, generators: list[ast.comprehension], lineno: int) -> None:
+        for gen in generators:
+            gen.ifs.insert(0, self._make_tick_expr(lineno))
+
     def visit_For(self, node: ast.For) -> ast.AST:
         self.generic_visit(node)
-        node.body.insert(0, self._make_tick(getattr(node, "lineno", 1)))
+        node.body.insert(0, self._make_tick_stmt(getattr(node, "lineno", 1)))
         return node
 
     def visit_While(self, node: ast.While) -> ast.AST:
         self.generic_visit(node)
-        node.body.insert(0, self._make_tick(getattr(node, "lineno", 1)))
+        node.body.insert(0, self._make_tick_stmt(getattr(node, "lineno", 1)))
+        return node
+
+    def visit_ListComp(self, node: ast.ListComp) -> ast.AST:
+        self.generic_visit(node)
+        self._guard_generators(node.generators, getattr(node, "lineno", 1))
+        return node
+
+    def visit_DictComp(self, node: ast.DictComp) -> ast.AST:
+        self.generic_visit(node)
+        self._guard_generators(node.generators, getattr(node, "lineno", 1))
+        return node
+
+    def visit_SetComp(self, node: ast.SetComp) -> ast.AST:
+        self.generic_visit(node)
+        self._guard_generators(node.generators, getattr(node, "lineno", 1))
+        return node
+
+    def visit_GeneratorExp(self, node: ast.GeneratorExp) -> ast.AST:
+        self.generic_visit(node)
+        self._guard_generators(node.generators, getattr(node, "lineno", 1))
+        return node
+
+    def visit_BinOp(self, node: ast.BinOp) -> ast.AST:
+        self.generic_visit(node)
+        if isinstance(node.op, ast.Pow):
+            return ast.copy_location(
+                ast.Call(
+                    func=ast.Name(id="_pybot_pow", ctx=ast.Load()),
+                    args=[node.left, node.right],
+                    keywords=[],
+                ),
+                node,
+            )
         return node
 
 
 def validate_and_instrument_code(
     code: str, max_ticks: int = 2000
 ) -> tuple[ast.Module, dict[str, bool]]:
-    """Parse, validate safety, extract syntax badges, and inject loop tick guards."""
-    _ = max_ticks  # validated at runtime via _pybot_tick closure
+    """Parse, validate safety, extract syntax badges, and inject loop/power guards."""
+    _ = max_ticks
     tree = ast.parse(code, filename="<user_code>", mode="exec")
     visitor = _SafetyAndBadgeVisitor()
     visitor.visit(tree)
@@ -387,20 +508,36 @@ def translate_python_error(
 
 
 # ---------------------------------------------------------------------------
-# Safe locals sanitizer
+# Safe bounded locals serializer (never executes arbitrary custom __repr__)
 # ---------------------------------------------------------------------------
 
 _SKIP_LOCAL_TYPES = (
     types.ModuleType,
+    types.SimpleNamespace,
     types.FunctionType,
     types.BuiltinFunctionType,
     type,
 )
 
+_SAFE_BUILTINS_REPR_TYPES = (int, float, str, bool, type(None), list, tuple, dict, set)
+
+_BOUNDED_REPR = reprlib.Repr()
+_BOUNDED_REPR.maxlevel = 2
+_BOUNDED_REPR.maxlist = 6
+_BOUNDED_REPR.maxtuple = 6
+_BOUNDED_REPR.maxdict = 6
+_BOUNDED_REPR.maxset = 6
+_BOUNDED_REPR.maxstring = 80
+_BOUNDED_REPR.maxother = 80
+
 
 def _safe_repr(value: Any, max_len: int = 120) -> str:
+    if not isinstance(value, _SAFE_BUILTINS_REPR_TYPES):
+        return f"<{type(value).__name__} 对象>"
     try:
-        text = repr(value)
+        text = _BOUNDED_REPR.repr(value)
+    except PyBotError:
+        raise
     except Exception:
         text = f"<{type(value).__name__}>"
     if len(text) > max_len:
@@ -426,6 +563,21 @@ def _snapshot_locals(frame_locals: dict[str, Any], injected_names: set[str]) -> 
 # ---------------------------------------------------------------------------
 
 
+def _safe_pow(base: Any, exp: Any, mod: Any = None) -> Any:
+    if isinstance(exp, (int, float)) and abs(exp) > 1000:
+        raise PyBotSecurityError("沙箱安全拦截：乘方指数过大（上限 1000）")
+    if isinstance(base, (int, float)) and isinstance(exp, (int, float)):
+        if abs(base) > 10**6 and exp > 6:
+            raise PyBotSecurityError("沙箱安全拦截：乘方结果超出安全数值范围")
+    return pow(base, exp) if mod is None else pow(base, exp, mod)
+
+
+def _safe_iter(obj: Any, *extra: Any) -> Any:
+    if extra:
+        raise PyBotSecurityError("沙箱安全拦截：不支持双参数 iter(callable, sentinel)")
+    return iter(obj)
+
+
 def _build_safe_builtins(custom_print: Any, safe_import: Any) -> dict[str, Any]:
     return {
         "__build_class__": __build_class__,
@@ -442,7 +594,7 @@ def _build_safe_builtins(custom_print: Any, safe_import: Any) -> dict[str, Any]:
         "int": int,
         "isinstance": isinstance,
         "issubclass": issubclass,
-        "iter": iter,
+        "iter": _safe_iter,
         "len": len,
         "list": list,
         "map": map,
@@ -451,10 +603,10 @@ def _build_safe_builtins(custom_print: Any, safe_import: Any) -> dict[str, Any]:
         "next": next,
         "object": object,
         "ord": ord,
-        "pow": pow,
+        "pow": _safe_pow,
         "print": custom_print,
         "range": range,
-        "repr": repr,
+        "repr": _safe_repr,
         "reversed": reversed,
         "round": round,
         "set": set,
@@ -566,14 +718,14 @@ def run_level(
 
     Returns a JSON-serializable execution trace and grading result.
     """
-    grid = level.get("grid", {})
+    grid = level.get("grid") or {}
     width = int(grid.get("width", 6))
     height = int(grid.get("height", 6))
-    walls = {(int(w[0]), int(w[1])) for w in grid.get("walls", [])}
-    bot_start = level.get("botStart", {"x": 0, "y": 0, "dir": "E", "energy": 100})
-    entities = copy.deepcopy(level.get("entities", {}))
-    scenario = copy.deepcopy(level.get("scenarioData", {}))
-    goals = level.get("goals", [])
+    walls = {(int(w[0]), int(w[1])) for w in (grid.get("walls") or [])}
+    bot_start = level.get("botStart") or {"x": 0, "y": 0, "dir": "E", "energy": 100}
+    entities = copy.deepcopy(level.get("entities") or {})
+    scenario = copy.deepcopy(level.get("scenarioData") or {})
+    goals = level.get("goals") or []
     star_rule = level.get("starRule") or {}
 
     state: dict[str, Any] = {
@@ -583,15 +735,16 @@ def run_level(
             "dir": str(bot_start.get("dir", "E")),
             "energy": int(bot_start.get("energy", 100)),
         },
-        "crystals": list(entities.get("crystals", [])),
-        "brokenNodes": list(entities.get("brokenNodes", [])),
-        "chargers": list(entities.get("chargers", [])),
-        "beacons": list(entities.get("beacons", [])),
+        "crystals": list(entities.get("crystals") or []),
+        "brokenNodes": list(entities.get("brokenNodes") or []),
+        "chargers": list(entities.get("chargers") or []),
+        "beacons": list(entities.get("beacons") or []),
         "collected": [],
         "repaired": [],
         "speeches": [],
         "stdout": [],
-        "stock": copy.deepcopy(scenario.get("stock", {})),
+        "stdout_chars": 0,
+        "stock": copy.deepcopy(scenario.get("stock") or {}),
         "delivered": {},
         "submitted_orders_ids": [],
         "signals_applied": 0,
@@ -608,6 +761,7 @@ def run_level(
     action_count = 0
     current_line = 1
     latest_locals: dict[str, str] = {}
+    safe_modules = _build_safe_modules()
 
     def _bot_snapshot() -> dict[str, Any]:
         return {
@@ -619,15 +773,22 @@ def run_level(
             "repaired": [n["id"] for n in state["repaired"]],
         }
 
+    # Reserve tail slots so important action / finish / error frames are never dropped
+    line_frame_soft_cap = max(20, max_frames - 30)
+
     def _push_frame(
         action: str,
         line: int | None = None,
         world_delta: dict[str, Any] | None = None,
         stdout_line: str | None = None,
         speech: str | None = None,
+        force: bool = False,
     ) -> None:
-        if len(frames) >= max_frames:
-            return
+        if not force:
+            if action == "line" and len(frames) >= line_frame_soft_cap:
+                return
+            if len(frames) >= max_frames - 2:
+                return
         frames.append(
             {
                 "step": len(frames),
@@ -641,10 +802,9 @@ def run_level(
             }
         )
 
-    # Record initial state frame (step 0)
-    _push_frame("start", line=1)
+    _push_frame("start", line=1, force=True)
 
-    # Step 1: Parse, safety-check, extract badges, and instrument loops
+    # Step 1: Parse, safety-check, extract badges, and instrument loops/comprehensions/pow
     try:
         instrumented_ast, badges = validate_and_instrument_code(
             user_code, max_ticks=max_ticks
@@ -660,6 +820,7 @@ def run_level(
             "syntax_badges": {},
             "checks": _evaluate_goals(goals, state),
             "frames": frames,
+            "action_count": action_count,
             "final_state": _bot_snapshot(),
             "stdout": state["stdout"],
             "error": err,
@@ -674,6 +835,7 @@ def run_level(
             "syntax_badges": {},
             "checks": _evaluate_goals(goals, state),
             "frames": frames,
+            "action_count": action_count,
             "final_state": _bot_snapshot(),
             "stdout": state["stdout"],
             "error": err,
@@ -692,13 +854,17 @@ def run_level(
         if tick_count > max_ticks:
             raise PyBotLoopLimitError(f"循环步数超过上限 {max_ticks}")
 
+    def _pybot_tick_expr(lineno: int) -> bool:
+        _pybot_tick(lineno)
+        return True
+
     # ---------------- Bot & Workshop Runtime APIs ----------------
 
     def _in_bounds(x: int, y: int) -> bool:
         return 0 <= x < width and 0 <= y < height
 
     def move(steps: int = 1) -> tuple[int, int]:
-        if not isinstance(steps, int) or steps < 0:
+        if isinstance(steps, bool) or not isinstance(steps, int) or steps < 0:
             raise PyBotActionError("move(steps) 的步数必须是非负整数")
         energy_cost = int(scenario.get("moveCost", 2))
         for _ in range(steps):
@@ -819,9 +985,10 @@ def run_level(
 
     def say(text: Any) -> str:
         _count_action()
-        msg = str(text)
+        msg = str(text)[:300]
         state["speeches"].append(msg)
-        state["stdout"].append(f"[PyBot] {msg}")
+        if len(state["stdout"]) < 200:
+            state["stdout"].append(f"[PyBot] {msg}")
         _push_frame("say", stdout_line=f"[PyBot] {msg}", speech=msg[:40])
         return msg
 
@@ -836,7 +1003,7 @@ def run_level(
 
     def deliver(item: str, count: int = 1) -> dict[str, int]:
         _count_action()
-        if not isinstance(count, int) or count <= 0:
+        if isinstance(count, bool) or not isinstance(count, int) or count <= 0:
             raise PyBotActionError("deliver() 数量必须是正整数")
         avail = int(state["stock"].get(item, 0))
         if avail < count:
@@ -959,7 +1126,6 @@ def run_level(
             raise PyBotActionError(f"Prompt 缺少关键信息：{', '.join(missing)}")
         state["prompt_valid"] = True
         _push_frame("prompt_ok", speech="Prompt 已通过校验!")
-        # Visually execute auto-dispatch bonus steps if configured
         for step_cmd in spec.get("autoDispatch", []):
             apply_signal(step_cmd)
         return {"ok": True, "dispatched": len(spec.get("autoDispatch", []))}
@@ -997,20 +1163,31 @@ def run_level(
 
     def _custom_print(*args: Any, **kwargs: Any) -> None:
         sep = str(kwargs.get("sep", " "))
-        line = sep.join(str(a) for a in args)
-        state["stdout"].append(line)
+        line = sep.join(str(a)[:300] for a in args)[:500]
+        if len(state["stdout"]) < 200 and state["stdout_chars"] < 16000:
+            state["stdout"].append(line)
+            state["stdout_chars"] += len(line)
         _push_frame("print", stdout_line=line)
 
-    def _safe_import(name: str, globals_dict: Any = None, locals_dict: Any = None, fromlist: Any = (), level: int = 0) -> Any:
+    def _safe_import(
+        name: str,
+        globals_dict: Any = None,
+        locals_dict: Any = None,
+        fromlist: Any = (),
+        level: int = 0,
+    ) -> Any:
+        _ = (globals_dict, locals_dict, fromlist, level)
         root_mod = name.split(".")[0]
-        if root_mod not in ALLOWED_IMPORTS:
+        if root_mod not in safe_modules:
             raise PyBotSecurityError(f"沙箱安全拦截：不允许导入模块 '{name}'")
-        return __import__(name, globals_dict, locals_dict, fromlist, level)
+        return safe_modules[root_mod]
 
     user_globals: dict[str, Any] = {
         "__builtins__": _build_safe_builtins(_custom_print, _safe_import),
         "__name__": "__main__",
         "_pybot_tick": _pybot_tick,
+        "_pybot_tick_expr": _pybot_tick_expr,
+        "_pybot_pow": _safe_pow,
         # Core Bot APIs
         "move": move,
         "turn_left": turn_left,
@@ -1040,10 +1217,10 @@ def run_level(
         "submit_prompt": submit_prompt,
         "get_tool_plan_json": get_tool_plan_json,
         "execute_tool_plan": execute_tool_plan,
-        # Pre-imported convenience stdlib
-        "json": json,
-        "math": math,
-        "re": re,
+        # Pre-injected minimal safe namespaces (zero .sys/.codecs/.enum leaks)
+        "json": safe_modules["json"],
+        "math": safe_modules["math"],
+        "re": safe_modules["re"],
     }
     injected_names = set(user_globals.keys())
 
@@ -1065,7 +1242,7 @@ def run_level(
         sys.settrace(_tracer)
         exec(compiled, user_globals, user_globals)
         latest_locals = _snapshot_locals(user_globals, injected_names)
-        _push_frame("finish", line=current_line)
+        _push_frame("finish", line=current_line, force=True)
     except Exception as exc:
         tb = exc.__traceback__
         err_line = current_line
@@ -1074,7 +1251,7 @@ def run_level(
                 err_line = tb.tb_lineno
             tb = tb.tb_next
         error_info = translate_python_error(type(exc).__name__, str(exc), err_line)
-        _push_frame("error", line=err_line, speech="出错啦!")
+        _push_frame("error", line=err_line, speech="出错啦!", force=True)
     finally:
         sys.settrace(prev_trace)
 
@@ -1105,6 +1282,7 @@ def run_level(
         "syntax_badges": badges,
         "checks": checks,
         "frames": frames,
+        "action_count": action_count,
         "final_state": _bot_snapshot(),
         "stdout": state["stdout"],
         "error": error_info,

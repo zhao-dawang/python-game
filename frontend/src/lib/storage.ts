@@ -23,24 +23,77 @@ export function defaultProgress(): PlayerProgress {
   };
 }
 
+function sanitizeProgress(raw: unknown): PlayerProgress | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const obj = raw as Record<string, unknown>;
+  const base = defaultProgress();
+
+  const completed: PlayerProgress["completed"] = {};
+  if (obj.completed !== undefined) {
+    if (!obj.completed || typeof obj.completed !== "object" || Array.isArray(obj.completed)) {
+      return null;
+    }
+    for (const [k, v] of Object.entries(obj.completed as Record<string, unknown>)) {
+      if (v && typeof v === "object" && !Array.isArray(v)) {
+        const rec = v as Record<string, unknown>;
+        if (typeof rec.stars === "number" && Number.isFinite(rec.stars)) {
+          completed[k] = {
+            stars: Math.max(0, Math.min(3, Math.round(rec.stars))),
+            bestSteps:
+              typeof rec.bestSteps === "number" && Number.isFinite(rec.bestSteps)
+                ? rec.bestSteps
+                : 0,
+            updatedAt: typeof rec.updatedAt === "string" ? rec.updatedAt : "",
+          };
+        }
+      }
+    }
+  }
+
+  const drafts: Record<string, string> = {};
+  if (obj.drafts && typeof obj.drafts === "object" && !Array.isArray(obj.drafts)) {
+    for (const [k, v] of Object.entries(obj.drafts as Record<string, unknown>)) {
+      if (typeof v === "string") drafts[k] = v;
+    }
+  }
+
+  const mistakesByTopic: Record<string, number> = {};
+  if (
+    obj.mistakesByTopic &&
+    typeof obj.mistakesByTopic === "object" &&
+    !Array.isArray(obj.mistakesByTopic)
+  ) {
+    for (const [k, v] of Object.entries(obj.mistakesByTopic as Record<string, unknown>)) {
+      if (typeof v === "number" && Number.isFinite(v) && v >= 0) {
+        mistakesByTopic[k] = Math.round(v);
+      }
+    }
+  }
+
+  return {
+    version: 1,
+    completed,
+    drafts,
+    mistakesByTopic,
+    customCleared:
+      typeof obj.customCleared === "number" && Number.isFinite(obj.customCleared)
+        ? Math.max(0, Math.round(obj.customCleared))
+        : base.customCleared,
+    xp:
+      typeof obj.xp === "number" && Number.isFinite(obj.xp)
+        ? Math.max(0, Math.round(obj.xp))
+        : base.xp,
+    soundEnabled:
+      typeof obj.soundEnabled === "boolean" ? obj.soundEnabled : base.soundEnabled,
+  };
+}
+
 export function loadProgress(): PlayerProgress {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return defaultProgress();
-    const parsed = JSON.parse(raw) as Partial<PlayerProgress>;
-    if (!parsed || typeof parsed !== "object") return defaultProgress();
-    return {
-      version: 1,
-      completed: parsed.completed && typeof parsed.completed === "object" ? parsed.completed : {},
-      drafts: parsed.drafts && typeof parsed.drafts === "object" ? parsed.drafts : {},
-      mistakesByTopic:
-        parsed.mistakesByTopic && typeof parsed.mistakesByTopic === "object"
-          ? parsed.mistakesByTopic
-          : {},
-      customCleared: typeof parsed.customCleared === "number" ? parsed.customCleared : 0,
-      xp: typeof parsed.xp === "number" ? parsed.xp : 0,
-      soundEnabled: typeof parsed.soundEnabled === "boolean" ? parsed.soundEnabled : true,
-    };
+    const parsed = JSON.parse(raw);
+    return sanitizeProgress(parsed) ?? defaultProgress();
   } catch {
     return defaultProgress();
   }
@@ -140,15 +193,14 @@ export function exportProgressJson(progress: PlayerProgress): string {
 }
 
 export function importProgressJson(raw: string): PlayerProgress {
-  const parsed = JSON.parse(raw) as Partial<PlayerProgress>;
+  const parsed = JSON.parse(raw) as Record<string, unknown>;
   if (!parsed || typeof parsed !== "object" || parsed.version !== 1) {
     throw new Error("备份文件格式不正确（需要 PyBot Quest v1 JSON）");
   }
-  const merged: PlayerProgress = {
-    ...defaultProgress(),
-    ...parsed,
-    version: 1,
-  };
-  persistProgress(merged);
-  return merged;
+  const sanitized = sanitizeProgress(parsed);
+  if (!sanitized) {
+    throw new Error("备份文件字段已损坏（completed 必须为合法对象）");
+  }
+  persistProgress(sanitized);
+  return sanitized;
 }

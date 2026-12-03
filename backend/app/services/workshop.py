@@ -2,17 +2,23 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import random
 import re
+import subprocess
+import sys
 import uuid
-from typing import Any
+from pathlib import Path
+from typing import Any, Literal
 
 from openai import AsyncOpenAI
+from pydantic import BaseModel, Field, ValidationError, field_validator
 
 from app.config import Settings
 from app.engine.sim_engine import run_level, validate_and_instrument_code
 from app.schemas import (
+    OfflineHints,
     WorkshopGenerateRequest,
     WorkshopGenerateResponse,
     WorkshopTopic,
@@ -37,77 +43,166 @@ TOPIC_LABELS: dict[WorkshopTopic, str] = {
     "json_try_except": "JSON 解析与 try/except 容错",
 }
 
+_BACKEND_DIR = Path(__file__).resolve().parents[2]
+
+
+class _StrictGrid(BaseModel):
+    width: int = Field(..., ge=5, le=8)
+    height: int = Field(..., ge=5, le=8)
+    walls: list[list[int]] = Field(default_factory=list)
+
+    @field_validator("width", "height", mode="before")
+    @classmethod
+    def _reject_bool_dims(cls, v: Any) -> Any:
+        if isinstance(v, bool):
+            raise ValueError("布尔值不能作为坐标尺寸")
+        return v
+
+    @field_validator("walls")
+    @classmethod
+    def _validate_walls(cls, walls: list[list[int]]) -> list[list[int]]:
+        for w in walls:
+            if len(w) != 2 or any(isinstance(c, bool) for c in w):
+                raise ValueError("障碍坐标必须为 [x, y] 整数对")
+        return walls
+
+
+class _StrictBotStart(BaseModel):
+    x: int = Field(..., ge=0, le=7)
+    y: int = Field(..., ge=0, le=7)
+    dir: Literal["N", "E", "S", "W"] = "E"
+    energy: int = Field(default=100, ge=10, le=200)
+
+    @field_validator("x", "y", "energy", mode="before")
+    @classmethod
+    def _reject_bool(cls, v: Any) -> Any:
+        if isinstance(v, bool):
+            raise ValueError("布尔值不能作为数值字段")
+        return v
+
+
+class _StrictSyntaxCard(BaseModel):
+    title: str = Field(..., min_length=1)
+    plainZh: str = Field(..., min_length=1)
+    snippet: str = Field(..., min_length=1)
+
+
+class _StrictAiMappingCard(BaseModel):
+    title: str = Field(..., min_length=1)
+    gameCode: str = Field(..., min_length=1)
+    realAiCode: str = Field(..., min_length=1)
+    takeaway: str = Field(..., min_length=1)
+
+
+class _StrictGeneratedLevel(BaseModel):
+    id: str = Field(..., min_length=1)
+    title: str = Field(..., min_length=1)
+    story: str = Field(..., min_length=1)
+    topic: WorkshopTopic
+    concepts: list[str] = Field(..., min_length=1)
+    grid: _StrictGrid
+    botStart: _StrictBotStart
+    entities: dict[str, Any] = Field(default_factory=dict)
+    scenarioData: dict[str, Any] = Field(default_factory=dict)
+    starterCode: str
+    referenceSolution: str = Field(..., min_length=1)
+    goals: list[dict[str, Any]] = Field(..., min_length=1)
+    syntaxCard: _StrictSyntaxCard
+    offlineHints: OfflineHints
+    aiMappingCard: _StrictAiMappingCard
+    quickSnippets: list[str] = Field(..., min_length=1)
+
+
+def _run_level_isolated(
+    level: dict[str, Any], code: str, max_ticks: int, max_actions: int
+) -> dict[str, Any]:
+    """Execute untrusted candidate code in an isolated child Python process with hard timeout."""
+    runner_script = (
+        "import json, sys\n"
+        "from app.engine.sim_engine import run_level\n"
+        "payload = json.loads(sys.stdin.read())\n"
+        "res = run_level(payload['level'], payload['code'], "
+        "max_ticks=payload['max_ticks'], max_actions=payload['max_actions'])\n"
+        "sys.stdout.write(json.dumps(res, ensure_ascii=False))\n"
+    )
+    proc = subprocess.run(
+        [sys.executable, "-c", runner_script],
+        input=json.dumps(
+            {
+                "level": level,
+                "code": code,
+                "max_ticks": max_ticks,
+                "max_actions": max_actions,
+            },
+            ensure_ascii=False,
+        ),
+        cwd=str(_BACKEND_DIR),
+        capture_output=True,
+        text=True,
+        timeout=2.5,
+        check=False,
+    )
+    if proc.returncode != 0 or not proc.stdout.strip():
+        raise RuntimeError(proc.stderr.strip() or "子进程沙箱校验失败")
+    return json.loads(proc.stdout)
+
 
 def verify_generated_level(
     candidate: dict[str, Any],
+    *,
+    isolated: bool = False,
 ) -> tuple[bool, str, WorkshopVerificationInfo]:
-    """Deterministically verify schema, AST safety, and solvability of a generated level."""
+    """Deterministically verify full UI schema, AST safety, and solvability of a generated level."""
     fail_info = WorkshopVerificationInfo(verified=False, action_steps=0, stars=0)
     if not isinstance(candidate, dict):
         return False, "关卡不是合法对象", fail_info
 
-    grid = candidate.get("grid")
-    if not isinstance(grid, dict):
-        return False, "缺少 grid 定义", fail_info
-    width = grid.get("width")
-    height = grid.get("height")
-    if (
-        not isinstance(width, int)
-        or not isinstance(height, int)
-        or not (5 <= width <= 8)
-        or not (5 <= height <= 8)
-    ):
-        return False, "地图宽高必须在 5 到 8 之间", fail_info
+    # Gate 1: Strict Pydantic schema (prevents backend 500 & frontend white-screen)
+    try:
+        parsed = _StrictGeneratedLevel.model_validate(candidate)
+    except (ValidationError, ValueError, TypeError) as exc:
+        return False, f"关卡结构校验不通过：{exc}", fail_info
 
-    bot_start = candidate.get("botStart")
-    if not isinstance(bot_start, dict):
-        return False, "缺少 botStart", fail_info
-    bx, by = bot_start.get("x"), bot_start.get("y")
-    if (
-        not isinstance(bx, int)
-        or not isinstance(by, int)
-        or not (0 <= bx < width and 0 <= by < height)
-    ):
+    width = parsed.grid.width
+    height = parsed.grid.height
+    bx, by = parsed.botStart.x, parsed.botStart.y
+    if not (0 <= bx < width and 0 <= by < height):
         return False, "机器人起始坐标越界", fail_info
-    walls = {(int(w[0]), int(w[1])) for w in grid.get("walls", []) if isinstance(w, list) and len(w) == 2}
+    walls = {(w[0], w[1]) for w in parsed.grid.walls}
     if (bx, by) in walls:
         return False, "机器人起点不能落在障碍墙上", fail_info
 
-    goals = candidate.get("goals")
-    ref_code = candidate.get("referenceSolution")
-    starter_code = candidate.get("starterCode")
-    if not isinstance(goals, list) or not goals:
-        return False, "至少需要 1 个通关目标", fail_info
-    if not isinstance(ref_code, str) or not ref_code.strip():
-        return False, "缺少参考答案代码", fail_info
-    if not isinstance(starter_code, str):
-        return False, "缺少初始代码模板", fail_info
-
-    # Gate 2: AST safety check on reference solution
+    # Gate 2: AST safety check on both referenceSolution and starterCode
     try:
-        validate_and_instrument_code(ref_code)
+        validate_and_instrument_code(parsed.referenceSolution)
+        if parsed.starterCode.strip():
+            validate_and_instrument_code(parsed.starterCode)
     except Exception as exc:
-        return False, f"参考代码未通过 AST 安全检查：{exc}", fail_info
+        return False, f"代码未通过 AST 安全检查：{exc}", fail_info
 
-    # Gate 3: Deterministic sandbox execution of reference solution
-    sim_res = run_level(candidate, ref_code, max_ticks=1200, max_actions=120)
-    if not sim_res["ok"]:
+    # Gate 3: Deterministic sandbox execution of reference solution (isolated child process for LLM output)
+    executor = _run_level_isolated if isolated else run_level
+    try:
+        sim_res = executor(candidate, parsed.referenceSolution, max_ticks=1200, max_actions=120)
+    except Exception as exc:
+        return False, f"沙箱校验异常或超时：{exc}", fail_info
+
+    if not sim_res.get("ok"):
         err = sim_res.get("error") or {}
         return False, f"参考答案执行报错：{err.get('friendly_zh', '未知错误')}", fail_info
-    if not sim_res["passed"]:
+    if not sim_res.get("passed"):
         return False, "参考答案未能满足全部通关目标", fail_info
 
-    action_steps = sum(
-        1
-        for f in sim_res["frames"]
-        if f["action"] not in ("start", "line", "finish", "print")
-    )
+    action_steps = int(sim_res.get("action_count", 0))
     if action_steps > 120:
         return False, f"参考答案动作步数超限 ({action_steps} > 120)", fail_info
 
     # Ensure starter code doesn't already pass trivially
-    starter_res = run_level(candidate, starter_code, max_ticks=600, max_actions=60)
-    if starter_res["passed"]:
+    try:
+        starter_res = executor(candidate, parsed.starterCode, max_ticks=600, max_actions=60)
+    except Exception:
+        starter_res = {"passed": False}
+    if starter_res.get("passed"):
         return False, "初始代码未修改即直接通关", fail_info
 
     return (
@@ -116,7 +211,7 @@ def verify_generated_level(
         WorkshopVerificationInfo(
             verified=True,
             action_steps=action_steps,
-            stars=int(sim_res["stars"]),
+            stars=int(sim_res.get("stars", 0)),
             reason="sim_engine_verified",
         ),
     )
@@ -481,7 +576,9 @@ class WorkshopService:
             for attempt in range(2):
                 candidate = await self._try_online_generate(req, attempt)
                 if candidate is not None:
-                    ok, _, verification = verify_generated_level(candidate)
+                    ok, _, verification = await asyncio.to_thread(
+                        verify_generated_level, candidate, isolated=True
+                    )
                     if ok:
                         return WorkshopGenerateResponse(
                             level=candidate,
@@ -491,7 +588,7 @@ class WorkshopService:
 
         # Deterministic verified procedural fallback (also powers offline demo mode)
         fallback = _make_procedural_level(req.topic, req.difficulty, req.theme_hint)
-        ok, reason, verification = verify_generated_level(fallback)
+        ok, reason, verification = verify_generated_level(fallback, isolated=False)
         if not ok:
             raise RuntimeError(f"内置加练模板校验异常: {reason}")
         return WorkshopGenerateResponse(
@@ -509,7 +606,8 @@ class WorkshopService:
                 base_url=self.settings.ai_base_url,
                 timeout=30.0,
             )
-            template_example = _make_procedural_level(req.topic, req.difficulty, req.theme_hint)
+            safe_hint = re.sub(r"[\r\n`{}\[\]]", "", (req.theme_hint or "").strip())[:40]
+            template_example = _make_procedural_level(req.topic, req.difficulty, safe_hint)
             system_prompt = (
                 "你是星核工坊（PyBot Quest）关卡设计师。只输出一个合法 JSON 对象，不要多余解释。"
                 "规则：grid 宽高在 5..8，botStart 坐标在边界内且不能在 walls 上，"
@@ -518,7 +616,7 @@ class WorkshopService:
             )
             user_prompt = (
                 f"请围绕知识点「{TOPIC_LABELS[req.topic]}」（topic={req.topic}）、难度 {req.difficulty}、"
-                f"主题彩蛋「{req.theme_hint or '星际机器人工坊'}」设计一个全新小关卡（第 {attempt + 1} 次尝试）。"
+                f"主题彩蛋「{safe_hint or '星际机器人工坊'}」设计一个全新小关卡（第 {attempt + 1} 次尝试）。"
                 f"字段结构严格参考示例 JSON：\n{json.dumps(template_example, ensure_ascii=False)}"
             )
             resp = await client.chat.completions.create(

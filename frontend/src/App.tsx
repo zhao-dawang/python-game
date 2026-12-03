@@ -83,6 +83,8 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
   });
 
   const runnerRef = useRef<PythonRunner | null>(null);
+  const runSeqRef = useRef(0);
+  const victoryShownForResultRef = useRef<RunResult | null>(null);
 
   useEffect(() => {
     void fetchHealth()
@@ -112,6 +114,21 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
     return frames[Math.min(playback.currentIndex, frames.length - 1)] ?? null;
   }, [playback.result, playback.currentIndex]);
 
+  // Trigger VictoryModal once when playback reaches final frame (works for 1x, 2x, and mid-run switch to instant)
+  useEffect(() => {
+    const res = playback.result;
+    if (!res || !res.passed) return;
+    const lastIdx = Math.max(0, res.frames.length - 1);
+    if (
+      playback.currentIndex >= lastIdx &&
+      victoryShownForResultRef.current !== res
+    ) {
+      victoryShownForResultRef.current = res;
+      playSfx("win", progress.soundEnabled);
+      setVictoryOpen(true);
+    }
+  }, [playback.result, playback.currentIndex, progress.soundEnabled]);
+
   // Playback timer & tactile SFX
   useEffect(() => {
     if (!playback.isPlaying || !playback.result) return;
@@ -129,10 +146,6 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
 
     if (playback.currentIndex >= frames.length - 1) {
       dispatchPlayback({ type: "PAUSE" });
-      if (playback.result.passed) {
-        playSfx("win", progress.soundEnabled);
-        setVictoryOpen(true);
-      }
       return;
     }
 
@@ -145,6 +158,9 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
 
   const selectLevel = useCallback(
     (level: LevelSpec, customTag: string | null = null) => {
+      runSeqRef.current += 1;
+      victoryShownForResultRef.current = null;
+      setIsRunning(false);
       setActiveLevel(level);
       setCustomSource(customTag);
       setCode(progress.drafts[level.id] ?? level.starterCode);
@@ -164,11 +180,16 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
   );
 
   const handleRun = useCallback(async () => {
-    if (isRunning || !runnerRef.current) return;
+    if (isRunning || engineStatus !== "ready" || !runnerRef.current) return;
+    const seq = ++runSeqRef.current;
+    const targetLevel = activeLevel;
+    const targetIsCustom = customSource !== null;
     setIsRunning(true);
     setVictoryOpen(false);
     try {
-      const res: RunResult = await runnerRef.current.run(activeLevel, code, 4000);
+      const res: RunResult = await runnerRef.current.run(targetLevel, code, 4000);
+      if (seq !== runSeqRef.current) return;
+      victoryShownForResultRef.current = null;
       dispatchPlayback({ type: "LOAD_RESULT", result: res, autoPlay: true });
 
       if (res.passed) {
@@ -176,29 +197,37 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
           (f) => !["start", "line", "finish", "print"].includes(f.action)
         ).length;
         setProgress((prev) =>
-          saveLevelResult(prev, activeLevel.id, res.stars, actionSteps, customSource !== null)
+          saveLevelResult(prev, targetLevel.id, res.stars, actionSteps, targetIsCustom)
         );
-        if (playback.speed === "instant" || res.frames.length <= 1) {
-          playSfx("win", progress.soundEnabled);
-          setVictoryOpen(true);
-        }
-      } else {
-        if (res.error) {
-          playSfx("error", progress.soundEnabled);
-          setInspectorTab("console");
-          setProgress((prev) =>
-            recordMistakeTopic(prev, res.error?.error_topic || activeLevel.topic)
-          );
-        }
+      } else if (res.error) {
+        playSfx("error", progress.soundEnabled);
+        setInspectorTab("console");
+        setProgress((prev) =>
+          recordMistakeTopic(prev, res.error?.error_topic || targetLevel.topic)
+        );
+      }
+    } catch (err) {
+      if (seq === runSeqRef.current) {
+        setEngineError(err instanceof Error ? err.message : "Python 沙箱运行异常");
       }
     } finally {
-      setIsRunning(false);
+      if (seq === runSeqRef.current) {
+        setIsRunning(false);
+      }
     }
-  }, [activeLevel, code, customSource, isRunning, playback.speed, progress.soundEnabled]);
+  }, [activeLevel, code, customSource, engineStatus, isRunning, progress.soundEnabled]);
 
   const handleResetCode = () => {
+    runSeqRef.current += 1;
+    victoryShownForResultRef.current = null;
+    setIsRunning(false);
     handleCodeChange(activeLevel.starterCode);
     dispatchPlayback({ type: "RESET" });
+  };
+
+  const handleRetryEngine = () => {
+    setEngineError(null);
+    void runnerRef.current?.init().catch(() => {});
   };
 
   const currentIdxInCurriculum = CURRICULUM_LEVELS.findIndex((l) => l.id === activeLevel.id);
@@ -335,7 +364,11 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
               allFrames={frames}
               currentIndex={playback.currentIndex}
               showCoords={showCoords}
-              isError={Boolean(playback.result?.error)}
+              isError={
+                currentFrame?.action === "error" ||
+                (Boolean(playback.result?.error) &&
+                  playback.currentIndex >= Math.max(0, frames.length - 1))
+              }
             />
 
             {/* Playback & Run Control Bar */}
@@ -439,8 +472,19 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
             {/* Friendly Chinese Error Banner */}
             {(playback.result?.error || engineError) && (
               <div className="rounded-lg border-2 border-[#DC5342] bg-[#DC5342]/10 p-2.5 text-xs space-y-1">
-                <div className="font-extrabold text-[#B83828]">
-                  ⚠ {playback.result?.error?.friendly_zh || engineError}
+                <div className="flex items-center justify-between gap-2">
+                  <div className="font-extrabold text-[#B83828]">
+                    ⚠ {playback.result?.error?.friendly_zh || engineError}
+                  </div>
+                  {engineStatus === "error" && (
+                    <button
+                      type="button"
+                      onClick={handleRetryEngine}
+                      className="pixel-btn px-2 py-0.5 bg-white text-[11px] font-bold shrink-0 cursor-pointer"
+                    >
+                      重试加载
+                    </button>
+                  )}
                 </div>
                 {playback.result?.error?.raw_message && (
                   <div className="font-mono text-[11px] text-[#6E251B] break-all">
@@ -629,6 +673,7 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
               </button>
             </div>
             <CodeEditor
+              key={activeLevel.id}
               value={code}
               onChange={handleCodeChange}
               activeLine={activeExecLine}

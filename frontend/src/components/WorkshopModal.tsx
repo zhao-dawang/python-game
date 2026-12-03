@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CheckCircle2, Loader2, Sparkles, Wand2, X } from "lucide-react";
 import type { LevelSpec, WorkshopGenerateResponse, WorkshopTopic } from "../types/game";
 import { WORKSHOP_TOPIC_META } from "../lib/levels";
@@ -34,6 +34,13 @@ export function WorkshopModal({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [generated, setGenerated] = useState<WorkshopGenerateResponse | null>(null);
+
+  useEffect(() => {
+    if (open) {
+      setTopic(recommendedTopic);
+      setError(null);
+    }
+  }, [open, recommendedTopic]);
 
   if (!open) return null;
 

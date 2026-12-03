@@ -41,4 +41,10 @@ describe("storage persistence and weak-topic tracker", () => {
     expect(restored.completed["1-1"].stars).toBe(3);
     expect(getRecommendedWeakTopic(restored)).toBe("json_try_except");
   });
+
+  it("rejects malformed importProgressJson with null completed field safely", () => {
+    expect(() => importProgressJson('{"version": 1, "completed": null}')).toThrow();
+    const prog = loadProgress();
+    expect(prog.completed).toEqual({});
+  });
 });

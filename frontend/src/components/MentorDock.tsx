@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Bot, ChevronDown, ChevronUp, Send, Sparkles } from "lucide-react";
 import type { LevelSpec, RunResult } from "../types/game";
 import { streamMentorHint } from "../lib/api";
@@ -23,6 +23,22 @@ export function MentorDock({
   const [question, setQuestion] = useState("");
   const [replyMode, setReplyMode] = useState<string>(aiMode);
   const abortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    if (!reply) setReplyMode(aiMode);
+  }, [aiMode, reply]);
+
+  useEffect(() => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setReply("");
+    setLoading(false);
+    setQuestion("");
+    setReplyMode(aiMode);
+    return () => {
+      abortRef.current?.abort();
+    };
+  }, [level.id, aiMode]);
 
   const askMentor = async (hintLevel: 1 | 2 | 3, customQuestion?: string) => {
     abortRef.current?.abort();
@@ -52,18 +68,20 @@ export function MentorDock({
           hintLevel,
           question: customQuestion,
         },
-        (chunk) => setReply((prev) => prev + chunk),
+        (chunk) => {
+          if (abortRef.current === ctrl) setReply((prev) => prev + chunk);
+        },
         ctrl.signal
       );
-      setReplyMode(mode);
+      if (abortRef.current === ctrl) setReplyMode(mode);
     } catch (err) {
-      if ((err as Error).name !== "AbortError") {
+      if ((err as Error).name !== "AbortError" && abortRef.current === ctrl) {
         setReply(
           `（网络开小差了，先看本关离线提示）\n\n${level.offlineHints[`lv${hintLevel}`]}`
         );
       }
     } finally {
-      setLoading(false);
+      if (abortRef.current === ctrl) setLoading(false);
     }
   };
 

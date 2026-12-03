@@ -84,7 +84,13 @@ export class PythonRunner {
           clearTimeout(pending.timer);
 
           if (data.type === "result") {
-            pending.resolve(JSON.parse(data.resultJson) as RunResult);
+            try {
+              pending.resolve(JSON.parse(data.resultJson) as RunResult);
+            } catch {
+              pending.resolve(
+                this.makeSystemErrorResult("PyBotRuntimeError", "沙箱返回结果解析失败")
+              );
+            }
           } else {
             pending.resolve(this.makeSystemErrorResult("PyBotRuntimeError", data.message));
           }
@@ -174,8 +180,10 @@ export class PythonRunner {
 
   public dispose(): void {
     if (this.pendingRun) {
-      clearTimeout(this.pendingRun.timer);
+      const pending = this.pendingRun;
+      clearTimeout(pending.timer);
       this.pendingRun = null;
+      pending.resolve(this.makeSystemErrorResult("PyBotCancelledError", "执行已取消"));
     }
     if (this.worker) {
       this.worker.terminate();

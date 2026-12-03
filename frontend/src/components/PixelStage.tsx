@@ -60,8 +60,8 @@ export function PixelStage({
 
     canvas.width = logicalW * dpr;
     canvas.height = logicalH * dpr;
-    canvas.style.width = `${logicalW}px`;
-    canvas.style.height = `${logicalH}px`;
+    canvas.style.maxWidth = `${logicalW}px`;
+    canvas.style.aspectRatio = `${logicalW} / ${logicalH}`;
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.imageSmoothingEnabled = false;
@@ -283,7 +283,7 @@ export function PixelStage({
         <canvas
           ref={canvasRef}
           aria-label="PyBot 像素工坊舞台"
-          className="rounded-lg border-2 border-[#1E242B] shadow-[3px_3px_0_#1E242B] max-w-full h-auto"
+          className="rounded-lg border-2 border-[#1E242B] shadow-[3px_3px_0_#1E242B] w-full h-auto block"
         />
       </div>
 
