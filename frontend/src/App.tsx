@@ -95,7 +95,7 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
     status: "ok",
     ai_mode: "offline",
     model: "offline-socratic-v1",
-    levels_count: 30,
+    levels_count: 50,
   });
 
   const runnerRef = useRef<PythonRunner | null>(null);
@@ -266,9 +266,31 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
     void runnerRef.current?.init().catch(() => {});
   };
 
-  // Global Alt+A run shortcut (works inside & outside editor, safe under Windows Chinese IME)
+  // Global keyboard shortcuts: Alt+A runs code; Escape closes any open modal/drawer
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        if (levelModalOpen) {
+          e.preventDefault();
+          setLevelModalOpen(false);
+          return;
+        }
+        if (workshopOpen) {
+          e.preventDefault();
+          setWorkshopOpen(false);
+          return;
+        }
+        if (skillTreeOpen) {
+          e.preventDefault();
+          setSkillTreeOpen(false);
+          return;
+        }
+        if (victoryOpen) {
+          e.preventDefault();
+          setVictoryOpen(false);
+          return;
+        }
+      }
       if (
         e.altKey &&
         !e.ctrlKey &&
@@ -387,8 +409,8 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
         </div>
       </header>
 
-      {/* Approach A Layout: Left = BIG Code Editor + Goals/Variables/Print Output; Right = Interactive Pixel Robot Stage (top) + 3-Beat Panel + AI Mentor */}
-      <main className="flex-1 max-w-[1440px] w-full mx-auto p-3.5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      {/* Approach A Symmetric Layout: Left & Right columns stretch to exact matching height on desktop */}
+      <main className="flex-1 max-w-[1440px] w-full mx-auto p-3.5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start lg:items-stretch">
         {/* Mobile Section Switcher */}
         <div className="grid grid-cols-4 lg:hidden gap-1.5">
           {(
@@ -417,9 +439,9 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
 
         {/* LEFT PANE (7 cols): BIG Code Editor ON TOP + Compact Goals / Variable Boxes / Print Output */}
         <section className="lg:col-span-7 space-y-3.5 min-w-0 flex flex-col">
-          {/* TOP: Big Python 3 Code Editor Card */}
+          {/* TOP: Big Python 3 Code Editor Card (stretches on desktop to align cleanly with right pane) */}
           <div
-            className={`pixel-card p-4 space-y-3 ${
+            className={`pixel-card p-4 space-y-3 lg:flex-1 ${
               mobileTab === "code" ? "flex flex-col" : "hidden lg:flex lg:flex-col"
             }`}
           >
@@ -541,7 +563,7 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
                   📦 变量盒子（{Object.keys(currentFrame?.locals ?? {}).length}）
                 </div>
                 {Object.keys(currentFrame?.locals ?? {}).length > 0 ? (
-                  <div className="space-y-1.5 max-h-28 overflow-y-auto">
+                  <div className="space-y-1.5 max-h-40 overflow-y-auto">
                     {Object.entries(currentFrame?.locals ?? {}).map(([k, v]) => (
                       <div
                         key={k}
@@ -556,8 +578,8 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
                     ))}
                   </div>
                 ) : (
-                  <div className="rounded-lg border border-dashed border-[#1E242B]/30 bg-[#FBF7EE] px-2.5 py-2 text-xs text-[#645C4D]">
-                    运行后变量实时显示在这里
+                  <div className="rounded-lg border border-dashed border-[#1E242B]/30 bg-[#FBF7EE] px-2.5 py-2.5 min-h-[104px] flex items-center text-xs text-[#645C4D]">
+                    运行后，变量的值会像小盒子一样实时显示在这里
                   </div>
                 )}
               </div>
@@ -565,7 +587,7 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
               {/* Print Output Terminal */}
               <div className="md:col-span-4 space-y-1.5">
                 <div className="text-xs font-black text-[#1E242B]">💻 print() 终端输出</div>
-                <div className="rounded-lg bg-[#232A36] text-[#7CE5C5] font-mono text-xs p-2.5 min-h-[68px] max-h-28 overflow-y-auto space-y-1 leading-relaxed">
+                <div className="rounded-lg bg-[#232A36] text-[#7CE5C5] font-mono text-xs p-2.5 min-h-[104px] max-h-40 overflow-y-auto space-y-1 leading-relaxed">
                   {playback.result && playback.result.stdout.length > 0 ? (
                     playback.result.stdout.map((line, i) => <div key={i}>{line}</div>)
                   ) : (

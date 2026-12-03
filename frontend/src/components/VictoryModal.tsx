@@ -25,7 +25,12 @@ export function VictoryModal({
   if (!open || !result || !result.passed) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#1E242B]/55 backdrop-blur-[1px] flex items-center justify-center p-3">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`关卡 ${level.id} 通关总结`}
+      className="fixed inset-0 z-50 bg-[#1E242B]/55 backdrop-blur-[1px] flex items-center justify-center p-3"
+    >
       <div className="pixel-card w-full max-w-2xl max-h-[90vh] overflow-y-auto p-5 space-y-4">
         {/* Celebration Header */}
         <div className="text-center space-y-2">

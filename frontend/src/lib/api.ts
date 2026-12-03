@@ -12,7 +12,7 @@ export async function fetchHealth(): Promise<HealthInfo> {
       status: "ok",
       ai_mode: "offline",
       model: "offline-socratic-v1",
-      levels_count: 30,
+      levels_count: 50,
     };
   }
   return (await resp.json()) as HealthInfo;

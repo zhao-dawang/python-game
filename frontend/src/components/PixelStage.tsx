@@ -62,9 +62,9 @@ export function PixelStage({
     const cols = level.grid.width;
     const rows = level.grid.height;
     const tile = compact
-      ? Math.min(54, Math.floor(320 / Math.max(cols, rows + 0.35)))
+      ? Math.min(48, Math.floor(295 / Math.max(cols, rows + 0.35)))
       : Math.min(72, Math.floor(420 / Math.max(cols, rows + 0.5)));
-    const pad = compact ? 14 : 20;
+    const pad = compact ? 12 : 20;
     const logicalW = cols * tile + pad * 2;
     const logicalH = rows * tile + pad * 2;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);

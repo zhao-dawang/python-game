@@ -12,7 +12,7 @@ beforeEach(() => {
       const url = String(input);
       if (url.includes("/api/health")) {
         return new Response(
-          JSON.stringify({ status: "ok", ai_mode: "offline", model: "offline-socratic-v1", levels_count: 30 }),
+          JSON.stringify({ status: "ok", ai_mode: "offline", model: "offline-socratic-v1", levels_count: 50 }),
           { status: 200, headers: { "Content-Type": "application/json" } }
         );
       }
@@ -61,11 +61,16 @@ describe("PyBot Quest App Workbench", () => {
     expect(await screen.findByText(/先数一数离晶石有几格/)).toBeInTheDocument();
   });
 
-  it("remembers last visited level across window close and reopen (e.g. 2-3)", () => {
+  it("remembers last visited level across window close and reopen (e.g. 2-3) and supports Escape to close modal", () => {
     const { unmount } = render(<App disableAutoInitRunner />);
-    // Open LevelSelector and jump to 2-3
+    // Open LevelSelector and test Escape closes it
     fireEvent.click(screen.getByRole("button", { name: /第1章 1-1/ }));
-    expect(screen.getByText(/8 章 30 关渐进路线/)).toBeInTheDocument();
+    expect(screen.getByText(/10 章 50 关完整渐进路线/)).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByText(/10 章 50 关完整渐进路线/)).not.toBeInTheDocument();
+
+    // Re-open LevelSelector and jump to 2-3
+    fireEvent.click(screen.getByRole("button", { name: /第1章 1-1/ }));
     fireEvent.click(screen.getByRole("button", { name: /2-3/ }));
     expect(screen.getByRole("heading", { name: /2-3 · 文本清洗/ })).toBeInTheDocument();
 
