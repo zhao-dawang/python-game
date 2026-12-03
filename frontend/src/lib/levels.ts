@@ -4,12 +4,12 @@ import type { LevelSpec, WorkshopTopic } from "../types/game";
 export const CURRICULUM_LEVELS: LevelSpec[] = rawLevels as unknown as LevelSpec[];
 
 export const CHAPTER_SUMMARIES = [
-  { chapter: 1, title: "唤醒星核", subtitle: "变量、基本类型与 f-string", aiTag: "Prompt 模板插值" },
-  { chapter: 2, title: "智能巡航", subtitle: "if / else、for 与 while 熔断", aiTag: "路由决策与重试循环" },
-  { chapter: 3, title: "数据仓库", subtitle: "List、Dict 与嵌套 list[dict]", aiTag: "LLM messages & JSON" },
-  { chapter: 4, title: "技能与防爆", subtitle: "def 函数、json.loads 与 try/except", aiTag: "API 容错与工具封装" },
-  { chapter: 5, title: "造一个智能体", subtitle: "Class、Type Hints 与 yield 流", aiTag: "Agent 状态 / FastAPI / SSE" },
-  { chapter: 6, title: "AI 调度中心", subtitle: "手写迷你 Prompt / RAG / Tool Calling", aiTag: "直通 AI 应用开发实战" },
+  { chapter: 1, title: "开口与计算", subtitle: "print 输出、加减法、数字变量", aiTag: "调模型看输出与参数" },
+  { chapter: 2, title: "文字与拼接", subtitle: "字符串、f-string 模板、路线拆解", aiTag: "Prompt 动态模板" },
+  { chapter: 3, title: "判断与循环", subtitle: "if 缩进、if/else 绕障、for 循环", aiTag: "路由兜底与批处理" },
+  { chapter: 4, title: "列表与字典", subtitle: "list 遍历、dict.get()、list[dict]", aiTag: "LLM messages & JSON" },
+  { chapter: 5, title: "函数、防爆与类", subtitle: "def 复用、try/except 容错、class", aiTag: "Agent 工具与防崩服" },
+  { chapter: 6, title: "直通 AI 应用开发", subtitle: "迷你 Prompt / RAG / Agent 调度", aiTag: "AI 开发核心三件套" },
 ] as const;
 
 export const WORKSHOP_TOPIC_META: Record<

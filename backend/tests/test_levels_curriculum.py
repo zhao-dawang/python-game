@@ -26,16 +26,16 @@ def test_all_18_levels_exist_and_have_required_curriculum_metadata():
         assert lv["offlineHints"]["lv1"]
         assert lv["offlineHints"]["lv2"]
         assert lv["offlineHints"]["lv3"]
-        assert len(lv["quickSnippets"]) >= 2
+        assert len(lv["quickSnippets"]) >= 1
         # Interactive zero-base step-by-step walkthrough & Chinese command cards
-        assert len(lv["walkthrough"]) == 3, f"{lv['id']} missing 3 walkthrough steps"
+        assert 2 <= len(lv["walkthrough"]) <= 3, f"{lv['id']} walkthrough should have 2-3 concise steps"
         for step in lv["walkthrough"]:
             assert step["title"] and step["instruction"]
             if step.get("checkRegex"):
                 assert re.search(step["checkRegex"], lv["referenceSolution"], re.DOTALL), (
                     f"{lv['id']} walkthrough regex {step['checkRegex']} did not match referenceSolution"
                 )
-        assert len(lv["commandCards"]) >= 2, f"{lv['id']} missing bilingual commandCards"
+        assert len(lv["commandCards"]) >= 1, f"{lv['id']} missing bilingual commandCards"
         for card in lv["commandCards"]:
             assert card["code"] and card["zh"]
 

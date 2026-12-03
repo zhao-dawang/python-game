@@ -99,8 +99,8 @@ async def test_online_mentor_mock_applies_spoiler_guard(monkeypatch):
     monkeypatch.setattr("app.services.mentor.AsyncOpenAI", _FakeClient)
     service = MentorService(Settings(ai_api_key="sk-test-fake"))
     req = MentorHintRequest(
-        level_id="2-2",
-        level_title="走廊巡检 for range",
+        level_id="3-3",
+        level_title="一行顶十行：for 循环",
         objective="采集 5 枚晶石",
         concepts=["for 循环"],
         user_code="move()",

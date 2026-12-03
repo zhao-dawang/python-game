@@ -26,14 +26,14 @@ beforeEach(() => {
 });
 
 describe("PyBot Quest App Workbench", () => {
-  it("renders level 1-1 print() lesson, big editor on top, live auto-tick, and Mentor hint", async () => {
+  it("renders level 1-1 print() lesson, big editor on left, simplified guide on right, and Mentor hint", async () => {
     render(<App disableAutoInitRunner />);
     expect(screen.getByText("星核工坊 · PyBot Quest")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: /第一行输出 print\(\)/ })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /第一行代码：print 输出/ })).toBeInTheDocument();
 
-    // Guided walkthrough + print() micro-lesson visible BY DEFAULT
-    expect(screen.getByText(/第 1 步：写出你的第一行 print\(\) 输出/)).toBeInTheDocument();
-    expect(screen.getByText("输出一句文字")).toBeInTheDocument();
+    // Clean simplified guide visible BY DEFAULT
+    expect(screen.getByText('写一行 print("Hello")')).toBeInTheDocument();
+    expect(screen.getByText("输出文字")).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: /运行 \(Alt\+A\)/ }).length).toBeGreaterThanOrEqual(1);
 
     // Collapsible unified stage/results panel can collapse & expand cleanly
@@ -44,12 +44,13 @@ describe("PyBot Quest App Workbench", () => {
     fireEvent.click(stageToggle);
     expect(screen.getByText("收起舞台")).toBeInTheDocument();
 
-    // Clicking "填入本步" on step 1 inserts print("Hello, PyBot!") and auto-completes step 1
+    // Clicking "填入本步" on step 1 inserts print("Hello") and updates progress to 1/2
     const fillBtns = screen.getAllByRole("button", { name: /填入本步/ });
     fireEvent.click(fillBtns[0]);
-    expect(screen.getByText("进度 1/3")).toBeInTheDocument();
+    expect(screen.getByText("进度 1/2")).toBeInTheDocument();
 
-    // Trigger Socratic AI Mentor Lv.1 SSE hint
+    // Expand collapsed Socratic AI Mentor dock and trigger Lv.1 SSE hint
+    fireEvent.click(screen.getByRole("button", { name: /小星 · 苏格拉底 AI 导师/ }));
     const hintBtn = screen.getByRole("button", { name: /Lv\.1 给思路/ });
     fireEvent.click(hintBtn);
     expect(await screen.findByText(/先数一数离晶石有几格/)).toBeInTheDocument();

@@ -16,7 +16,7 @@ export function MentorDock({
   lastResult,
   aiMode,
 }: MentorDockProps) {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
   const [reply, setReply] = useState("");
   const [loading, setLoading] = useState(false);
   const [activeTier, setActiveTier] = useState<1 | 2 | 3>(1);
