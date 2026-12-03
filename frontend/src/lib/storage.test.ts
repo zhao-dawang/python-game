@@ -7,6 +7,7 @@ import {
   loadProgress,
   recordMistakeTopic,
   saveDraftCode,
+  saveLastLevelId,
   saveLevelResult,
 } from "./storage";
 
@@ -40,6 +41,18 @@ describe("storage persistence and weak-topic tracker", () => {
     const restored = importProgressJson(exported);
     expect(restored.completed["1-1"].stars).toBe(3);
     expect(getRecommendedWeakTopic(restored)).toBe("json_try_except");
+  });
+
+  it("persists and restores lastLevelId across reloads and backups", () => {
+    let p = loadProgress();
+    expect(p.lastLevelId).toBeUndefined();
+    p = saveLastLevelId(p, "2-3");
+    expect(loadProgress().lastLevelId).toBe("2-3");
+
+    const exported = exportProgressJson(p);
+    window.localStorage.clear();
+    const restored = importProgressJson(exported);
+    expect(restored.lastLevelId).toBe("2-3");
   });
 
   it("rejects malformed importProgressJson with null completed field safely", () => {

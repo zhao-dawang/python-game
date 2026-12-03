@@ -12,14 +12,14 @@ def test_health_and_levels_endpoints():
     body = health.json()
     assert body["status"] == "ok"
     assert body["ai_mode"] in ("online", "offline")
-    assert body["levels_count"] == 18
+    assert body["levels_count"] == 30
 
     levels_resp = client.get("/api/levels")
     assert levels_resp.status_code == 200
     levels = levels_resp.json()["levels"]
-    assert len(levels) == 18
+    assert len(levels) == 30
     assert levels[0]["id"] == "1-1"
-    assert levels[-1]["id"] == "6-3"
+    assert levels[-1]["id"] == "8-4"
 
 
 def test_mentor_hint_sse_stream_endpoint():

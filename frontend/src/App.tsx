@@ -18,13 +18,20 @@ import {
   VolumeX,
   Wand2,
 } from "lucide-react";
-import type { HealthInfo, LevelSpec, PlayerProgress, RunResult } from "./types/game";
+import type {
+  HealthInfo,
+  LevelSpec,
+  PlayerProgress,
+  RobotMood,
+  RunResult,
+} from "./types/game";
 import { CURRICULUM_LEVELS } from "./lib/levels";
 import {
   getRecommendedWeakTopic,
   loadProgress,
   recordMistakeTopic,
   saveDraftCode,
+  saveLastLevelId,
   saveLevelResult,
   setSoundPreference,
 } from "./lib/storage";
@@ -50,12 +57,20 @@ interface AppProps {
   disableAutoInitRunner?: boolean;
 }
 
+function resolveInitialLevel(progress: PlayerProgress): LevelSpec {
+  if (progress.lastLevelId) {
+    const found = CURRICULUM_LEVELS.find((l) => l.id === progress.lastLevelId);
+    if (found) return found;
+  }
+  return CURRICULUM_LEVELS[0];
+}
+
 export default function App({ disableAutoInitRunner = false }: AppProps) {
   const [progress, setProgress] = useState<PlayerProgress>(() => loadProgress());
-  const [activeLevel, setActiveLevel] = useState<LevelSpec>(() => CURRICULUM_LEVELS[0]);
+  const [activeLevel, setActiveLevel] = useState<LevelSpec>(() => resolveInitialLevel(progress));
   const [customSource, setCustomSource] = useState<string | null>(null);
   const [code, setCode] = useState<string>(
-    () => loadProgress().drafts[CURRICULUM_LEVELS[0].id] ?? CURRICULUM_LEVELS[0].starterCode
+    () => progress.drafts[activeLevel.id] ?? activeLevel.starterCode
   );
 
   const [engineStatus, setEngineStatus] = useState<EngineStatus>(
@@ -67,6 +82,8 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
   const [playback, dispatchPlayback] = useReducer(playbackReducer, initialPlaybackState);
   const [showCoords, setShowCoords] = useState(true);
   const [stagePanelOpen, setStagePanelOpen] = useState(true);
+  const [robotMood, setRobotMood] = useState<RobotMood>("idle");
+  const [robotSpeech, setRobotSpeech] = useState<string | null>(null);
   const [mobileTab, setMobileTab] = useState<"code" | "guide" | "stage" | "mentor">("code");
 
   const [levelModalOpen, setLevelModalOpen] = useState(false);
@@ -78,7 +95,7 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
     status: "ok",
     ai_mode: "offline",
     model: "offline-socratic-v1",
-    levels_count: 18,
+    levels_count: 30,
   });
 
   const runnerRef = useRef<PythonRunner | null>(null);
@@ -163,8 +180,13 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
       setActiveLevel(level);
       setCustomSource(customTag);
       setCode(progress.drafts[level.id] ?? level.starterCode);
+      setRobotMood("idle");
+      setRobotSpeech(null);
       dispatchPlayback({ type: "RESET" });
       setVictoryOpen(false);
+      if (customTag === null) {
+        setProgress((prev) => saveLastLevelId(prev, level.id));
+      }
     },
     [progress.drafts]
   );
@@ -172,9 +194,19 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
   const handleCodeChange = useCallback(
     (next: string) => {
       setCode(next);
-      setProgress((prev) => saveDraftCode(prev, activeLevel.id, next));
+      setProgress((prev) => saveDraftCode(prev, activeLevel.id, next, customSource !== null));
     },
-    [activeLevel.id]
+    [activeLevel.id, customSource]
+  );
+
+  const handleQuizReaction = useCallback(
+    (mood: "happy" | "confused", speech: string) => {
+      setRobotMood(mood);
+      setRobotSpeech(speech);
+      if (mood === "happy") playSfx("collect", progress.soundEnabled);
+      else playSfx("error", progress.soundEnabled);
+    },
+    [progress.soundEnabled]
   );
 
   const handleRun = useCallback(async () => {
@@ -185,6 +217,8 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
     setIsRunning(true);
     setVictoryOpen(false);
     setStagePanelOpen(true);
+    setRobotMood("idle");
+    setRobotSpeech(null);
     try {
       const res: RunResult = await runnerRef.current.run(targetLevel, code, 4000);
       if (seq !== runSeqRef.current) return;
@@ -192,6 +226,8 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
       dispatchPlayback({ type: "LOAD_RESULT", result: res, autoPlay: true });
 
       if (res.passed) {
+        setRobotMood("happy");
+        setRobotSpeech("太棒了，通关！");
         const actionSteps = res.frames.filter(
           (f) => !["start", "line", "finish", "print"].includes(f.action)
         ).length;
@@ -199,6 +235,8 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
           saveLevelResult(prev, targetLevel.id, res.stars, actionSteps, targetIsCustom)
         );
       } else if (res.error) {
+        setRobotMood("confused");
+        setRobotSpeech("报错啦，看左下提示！");
         playSfx("error", progress.soundEnabled);
         setProgress((prev) =>
           recordMistakeTopic(prev, res.error?.error_topic || targetLevel.topic)
@@ -349,15 +387,15 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
         </div>
       </header>
 
-      {/* Main Two-Pane Layout: Left = BIG Code Editor + Unified Collapsible Stage/Vars/Console; Right = Step-by-Step Tutorial + AI Mentor */}
+      {/* Approach A Layout: Left = BIG Code Editor + Goals/Variables/Print Output; Right = Interactive Pixel Robot Stage (top) + 3-Beat Panel + AI Mentor */}
       <main className="flex-1 max-w-[1440px] w-full mx-auto p-3.5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         {/* Mobile Section Switcher */}
         <div className="grid grid-cols-4 lg:hidden gap-1.5">
           {(
             [
               { id: "code" as const, label: "写代码" },
-              { id: "guide" as const, label: "看教程" },
-              { id: "stage" as const, label: "舞台结果" },
+              { id: "guide" as const, label: "3拍闯关" },
+              { id: "stage" as const, label: "小机器人" },
               { id: "mentor" as const, label: "AI 导师" },
             ] as const
           ).map((t) => (
@@ -377,7 +415,7 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
           ))}
         </div>
 
-        {/* LEFT PANE (7 cols): BIG Code Editor ON TOP + Unified Collapsible Stage/Vars/Terminal Panel */}
+        {/* LEFT PANE (7 cols): BIG Code Editor ON TOP + Compact Goals / Variable Boxes / Print Output */}
         <section className="lg:col-span-7 space-y-3.5 min-w-0 flex flex-col">
           {/* TOP: Big Python 3 Code Editor Card */}
           <div
@@ -433,37 +471,144 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
             />
           </div>
 
-          {/* BELOW EDITOR: Unified Collapsible Stage + Goals + Variable Boxes + Print Terminal */}
+          {/* BELOW EDITOR: Compact Goals + Variable Boxes + Print Terminal + Friendly Errors */}
+          <div
+            className={`pixel-card p-3.5 space-y-3 bg-[#FFFDF8] ${
+              mobileTab === "code" ? "block" : "hidden lg:block"
+            }`}
+          >
+            {/* Friendly Chinese Error Banner */}
+            {(playback.result?.error || engineError) && (
+              <div className="rounded-lg border-2 border-[#DC5342] bg-[#DC5342]/10 p-3 text-sm space-y-1">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="font-extrabold text-[#B83828]">
+                    ⚠ {playback.result?.error?.friendly_zh || engineError}
+                  </div>
+                  {engineStatus === "error" && (
+                    <button
+                      type="button"
+                      onClick={handleRetryEngine}
+                      className="pixel-btn px-2.5 py-1 bg-white text-xs font-bold shrink-0 cursor-pointer"
+                    >
+                      重试加载
+                    </button>
+                  )}
+                </div>
+                {playback.result?.error?.raw_message && (
+                  <div className="font-mono text-xs text-[#6E251B] break-all">
+                    原始报错 ({playback.result.error.type}): {playback.result.error.raw_message}
+                  </div>
+                )}
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-start">
+              {/* Goals */}
+              <div className="md:col-span-5 space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-black text-[#1E242B]">📋 本关通关目标</span>
+                  <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-[#EAE1CE] text-[#1E242B]">
+                    {playback.result?.checks.filter((c) => c.passed).length ?? 0}/
+                    {activeLevel.goals.length}
+                  </span>
+                </div>
+                {activeLevel.goals.map((g) => {
+                  const check = playback.result?.checks.find((c) => c.id === g.id);
+                  const passed = check?.passed ?? false;
+                  return (
+                    <div
+                      key={g.id}
+                      className={`flex items-center gap-2 text-xs px-2.5 py-1.5 rounded-lg border-2 ${
+                        passed
+                          ? "bg-[#D9F5EC] border-[#1F9D8B] text-[#146E61] font-bold"
+                          : "bg-[#FBF7EE] border-[#1E242B]/15 text-[#232A36]"
+                      }`}
+                    >
+                      {passed ? (
+                        <CheckCircle2 className="w-4 h-4 text-[#1F9D8B] shrink-0" />
+                      ) : (
+                        <Circle className="w-4 h-4 text-[#9A9080] shrink-0" />
+                      )}
+                      <span>{g.label}</span>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Variable Boxes */}
+              <div className="md:col-span-3 space-y-1.5">
+                <div className="text-xs font-black text-[#1E242B]">
+                  📦 变量盒子（{Object.keys(currentFrame?.locals ?? {}).length}）
+                </div>
+                {Object.keys(currentFrame?.locals ?? {}).length > 0 ? (
+                  <div className="space-y-1.5 max-h-28 overflow-y-auto">
+                    {Object.entries(currentFrame?.locals ?? {}).map(([k, v]) => (
+                      <div
+                        key={k}
+                        className="flex items-center justify-between gap-1.5 px-2 py-1 rounded-lg bg-[#FBF7EE] border-2 border-[#1E242B] shadow-[2px_2px_0_#1E242B] text-xs font-mono"
+                      >
+                        <span className="font-black text-[#146E61]">{k}</span>
+                        <span className="text-[#8C8270]">=</span>
+                        <span className="truncate font-bold text-[#1E242B]" title={v}>
+                          {v}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="rounded-lg border border-dashed border-[#1E242B]/30 bg-[#FBF7EE] px-2.5 py-2 text-xs text-[#645C4D]">
+                    运行后变量实时显示在这里
+                  </div>
+                )}
+              </div>
+
+              {/* Print Output Terminal */}
+              <div className="md:col-span-4 space-y-1.5">
+                <div className="text-xs font-black text-[#1E242B]">💻 print() 终端输出</div>
+                <div className="rounded-lg bg-[#232A36] text-[#7CE5C5] font-mono text-xs p-2.5 min-h-[68px] max-h-28 overflow-y-auto space-y-1 leading-relaxed">
+                  {playback.result && playback.result.stdout.length > 0 ? (
+                    playback.result.stdout.map((line, i) => <div key={i}>{line}</div>)
+                  ) : (
+                    <div className="text-[#8291A6]"># print() 输出会打印在这里</div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* RIGHT PANE (5 cols): Approach A — Compact Interactive Robot Stage ON TOP + 3-Beat Panel + AI Mentor */}
+        <section className="lg:col-span-5 space-y-3.5 min-w-0 flex flex-col">
+          {/* TOP OF RIGHT PANE: Interactive Pixel Robot Companion Stage */}
           <div
             className={`pixel-card overflow-hidden ${
               mobileTab === "stage" ? "block" : "hidden lg:block"
             }`}
           >
-            {/* Collapsible Summary Header */}
             <button
               type="button"
               onClick={() => setStagePanelOpen((v) => !v)}
-              className="w-full flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-[#EAE1CE] hover:bg-[#E1D5BC] border-b-2 border-[#1E242B]/15 text-left cursor-pointer"
+              className="w-full flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 bg-[#EAE1CE] hover:bg-[#E1D5BC] border-b-2 border-[#1E242B]/15 text-left cursor-pointer"
             >
-              <div className="flex flex-wrap items-center gap-2 min-w-0">
-                <span className="font-black text-sm text-[#1E242B]">
-                  🤖 工坊舞台与运行结果
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="font-black text-sm text-[#1E242B]">🤖 星核小机器人舞台</span>
+                <span
+                  className={`text-[11px] font-bold px-2 py-0.5 rounded border border-[#1E242B]/25 ${
+                    robotMood === "happy"
+                      ? "bg-[#D9F5EC] text-[#146E61]"
+                      : robotMood === "confused"
+                        ? "bg-[#FDECC8] text-[#9A5708]"
+                        : "bg-[#FFFDF8] text-[#3C444F]"
+                  }`}
+                >
+                  {robotMood === "happy"
+                    ? "✨ 开心点赞"
+                    : robotMood === "confused"
+                      ? "🤔 歪头疑惑"
+                      : frames.length > 1
+                        ? `帧 ${playback.currentIndex}/${frames.length - 1}`
+                        : "待命陪练"}
                 </span>
-                <span className="text-xs font-bold px-2 py-0.5 rounded bg-[#FFFDF8] border border-[#1E242B]/25">
-                  目标 {playback.result?.checks.filter((c) => c.passed).length ?? 0}/
-                  {activeLevel.goals.length}
-                </span>
-                <span className="text-xs font-bold px-2 py-0.5 rounded bg-[#FFFDF8] border border-[#1E242B]/25">
-                  变量 {Object.keys(currentFrame?.locals ?? {}).length}
-                </span>
-                <span className="text-xs font-bold px-2 py-0.5 rounded bg-[#FFFDF8] border border-[#1E242B]/25">
-                  输出 {playback.result?.stdout.length ?? 0}
-                </span>
-                {playback.result?.error && (
-                  <span className="text-xs font-bold px-2 py-0.5 rounded bg-[#DC5342] text-white">
-                    有报错
-                  </span>
-                )}
               </div>
               <span className="text-xs font-extrabold text-[#3C444F] flex items-center gap-1 shrink-0">
                 {stagePanelOpen ? "收起舞台" : "展开舞台"}
@@ -476,229 +621,131 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
             </button>
 
             {stagePanelOpen && (
-              <div className="p-3.5 space-y-3 bg-[#FFFDF8]">
-                {/* Friendly Chinese Error Banner (top of stage body if error) */}
-                {(playback.result?.error || engineError) && (
-                  <div className="rounded-lg border-2 border-[#DC5342] bg-[#DC5342]/10 p-3 text-sm space-y-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="font-extrabold text-[#B83828]">
-                        ⚠ {playback.result?.error?.friendly_zh || engineError}
-                      </div>
-                      {engineStatus === "error" && (
-                        <button
-                          type="button"
-                          onClick={handleRetryEngine}
-                          className="pixel-btn px-2.5 py-1 bg-white text-xs font-bold shrink-0 cursor-pointer"
-                        >
-                          重试加载
-                        </button>
+              <div className="p-3 space-y-2 bg-[#FFFDF8]">
+                <PixelStage
+                  level={activeLevel}
+                  currentFrame={currentFrame}
+                  allFrames={frames}
+                  currentIndex={playback.currentIndex}
+                  showCoords={showCoords}
+                  mood={robotMood}
+                  reactionSpeech={robotSpeech}
+                  compact
+                  isError={
+                    currentFrame?.action === "error" ||
+                    (Boolean(playback.result?.error) &&
+                      playback.currentIndex >= Math.max(0, frames.length - 1))
+                  }
+                />
+
+                {/* Compact Playback + Coords Controls */}
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-[#1E242B]/15">
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      disabled={frames.length <= 1}
+                      onClick={() =>
+                        dispatchPlayback({ type: playback.isPlaying ? "PAUSE" : "PLAY" })
+                      }
+                      aria-label={playback.isPlaying ? "暂停回放" : "继续回放"}
+                      className="pixel-btn p-1 bg-[#FFFDF8] cursor-pointer"
+                    >
+                      {playback.isPlaying ? (
+                        <Pause className="w-3.5 h-3.5" />
+                      ) : (
+                        <Play className="w-3.5 h-3.5" />
                       )}
-                    </div>
-                    {playback.result?.error?.raw_message && (
-                      <div className="font-mono text-xs text-[#6E251B] break-all">
-                        原始报错 ({playback.result.error.type}): {playback.result.error.raw_message}
-                      </div>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={frames.length <= 1 || playback.currentIndex <= 0}
+                      onClick={() => dispatchPlayback({ type: "STEP_PREV" })}
+                      aria-label="上一步"
+                      className="pixel-btn p-1 bg-[#FFFDF8] cursor-pointer"
+                    >
+                      <SkipBack className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={frames.length <= 1 || playback.currentIndex >= frames.length - 1}
+                      onClick={() => dispatchPlayback({ type: "STEP_NEXT" })}
+                      aria-label="下一步"
+                      className="pixel-btn p-1 bg-[#FFFDF8] cursor-pointer"
+                    >
+                      <SkipForward className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        dispatchPlayback({ type: "RESET" });
+                        setRobotMood("idle");
+                        setRobotSpeech(null);
+                      }}
+                      aria-label="复位舞台"
+                      className="pixel-btn p-1 bg-[#F6F1E7] cursor-pointer"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowCoords((v) => !v)}
+                      className="text-[11px] font-bold px-2 py-1 rounded-md border border-[#1E242B]/30 hover:bg-[#EAE1CE] flex items-center gap-1 cursor-pointer ml-1"
+                    >
+                      <Grid3X3 className="w-3 h-3" />
+                      坐标
+                    </button>
+                  </div>
+
+                  <div className="flex items-center gap-1 text-[11px]">
+                    {(["1x", "2x", "instant"] as PlaybackSpeed[]).map((sp) => (
+                      <button
+                        key={sp}
+                        type="button"
+                        onClick={() => dispatchPlayback({ type: "SET_SPEED", speed: sp })}
+                        className={`px-1.5 py-0.5 rounded border-2 font-bold cursor-pointer ${
+                          playback.speed === sp
+                            ? "border-[#1E242B] bg-[#1E242B] text-[#FFFDF8]"
+                            : "border-[#1E242B]/30 bg-white"
+                        }`}
+                      >
+                        {sp === "instant" ? "极速" : sp}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {frames.length > 1 && (
+                  <div className="flex items-center gap-2 text-xs font-mono">
+                    <span className="text-[#555E6B] shrink-0 font-bold">
+                      帧 {playback.currentIndex}/{frames.length - 1}
+                    </span>
+                    <input
+                      type="range"
+                      min={0}
+                      max={frames.length - 1}
+                      value={playback.currentIndex}
+                      onChange={(e) =>
+                        dispatchPlayback({ type: "SEEK", index: Number(e.target.value) })
+                      }
+                      aria-label="执行进度条"
+                      className="flex-1 accent-[#1F9D8B] cursor-pointer"
+                    />
+                    {activeExecLine && (
+                      <span className="px-1.5 py-0.5 rounded bg-[#E89B2D]/25 font-bold shrink-0">
+                        第 {activeExecLine} 行
+                      </span>
                     )}
                   </div>
                 )}
-
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-start">
-                  {/* Left sub-col: Pixel Stage + Playback */}
-                  <div className="md:col-span-7 space-y-2.5">
-                    <div className="flex items-center justify-end">
-                      <button
-                        type="button"
-                        onClick={() => setShowCoords((v) => !v)}
-                        className="text-xs font-bold px-2.5 py-1 rounded-md border border-[#1E242B]/30 hover:bg-[#EAE1CE] flex items-center gap-1 cursor-pointer"
-                      >
-                        <Grid3X3 className="w-3.5 h-3.5" />
-                        坐标
-                      </button>
-                    </div>
-
-                    <PixelStage
-                      level={activeLevel}
-                      currentFrame={currentFrame}
-                      allFrames={frames}
-                      currentIndex={playback.currentIndex}
-                      showCoords={showCoords}
-                      isError={
-                        currentFrame?.action === "error" ||
-                        (Boolean(playback.result?.error) &&
-                          playback.currentIndex >= Math.max(0, frames.length - 1))
-                      }
-                    />
-
-                    {/* Playback Controls */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-[#1E242B]/15">
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          disabled={frames.length <= 1}
-                          onClick={() =>
-                            dispatchPlayback({ type: playback.isPlaying ? "PAUSE" : "PLAY" })
-                          }
-                          aria-label={playback.isPlaying ? "暂停回放" : "继续回放"}
-                          className="pixel-btn p-1.5 bg-[#FFFDF8] cursor-pointer"
-                        >
-                          {playback.isPlaying ? (
-                            <Pause className="w-4 h-4" />
-                          ) : (
-                            <Play className="w-4 h-4" />
-                          )}
-                        </button>
-                        <button
-                          type="button"
-                          disabled={frames.length <= 1 || playback.currentIndex <= 0}
-                          onClick={() => dispatchPlayback({ type: "STEP_PREV" })}
-                          aria-label="上一步"
-                          className="pixel-btn p-1.5 bg-[#FFFDF8] cursor-pointer"
-                        >
-                          <SkipBack className="w-4 h-4" />
-                        </button>
-                        <button
-                          type="button"
-                          disabled={frames.length <= 1 || playback.currentIndex >= frames.length - 1}
-                          onClick={() => dispatchPlayback({ type: "STEP_NEXT" })}
-                          aria-label="下一步"
-                          className="pixel-btn p-1.5 bg-[#FFFDF8] cursor-pointer"
-                        >
-                          <SkipForward className="w-4 h-4" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => dispatchPlayback({ type: "RESET" })}
-                          aria-label="复位舞台"
-                          className="pixel-btn p-1.5 bg-[#F6F1E7] cursor-pointer"
-                        >
-                          <RotateCcw className="w-4 h-4" />
-                        </button>
-                      </div>
-
-                      <div className="flex items-center gap-1 text-xs">
-                        {(["1x", "2x", "instant"] as PlaybackSpeed[]).map((sp) => (
-                          <button
-                            key={sp}
-                            type="button"
-                            onClick={() => dispatchPlayback({ type: "SET_SPEED", speed: sp })}
-                            className={`px-2 py-0.5 rounded border-2 font-bold cursor-pointer ${
-                              playback.speed === sp
-                                ? "border-[#1E242B] bg-[#1E242B] text-[#FFFDF8]"
-                                : "border-[#1E242B]/30 bg-white"
-                            }`}
-                          >
-                            {sp === "instant" ? "极速" : sp}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    {frames.length > 1 && (
-                      <div className="flex items-center gap-2 text-xs font-mono">
-                        <span className="text-[#555E6B] shrink-0 font-bold">
-                          帧 {playback.currentIndex}/{frames.length - 1}
-                        </span>
-                        <input
-                          type="range"
-                          min={0}
-                          max={frames.length - 1}
-                          value={playback.currentIndex}
-                          onChange={(e) =>
-                            dispatchPlayback({ type: "SEEK", index: Number(e.target.value) })
-                          }
-                          aria-label="执行进度条"
-                          className="flex-1 accent-[#1F9D8B] cursor-pointer"
-                        />
-                        {activeExecLine && (
-                          <span className="px-2 py-0.5 rounded bg-[#E89B2D]/25 font-bold shrink-0">
-                            第 {activeExecLine} 行
-                          </span>
-                        )}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Right sub-col: Goals + Variable Boxes + Print Terminal */}
-                  <div className="md:col-span-5 space-y-3">
-                    {/* Goal Checklist */}
-                    <div className="space-y-1.5">
-                      <div className="text-xs font-extrabold text-[#555E6B]">本关通关目标：</div>
-                      {activeLevel.goals.map((g) => {
-                        const check = playback.result?.checks.find((c) => c.id === g.id);
-                        const passed = check?.passed ?? false;
-                        return (
-                          <div
-                            key={g.id}
-                            className={`flex items-center gap-2 text-xs px-2.5 py-1.5 rounded-lg border-2 ${
-                              passed
-                                ? "bg-[#D9F5EC] border-[#1F9D8B] text-[#146E61] font-bold"
-                                : "bg-[#FBF7EE] border-[#1E242B]/15 text-[#232A36]"
-                            }`}
-                          >
-                            {passed ? (
-                              <CheckCircle2 className="w-4 h-4 text-[#1F9D8B] shrink-0" />
-                            ) : (
-                              <Circle className="w-4 h-4 text-[#9A9080] shrink-0" />
-                            )}
-                            <span>{g.label}</span>
-                          </div>
-                        );
-                      })}
-                    </div>
-
-                    {/* Variable Boxes */}
-                    <div className="space-y-1.5">
-                      <div className="text-xs font-black text-[#1E242B]">
-                        📦 实时变量盒子（{Object.keys(currentFrame?.locals ?? {}).length}）
-                      </div>
-                      {Object.keys(currentFrame?.locals ?? {}).length > 0 ? (
-                        <div className="space-y-1.5 max-h-32 overflow-y-auto">
-                          {Object.entries(currentFrame?.locals ?? {}).map(([k, v]) => (
-                            <div
-                              key={k}
-                              className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#FBF7EE] border-2 border-[#1E242B] shadow-[2px_2px_0_#1E242B] text-xs font-mono"
-                            >
-                              <span className="font-black text-[#146E61]">{k}</span>
-                              <span className="text-[#8C8270]">=</span>
-                              <span className="truncate font-bold text-[#1E242B]" title={v}>
-                                {v}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                      ) : (
-                        <div className="rounded-lg border border-dashed border-[#1E242B]/30 bg-[#FBF7EE] px-2.5 py-2 text-xs text-[#645C4D]">
-                          运行后，你的变量会像小盒子一样实时显示在这里。
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Print Output Terminal */}
-                    <div className="space-y-1">
-                      <div className="text-xs font-black text-[#1E242B]">
-                        💻 print() 终端输出
-                      </div>
-                      <div className="rounded-lg bg-[#232A36] text-[#7CE5C5] font-mono text-xs p-2.5 max-h-32 overflow-y-auto space-y-1 leading-relaxed">
-                        {playback.result && playback.result.stdout.length > 0 ? (
-                          playback.result.stdout.map((line, i) => <div key={i}>{line}</div>)
-                        ) : (
-                          <div className="text-[#8291A6]"># print() 输出会打印在这里</div>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </div>
               </div>
             )}
           </div>
-        </section>
 
-        {/* RIGHT PANE (5 cols): Duolingo 3-Beat Learning Panel + Collapsible Socratic AI Mentor */}
-        <section className="lg:col-span-5 space-y-3.5 min-w-0 flex flex-col">
           <div className={mobileTab === "guide" ? "block" : "hidden lg:block"}>
             <ThreeBeatPanel
               level={activeLevel}
               hasPassedRun={Boolean(playback.result?.passed)}
+              onQuizReaction={handleQuizReaction}
             />
           </div>
 
@@ -749,7 +796,18 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
       <SkillTreeDrawer
         open={skillTreeOpen}
         progress={progress}
-        onImportProgress={(next) => setProgress(next)}
+        onImportProgress={(next) => {
+          setProgress(next);
+          if (next.lastLevelId) {
+            const target = CURRICULUM_LEVELS.find((l) => l.id === next.lastLevelId);
+            if (target) {
+              setActiveLevel(target);
+              setCustomSource(null);
+              setCode(next.drafts[target.id] ?? target.starterCode);
+              dispatchPlayback({ type: "RESET" });
+            }
+          }
+        }}
         onClose={() => setSkillTreeOpen(false)}
       />
     </div>

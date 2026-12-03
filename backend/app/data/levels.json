@@ -37,7 +37,7 @@
       "beacons": []
     },
     "scenarioData": {},
-    "starterCode": "# 在这里自己写：输出 Hello\n",
+    "starterCode": "# 自己写：让机器人输出 Hello\n",
     "referenceSolution": "print(\"Hello\")\n",
     "goals": [
       {
@@ -53,45 +53,9 @@
     },
     "syntaxCard": {
       "title": "print() 输出文字",
-      "plainZh": "print(\"文字\") 会把引号里的内容说出来。记住：文字要加英文引号。",
+      "plainZh": "print(\"文字\") 会把引号里的内容说出来；记住文字必须加英文引号。",
       "snippet": "print(\"Hello\")"
     },
-    "walkthrough": [
-      {
-        "title": "写一行 print(\"Hello\")",
-        "instruction": "注意括号和引号用英文符号。",
-        "checkRegex": "print\\s*\\(\\s*[\\\"'].*Hello.*[\\\"']\\s*\\)",
-        "insertHint": "print(\"Hello\")",
-        "replacePattern": null
-      },
-      {
-        "title": "按 Alt+A 运行通关！",
-        "instruction": "看机器人头顶冒出气泡。",
-        "checkRegex": null,
-        "insertHint": null,
-        "replacePattern": null
-      }
-    ],
-    "commandCards": [
-      {
-        "code": "print(...)",
-        "zh": "在屏幕和气泡里输出内容"
-      }
-    ],
-    "offlineHints": {
-      "lv1": "只需要写 1 行：print(\"Hello\")，括号和引号都用英文。",
-      "lv2": "检查 print 拼写是否全小写，Hello 两边有没有英文引号。",
-      "lv3": "类比：print(\"Hi\") 会输出 Hi。"
-    },
-    "aiMappingCard": {
-      "title": "print() = 查看 AI 输出的第一把工具",
-      "gameCode": "print(\"Hello\")",
-      "realAiCode": "print(ai_reply)",
-      "takeaway": "调大模型时，第一件事就是用 print() 把模型回复打印出来看。"
-    },
-    "quickSnippets": [
-      "print(\"Hello\")"
-    ],
     "beat1Quiz": {
       "prompt": "猜一猜：运行下面这行代码，机器人会喊出什么？",
       "code": "print(\"Hello\")",
@@ -101,31 +65,51 @@
         "什么都不输出"
       ],
       "answerIndex": 0,
-      "explain": "对了！引号只是告诉 Python 这是文字，真正打印出来时不带引号。"
+      "explain": "对了！引号只是告诉 Python 这是文字，真正输出时不带引号。"
     },
     "beat2Debug": {
       "prompt": "找个茬：下面这行代码会报错，错在哪？",
       "buggyCode": "print(Hello)",
       "options": [
         "print 拼错了",
-        "文字 Hello 忘了加引号",
+        "文字 Hello 忘了加英文引号",
         "少了冒号 :"
       ],
       "answerIndex": 1,
-      "explain": "文字必须用英文引号包起来，否则 Python 会把 Hello 当成不存在的变量而报 NameError。"
-    }
+      "explain": "文字必须用英文引号包起来，否则 Python 会把 Hello 当成不存在的变量报 NameError。"
+    },
+    "commandCards": [
+      {
+        "code": "print(\"...\")",
+        "zh": "输出文字到终端和机器人气泡"
+      }
+    ],
+    "offlineHints": {
+      "lv1": "只需要写 1 行：print(\"Hello\")，括号和引号都用英文。",
+      "lv2": "检查 print 拼写是否全小写，Hello 两边有没有英文引号。",
+      "lv3": "类比：print(\"Hi\") 会输出 Hi。"
+    },
+    "aiMappingCard": {
+      "title": "print() = 查看大模型输出的第一把工具",
+      "gameCode": "print(\"Hello\")",
+      "realAiCode": "print(ai_reply)",
+      "takeaway": "调大模型时，第一件事就是用 print() 把模型回复打印出来看。"
+    },
+    "quickSnippets": [
+      "print(\"Hello\")"
+    ]
   },
   {
     "id": "1-2",
     "chapter": 1,
     "chapterTitle": "开口与计算",
     "order": 2,
-    "title": "数字与加减法",
-    "story": "数字不用加引号！算一下 2 + 1，让机器人往前走 3 格拿到晶石。",
+    "title": "数字与加减乘除",
+    "story": "数字不用加引号！先打印 2 + 1 的结果，再让机器人走 3 格拿晶石。",
     "topic": "variables_fstring",
     "concepts": [
       "数字 int",
-      "加法 +"
+      "算术运算"
     ],
     "grid": {
       "width": 6,
@@ -162,57 +146,56 @@
       "beacons": []
     },
     "scenarioData": {},
-    "starterCode": "# 1) 打印 2 + 1 的结果  2) 往前走 3 格并捡起晶石\n",
+    "starterCode": "# 1) 用 print() 输出 2 + 1  2) 往前走 3 格并捡起晶石\n",
     "referenceSolution": "print(2 + 1)\nmove(2 + 1)\ncollect()\n",
     "goals": [
       {
         "id": "g1",
         "type": "stdout_contains",
         "substring": "3",
-        "label": "输出算术结果 3"
+        "label": "输出计算结果 3"
       },
       {
         "id": "g2",
         "type": "collect_all",
-        "label": "前进 3 格并拾取晶石"
+        "label": "前进 3 格并采集晶石"
       }
     ],
     "starRule": {
       "requiredBadge": null,
-      "tip": "数字不加引号，直接计算即可！"
+      "tip": "数字不加引号直接运算即满星！"
     },
     "syntaxCard": {
-      "title": "数字不加引号，直接算",
-      "plainZh": "print(2 + 1) 会算出 3；move(3) 会往前走 3 格。",
-      "snippet": "print(2 + 1)  # 输出 3\nmove(3)       # 走 3 格\ncollect()     # 捡晶石"
+      "title": "数字不加引号直接算",
+      "plainZh": "不加引号的数字可以直接 + - * / 计算，还能传给 move(3) 当步数。",
+      "snippet": "print(2 + 1)\nmove(3)\ncollect()"
     },
-    "walkthrough": [
-      {
-        "title": "把 move(1) 改成 move(3) 或 move(2 + 1)",
-        "instruction": "晶石在前方 3 格处。",
-        "checkRegex": "move\\s*\\(\\s*(?:3|2\\s*\\+\\s*1|1\\s*\\+\\s*2)\\s*\\)",
-        "insertHint": "move(2 + 1)",
-        "replacePattern": "move\\(1\\)"
-      },
-      {
-        "title": "补一行 collect() 捡起晶石",
-        "instruction": "走到晶石上面后拾取。",
-        "checkRegex": "collect\\s*\\(\\s*\\)",
-        "insertHint": "collect()",
-        "replacePattern": null
-      },
-      {
-        "title": "按 Alt+A 运行",
-        "instruction": "看结果 3 和机器人动作。",
-        "checkRegex": null,
-        "insertHint": null,
-        "replacePattern": null
-      }
-    ],
+    "beat1Quiz": {
+      "prompt": "猜一猜：下面哪一行会输出数字 3？",
+      "code": "A: print(\"2 + 1\")\nB: print(2 + 1)",
+      "options": [
+        "A 会输出 3",
+        "B 会输出 3",
+        "都会输出 3"
+      ],
+      "answerIndex": 1,
+      "explain": "加引号的 \"2 + 1\" 是纯文字原样输出；不加引号的 2 + 1 才会算出 3！"
+    },
+    "beat2Debug": {
+      "prompt": "找个茬：想让机器人往前走 3 格，下面哪处错了？",
+      "buggyCode": "move(\"3\")\ncollect()",
+      "options": [
+        "move(\"3\") 给数字 3 加了引号",
+        "collect() 拼错了",
+        "少了冒号"
+      ],
+      "answerIndex": 0,
+      "explain": "步数必须是数字 int，不能加引号！正确写法是 move(3)。"
+    },
     "commandCards": [
       {
-        "code": "print(数字)",
-        "zh": "输出数字或算式结果"
+        "code": "print(算式)",
+        "zh": "算出结果并输出"
       },
       {
         "code": "move(步数)",
@@ -220,46 +203,25 @@
       },
       {
         "code": "collect()",
-        "zh": "捡起脚下的晶石"
+        "zh": "捡脚下晶石"
       }
     ],
     "offlineHints": {
-      "lv1": "把 move(1) 改成 move(3)，再在下一行加上 collect()。",
-      "lv2": "数字 3 不要加引号，直接写 move(3) 就行。",
-      "lv3": "类比：move(2 + 2) 会走 4 格。"
+      "lv1": "写 3 行：print(2 + 1)、move(3)、collect()。",
+      "lv2": "数字 3 不要加引号，直接写 move(3) 或 move(2 + 1)。",
+      "lv3": "类比：print(4 * 2) 输出 8，move(2) 走 2 格。"
     },
     "aiMappingCard": {
-      "title": "数字运算 = 计算 Token 费用与步数",
+      "title": "算术运算 = 估算 Token 消耗与成本",
       "gameCode": "print(2 + 1)\nmove(3)",
-      "realAiCode": "total_tokens = prompt_tokens + reply_tokens",
-      "takeaway": "统计上下文长度、算 API 消耗，用的都是基础数字运算。"
+      "realAiCode": "total_tokens = input_tokens + output_tokens",
+      "takeaway": "AI 后台统计 Token 成本、计算平均分全靠基础算术。"
     },
     "quickSnippets": [
+      "print(2 + 1)",
       "move(3)",
       "collect()"
-    ],
-    "beat1Quiz": {
-      "prompt": "猜一猜：下面哪一行会算出 3？",
-      "code": "A: print(\"2 + 1\")\nB: print(2 + 1)",
-      "options": [
-        "A 会输出 3",
-        "B 会输出 3",
-        "两行都会输出 3"
-      ],
-      "answerIndex": 1,
-      "explain": "加引号的 \"2 + 1\" 是纯文字，原样输出；不加引号的 2 + 1 才会做加法算出 3！"
-    },
-    "beat2Debug": {
-      "prompt": "找个茬：想让机器人往前走 3 格，下面哪处写法不对？",
-      "buggyCode": "move(\"3\")\ncollect()",
-      "options": [
-        "move(\"3\") 里给数字 3 加了引号",
-        "collect() 拼错了",
-        "应该写成 move[3]"
-      ],
-      "answerIndex": 0,
-      "explain": "步数必须是数字 int，不能加引号！正确写法是 move(3) 或 move(2 + 1)。"
-    }
+    ]
   },
   {
     "id": "1-3",
@@ -267,7 +229,7 @@
     "chapterTitle": "开口与计算",
     "order": 3,
     "title": "认识变量：装数字的盒子",
-    "story": "把数字 3 装进名叫 steps 的变量里，再用 move(steps) 拿晶石。",
+    "story": "建一个叫 steps 的变量装进数字 3，再用 move(steps) 走过去捡晶石。",
     "topic": "variables_fstring",
     "concepts": [
       "变量赋值 ="
@@ -307,76 +269,24 @@
       "beacons": []
     },
     "scenarioData": {},
-    "starterCode": "# 建一个变量 steps 装进数字 3，再用它走过去捡晶石\n",
+    "starterCode": "# 建变量 steps = 3，再用 move(steps) 走过去 collect()\n",
     "referenceSolution": "steps = 3\nmove(steps)\ncollect()\n",
     "goals": [
       {
         "id": "g1",
         "type": "collect_all",
-        "label": "修改变量 steps 为 3 并采集晶石"
+        "label": "用变量 steps 走 3 格并采集晶石"
       }
     ],
     "starRule": {
       "requiredBadge": null,
-      "tip": "改一个变量，后面代码自动跟着变！"
+      "tip": "用变量管理数字清晰又方便！"
     },
     "syntaxCard": {
-      "title": "变量 = 给数字起个名字",
-      "plainZh": "steps = 3 就是把 3 放进叫 steps 的盒子里，后面写 steps 就等于写 3。",
-      "snippet": "steps = 3     # 装进盒子\nmove(steps)   # 等于 move(3)",
-      "visualBoxes": [
-        {
-          "name": "steps",
-          "value": "3",
-          "kind": "左边起名，右边放数字"
-        }
-      ]
+      "title": "变量 = 给数字贴标签",
+      "plainZh": "等号 = 读作“装进去”：steps = 3 把 3 装进 steps 盒子，后面写 steps 就等于 3。",
+      "snippet": "steps = 3\nmove(steps)"
     },
-    "walkthrough": [
-      {
-        "title": "把 steps = 1 改成 steps = 3",
-        "instruction": "只改第 2 行的数字，下面两行不用动。",
-        "checkRegex": "steps\\s*=\\s*3\\b",
-        "insertHint": "steps = 3",
-        "replacePattern": "steps\\s*=\\s*1"
-      },
-      {
-        "title": "按 Alt+A 运行",
-        "instruction": "观察下方「变量盒子」里出现 steps = 3。",
-        "checkRegex": null,
-        "insertHint": null,
-        "replacePattern": null
-      }
-    ],
-    "commandCards": [
-      {
-        "code": "变量名 = 数字",
-        "zh": "把数字装进变量"
-      },
-      {
-        "code": "move(steps)",
-        "zh": "按变量值前进"
-      },
-      {
-        "code": "collect()",
-        "zh": "捡起脚下的晶石"
-      }
-    ],
-    "offlineHints": {
-      "lv1": "只要把第 2 行的 1 改成 3，点运行就过关！",
-      "lv2": "写成 steps = 3，不要给 3 加引号。",
-      "lv3": "类比：speed = 5 表示把 5 装进 speed。"
-    },
-    "aiMappingCard": {
-      "title": "数字变量 = 管理模型参数",
-      "gameCode": "steps = 3\nmove(steps)",
-      "realAiCode": "max_tokens = 1024\ntemperature = 0.2",
-      "takeaway": "把参数存进变量里，改一处就能控制整个程序。"
-    },
-    "quickSnippets": [
-      "steps = 3",
-      "move(steps)"
-    ],
     "beat1Quiz": {
       "prompt": "猜一猜：下面代码最后会打印出几？",
       "code": "steps = 1\nsteps = 3\nprint(steps)",
@@ -386,27 +296,187 @@
         "13"
       ],
       "answerIndex": 1,
-      "explain": "变量像盒子，后面重新赋值 steps = 3 会把旧的 1 替换掉，所以打印 3。"
+      "explain": "后面重新赋值 steps = 3 会把旧值 1 盖掉，所以最后打印 3。"
     },
     "beat2Debug": {
-      "prompt": "找个茬：想把数字 3 装进 steps 变量，下面错在哪？",
+      "prompt": "找个茬：想把数字 3 装进 steps，下面错在哪？",
       "buggyCode": "3 = steps\nmove(steps)",
       "options": [
-        "等号左边必须是变量名，不能是数字",
+        "等号左边必须是变量名，不能写数字",
         "steps 不能传给 move",
-        "漏了 print"
+        "缺了引号"
       ],
       "answerIndex": 0,
-      "explain": "Python 里「变量名 = 值」永远是左边写名字、右边写值：steps = 3。"
-    }
+      "explain": "Python 里永远是「变量名 = 值」，必须写成 steps = 3。"
+    },
+    "commandCards": [
+      {
+        "code": "steps = 3",
+        "zh": "把 3 装进变量 steps"
+      },
+      {
+        "code": "move(steps)",
+        "zh": "按变量值走步"
+      },
+      {
+        "code": "collect()",
+        "zh": "捡脚下晶石"
+      }
+    ],
+    "offlineHints": {
+      "lv1": "先写 steps = 3，再写 move(steps) 和 collect()。",
+      "lv2": "别给 3 加引号，等号左边是 steps 右边是 3。",
+      "lv3": "类比：speed = 5 然后 print(speed)。"
+    },
+    "aiMappingCard": {
+      "title": "数字变量 = 统一管理模型参数",
+      "gameCode": "steps = 3\nmove(steps)",
+      "realAiCode": "max_tokens = 1024\ntemperature = 0.2",
+      "takeaway": "把参数放进变量里，改一处全局生效。"
+    },
+    "quickSnippets": [
+      "steps = 3",
+      "move(steps)",
+      "collect()"
+    ]
+  },
+  {
+    "id": "1-4",
+    "chapter": 1,
+    "chapterTitle": "开口与计算",
+    "order": 4,
+    "title": "变量累加更新（+=）",
+    "story": "机器人先捡第 1 枚晶石（+1），再往前 2 格捡第 2 枚（+1）！用变量 count 累加计数并打印总数 2。",
+    "topic": "variables_fstring",
+    "concepts": [
+      "变量累加 count += 1"
+    ],
+    "grid": {
+      "width": 6,
+      "height": 3,
+      "walls": [
+        [
+          0,
+          2
+        ],
+        [
+          5,
+          0
+        ]
+      ]
+    },
+    "botStart": {
+      "x": 1,
+      "y": 1,
+      "dir": "E",
+      "energy": 100
+    },
+    "entities": {
+      "crystals": [
+        {
+          "id": "C-A",
+          "x": 2,
+          "y": 1,
+          "energy": 30,
+          "kind": "amber"
+        },
+        {
+          "id": "C-B",
+          "x": 4,
+          "y": 1,
+          "energy": 30,
+          "kind": "amber"
+        }
+      ],
+      "brokenNodes": [],
+      "chargers": [],
+      "beacons": []
+    },
+    "scenarioData": {},
+    "starterCode": "# 建 count = 0，每捡一枚晶石就 count += 1，最后 print(count)\n",
+    "referenceSolution": "count = 0\nmove(1)\ncollect()\ncount += 1\nmove(2)\ncollect()\ncount += 1\nprint(count)\n",
+    "goals": [
+      {
+        "id": "g1",
+        "type": "collect_all",
+        "label": "采集全部 2 枚晶石"
+      },
+      {
+        "id": "g2",
+        "type": "stdout_contains",
+        "substring": "2",
+        "label": "打印累加后的计数 2"
+      }
+    ],
+    "starRule": {
+      "requiredBadge": null,
+      "tip": "掌握 count += 1 计数器思维即满星！"
+    },
+    "syntaxCard": {
+      "title": "计数器累加（count += 1）",
+      "plainZh": "count += 1 等价于 count = count + 1，意思是把盒子里的数加 1 再放回去。",
+      "snippet": "count = 0\ncount += 1  # 现在是 1\ncount += 1  # 现在是 2"
+    },
+    "beat1Quiz": {
+      "prompt": "猜一猜：执行完下面代码，score 变成多少？",
+      "code": "score = 10\nscore += 5\nscore += 5\nprint(score)",
+      "options": [
+        "10",
+        "15",
+        "20"
+      ],
+      "answerIndex": 2,
+      "explain": "10 加 5 变 15，再加 5 变成 20！"
+    },
+    "beat2Debug": {
+      "prompt": "找个茬：下面一运行就报 NameError，错在哪？",
+      "buggyCode": "count += 1\nprint(count)",
+      "options": [
+        "加 1 之前没先初始化 count = 0",
+        "应该写成 count =+ 1",
+        "print 不能打数字"
+      ],
+      "answerIndex": 0,
+      "explain": "累加前必须先给计数器赋初值 count = 0，否则 Python 不知道从几开始加！"
+    },
+    "commandCards": [
+      {
+        "code": "count = 0",
+        "zh": "初始化计数器为 0"
+      },
+      {
+        "code": "count += 1",
+        "zh": "计数器加 1"
+      },
+      {
+        "code": "move(步数) / collect()",
+        "zh": "移动与采集"
+      }
+    ],
+    "offlineHints": {
+      "lv1": "先 count = 0，走 1 格 collect() 后 count += 1，再走 2 格 collect() 后 count += 1，最后 print(count)。",
+      "lv2": "起点 (1,1)，第 1 枚在 (2,1) 隔 1 格，第 2 枚在 (4,1) 再隔 2 格。",
+      "lv3": "类比：n = 0; n += 1; n += 1; print(n) 输出 2。"
+    },
+    "aiMappingCard": {
+      "title": "count += 1 = 统计 AI 评测答对题数",
+      "gameCode": "count = 0\ncount += 1",
+      "realAiCode": "hits = 0\nif matched: hits += 1",
+      "takeaway": "跑 RAG 召回率、统计调用重试次数，全靠计数器累加。"
+    },
+    "quickSnippets": [
+      "count = 0",
+      "count += 1",
+      "print(count)"
+    ]
   },
   {
     "id": "2-1",
     "chapter": 2,
     "chapterTitle": "文字与拼接",
-    "order": 4,
-    "title": "装文字的变量（字符串）",
-    "story": "给变量 name 装进文字 \"PyBot\"，再用 print(name) 喊出来！",
+    "order": 5,
+    "title": "字符串变量与引号",
+    "story": "建一个文字变量 name 存进 \"PyBot\"，然后打印它！",
     "topic": "variables_fstring",
     "concepts": [
       "字符串 str",
@@ -439,75 +509,27 @@
       "beacons": []
     },
     "scenarioData": {},
-    "starterCode": "# 建一个文字变量 name 装进 \"PyBot\"，然后打印它\n",
+    "starterCode": "# 建文字变量 name = \"PyBot\"，再 print(name)\n",
     "referenceSolution": "name = \"PyBot\"\nprint(name)\n",
     "goals": [
       {
         "id": "g1",
         "type": "stdout_contains",
         "substring": "PyBot",
-        "label": "给 name 赋值 \"PyBot\" 并输出"
+        "label": "用变量输出 PyBot"
       }
     ],
     "starRule": {
       "requiredBadge": null,
-      "tip": "记住：文字加引号，变量名不加引号！"
+      "tip": "文字加引号、变量名不加引号！"
     },
     "syntaxCard": {
-      "title": "字符串（文字要加引号）",
-      "plainZh": "存文字时两边必须加英文引号；用 print(name) 时不加引号，才会打印盒子里的内容。",
-      "snippet": "name = \"PyBot\"  # 文字加引号\nprint(name)     # 印出 PyBot",
-      "visualBoxes": [
-        {
-          "name": "name",
-          "value": "\"PyBot\"",
-          "kind": "文字必须加英文引号"
-        }
-      ]
+      "title": "字符串（文字加引号）",
+      "plainZh": "文字值必须加英文引号；print(name) 不加引号才会取出变量里的文字。",
+      "snippet": "name = \"PyBot\"\nprint(name)"
     },
-    "walkthrough": [
-      {
-        "title": "把 name = \"\" 改成 name = \"PyBot\"",
-        "instruction": "在引号里面填上 PyBot。",
-        "checkRegex": "name\\s*=\\s*[\\\"']PyBot[\\\"']",
-        "insertHint": "name = \"PyBot\"",
-        "replacePattern": "name\\s*=\\s*\\\"\\\""
-      },
-      {
-        "title": "按 Alt+A 运行",
-        "instruction": "看变量盒子和输出终端。",
-        "checkRegex": null,
-        "insertHint": null,
-        "replacePattern": null
-      }
-    ],
-    "commandCards": [
-      {
-        "code": "变量名 = \"文字\"",
-        "zh": "把文字装进变量"
-      },
-      {
-        "code": "print(变量名)",
-        "zh": "打印变量里的内容"
-      }
-    ],
-    "offlineHints": {
-      "lv1": "把第 2 行的空引号 \"\" 改成 \"PyBot\" 即可。",
-      "lv2": "注意大小写是 PyBot，两边保持英文双引号。",
-      "lv3": "类比：city = \"北京\" 然后 print(city)。"
-    },
-    "aiMappingCard": {
-      "title": "字符串变量 = 保存提示词与模型名",
-      "gameCode": "name = \"PyBot\"\nprint(name)",
-      "realAiCode": "model = \"deepseek-chat\"\nuser_question = \"你好\"",
-      "takeaway": "大模型交互 90% 的输入输出都是字符串（str）。"
-    },
-    "quickSnippets": [
-      "name = \"PyBot\"",
-      "print(name)"
-    ],
     "beat1Quiz": {
-      "prompt": "猜一猜：下面这 2 行代码会打印出什么？",
+      "prompt": "猜一猜：下面 2 行会输出什么？",
       "code": "name = \"PyBot\"\nprint(\"name\")",
       "options": [
         "PyBot",
@@ -515,27 +537,52 @@
         "报错"
       ],
       "answerIndex": 1,
-      "explain": "print(\"name\") 给 name 加了引号，就变成了普通文字 \"name\"！要打印变量值必须写 print(name)（不加引号）。"
+      "explain": "print(\"name\") 加了引号，会原样输出单词 name！想看盒子内容要写 print(name)。"
     },
     "beat2Debug": {
-      "prompt": "找个茬：下面这段代码一运行就报 NameError，错在哪？",
+      "prompt": "找个茬：下面代码一跑就报 NameError，错在哪？",
       "buggyCode": "name = PyBot\nprint(name)",
       "options": [
-        "PyBot 没加引号，被当成了变量",
+        "PyBot 忘了加引号，被当成未定义变量",
         "name 应该大写",
-        "print 不能打印文字"
+        "少了括号"
       ],
       "answerIndex": 0,
-      "explain": "文字值必须加英文引号：name = \"PyBot\"。"
-    }
+      "explain": "给变量赋文字值必须加英文引号：name = \"PyBot\"。"
+    },
+    "commandCards": [
+      {
+        "code": "name = \"PyBot\"",
+        "zh": "存一段文字"
+      },
+      {
+        "code": "print(name)",
+        "zh": "输出变量里的文字"
+      }
+    ],
+    "offlineHints": {
+      "lv1": "两行代码：name = \"PyBot\" 和 print(name)。",
+      "lv2": "注意大小写是 PyBot，print(name) 里的 name 不要加引号。",
+      "lv3": "类比：city = \"上海\"; print(city)。"
+    },
+    "aiMappingCard": {
+      "title": "字符串变量 = 保存模型名与用户输入",
+      "gameCode": "name = \"PyBot\"",
+      "realAiCode": "model = \"deepseek-chat\"\nquery = \"帮我审这份合同\"",
+      "takeaway": "大模型交互 90% 的输入输出都是字符串 str。"
+    },
+    "quickSnippets": [
+      "name = \"PyBot\"",
+      "print(name)"
+    ]
   },
   {
     "id": "2-2",
     "chapter": 2,
     "chapterTitle": "文字与拼接",
-    "order": 5,
+    "order": 6,
     "title": "f-string 模板填空",
-    "story": "把 name 和 power 两个变量拼进同一句话里输出！",
+    "story": "建 name = \"PyBot\" 和 power = 100，用 f-string 拼成一句话打印出来！",
     "topic": "variables_fstring",
     "concepts": [
       "f-string 拼接"
@@ -567,8 +614,8 @@
       "beacons": []
     },
     "scenarioData": {},
-    "starterCode": "# 先建 name = \"PyBot\" 和 power = 100，再用 f-string 拼成一句话打印\n",
-    "referenceSolution": "name = \"PyBot\"\npower = 100\nprint(f\"{name}电量:{power}\")\n",
+    "starterCode": "# 建 name = \"PyBot\" 和 power = 100，用 print(f\"...\") 同时输出它们\n",
+    "referenceSolution": "name = \"PyBot\"\npower = 100\nprint(f\"{name}:{power}\")\n",
     "goals": [
       {
         "id": "g1",
@@ -577,7 +624,7 @@
           "PyBot",
           "100"
         ],
-        "label": "用 f-string 同时输出 PyBot 和 100"
+        "label": "用 f-string 输出同时包含 PyBot 与 100"
       }
     ],
     "starRule": {
@@ -585,52 +632,12 @@
       "tip": "用 f\"...{变量}...\" 即可满星！"
     },
     "syntaxCard": {
-      "title": "f-string（句子里填空）",
-      "plainZh": "引号前写 f，花括号 {变量名} 会自动变成盒子里的内容。",
-      "snippet": "print(f\"{name}电量:{power}\")\n# 自动变成：PyBot电量:100"
+      "title": "f-string 模板填空",
+      "plainZh": "引号前写小写 f，花括号 {变量名} 会自动替换成变量的值。",
+      "snippet": "print(f\"{name}:{power}\")"
     },
-    "walkthrough": [
-      {
-        "title": "往 print(f\"\") 里填 {name} 和 {power}",
-        "instruction": "例如写成 print(f\"{name}电量:{power}\")。",
-        "checkRegex": "f[\\\"'].*\\{name\\}.*\\{power\\}.*[\\\"']",
-        "insertHint": "print(f\"{name}电量:{power}\")",
-        "replacePattern": "print\\(f\\\"\\\"\\)"
-      },
-      {
-        "title": "按 Alt+A 运行",
-        "instruction": "看变量自动填进句子里！",
-        "checkRegex": null,
-        "insertHint": null,
-        "replacePattern": null
-      }
-    ],
-    "commandCards": [
-      {
-        "code": "f\"...{变量}...\"",
-        "zh": "把变量自动填进句子里"
-      },
-      {
-        "code": "print(...)",
-        "zh": "输出结果"
-      }
-    ],
-    "offlineHints": {
-      "lv1": "把 name 和 power 分别放进花括号 {name} 和 {power} 里。",
-      "lv2": "别忘了引号最前面一定要有小写字母 f。",
-      "lv3": "类比：f\"你好{user}, 分数{score}\"。"
-    },
-    "aiMappingCard": {
-      "title": "f-string = 动态拼装 AI Prompt 模板",
-      "gameCode": "print(f\"{name}电量:{power}\")",
-      "realAiCode": "prompt = f\"请帮我总结这篇文档：{doc_text}\"",
-      "takeaway": "AI 开发里动态往 Prompt 塞用户问题和资料，全靠 f-string。"
-    },
-    "quickSnippets": [
-      "print(f\"{name}电量:{power}\")"
-    ],
     "beat1Quiz": {
-      "prompt": "猜一猜：忘了写字母 f 会输出什么？",
+      "prompt": "猜一猜：引号前漏写了字母 f 会输出什么？",
       "code": "power = 100\nprint(\"电量:{power}\")",
       "options": [
         "电量:100",
@@ -638,43 +645,67 @@
         "报错"
       ],
       "answerIndex": 1,
-      "explain": "引号前没写 f 时，花括号不会被替换！必须写成 f\"电量:{power}\"。"
+      "explain": "没写 f 时，花括号不会被替换！必须写成 f\"电量:{power}\"。"
     },
     "beat2Debug": {
-      "prompt": "找个茬：下面想输出 PyBot:100，哪里写错了？",
+      "prompt": "找个茬：想输出 PyBot:100，下面错在哪？",
       "buggyCode": "name = \"PyBot\"\npower = 100\nprint(f\"{name}:(power)\")",
       "options": [
-        "f 应该大写",
-        "power 外面写成了小括号，应该用花括号 {}",
-        "少了逗号"
+        "power 外面写成了小括号，必须用花括号 {}",
+        "f 要大写",
+        "缺少分号"
       ],
-      "answerIndex": 1,
-      "explain": "f-string 里必须用花括号 {power} 才会替换成变量值！"
-    }
+      "answerIndex": 0,
+      "explain": "f-string 里必须用花括号 {power} 才会替换为 100。"
+    },
+    "commandCards": [
+      {
+        "code": "f\"...{变量}...\"",
+        "zh": "动态填入变量"
+      },
+      {
+        "code": "print(...)",
+        "zh": "输出结果"
+      }
+    ],
+    "offlineHints": {
+      "lv1": "先定义 name = \"PyBot\" 和 power = 100，再用 print(f\"{name}:{power}\")。",
+      "lv2": "检查引号最前面有没有小写 f，变量外面是不是花括号 {}。",
+      "lv3": "类比：f\"用户:{user}, 积分:{pts}\"。"
+    },
+    "aiMappingCard": {
+      "title": "f-string = 动态拼装 AI Prompt 模板",
+      "gameCode": "print(f\"{name}:{power}\")",
+      "realAiCode": "prompt = f\"结合法条：{law}\\n分析条款：{clause}\"",
+      "takeaway": "AI 开发里动态往 Prompt 塞上下文全靠 f-string。"
+    },
+    "quickSnippets": [
+      "print(f\"{name}:{power}\")"
+    ]
   },
   {
     "id": "2-3",
     "chapter": 2,
     "chapterTitle": "文字与拼接",
-    "order": 6,
-    "title": "小试牛刀：转弯拿晶石",
-    "story": "喘口气玩一局！指挥 PyBot 往前、右转、再往前，拿走拐角晶石。",
+    "order": 7,
+    "title": "文本清洗：strip 与 upper",
+    "story": "收到一条带多余空格的小写口令 \"  open_gate  \"！清洗去空格并转成大写 \"OPEN_GATE\" 打印出来。",
     "topic": "variables_fstring",
     "concepts": [
-      "顺序执行",
-      "转向与采集"
+      ".strip() 去空格",
+      ".upper() 转大写"
     ],
     "grid": {
       "width": 5,
-      "height": 4,
+      "height": 3,
       "walls": [
         [
-          2,
-          2
+          1,
+          0
         ],
         [
           3,
-          0
+          2
         ]
       ]
     },
@@ -687,10 +718,10 @@
     "entities": {
       "crystals": [
         {
-          "id": "C-TURN",
+          "id": "C-STR",
           "x": 3,
-          "y": 2,
-          "energy": 60,
+          "y": 1,
+          "energy": 50,
           "kind": "teal"
         }
       ],
@@ -699,111 +730,216 @@
       "beacons": []
     },
     "scenarioData": {},
-    "starterCode": "# 晶石在 (3, 2)，自己指挥机器人直走、右转、再走过去捡起来\n",
-    "referenceSolution": "move(2)\nturn_right()\nmove(1)\ncollect()\n",
+    "starterCode": "raw = \"  open_gate  \"\n# 用 .strip() 去首尾空格、.upper() 转大写，打印结果，再走 2 格拿晶石\n",
+    "referenceSolution": "raw = \"  open_gate  \"\nclean = raw.strip().upper()\nprint(clean)\nmove(2)\ncollect()\n",
     "goals": [
       {
         "id": "g1",
+        "type": "stdout_contains",
+        "substring": "OPEN_GATE",
+        "label": "清洗并输出 OPEN_GATE"
+      },
+      {
+        "id": "g2",
         "type": "collect_all",
-        "label": "转弯到达 (3, 2) 采集晶石"
+        "label": "前进 2 格拾取晶石"
       }
     ],
     "starRule": {
       "requiredBadge": null,
-      "tip": "顺序拆解路线即可轻松满星！"
+      "tip": "学会清洗脏文本，做 AI 数据预处理超常用！"
     },
     "syntaxCard": {
-      "title": "按步骤拆解路线",
-      "plainZh": "先走直路，到了拐角用 turn_right() 右转，再走过去 collect()。",
-      "snippet": "move(2)\nturn_right()\nmove(1)\ncollect()"
+      "title": "字符串方法 .strip() / .upper()",
+      "plainZh": "在字符串后面点一下：.strip() 砍掉前后空格，.upper() 全变大写，可以连着点！",
+      "snippet": "clean = raw.strip().upper()"
     },
-    "walkthrough": [
-      {
-        "title": "写 turn_right() 右转面向下方",
-        "instruction": "走到 (3,1) 后向右转。",
-        "checkRegex": "turn_right\\s*\\(\\s*\\)",
-        "insertHint": "turn_right()",
-        "replacePattern": null
-      },
-      {
-        "title": "再走 1 格并 collect()",
-        "instruction": "补上 move(1) 和 collect()。",
-        "checkRegex": "turn_right\\s*\\(\\s*\\).*?move\\s*\\(.*?\\).*?collect\\s*\\(\\s*\\)",
-        "insertHint": "move(1)\ncollect()",
-        "replacePattern": null
-      },
-      {
-        "title": "按 Alt+A 运行",
-        "instruction": "看小机器人拐弯收走晶石！",
-        "checkRegex": null,
-        "insertHint": null,
-        "replacePattern": null
-      }
-    ],
+    "beat1Quiz": {
+      "prompt": "猜一猜：\"  hi  \".strip().upper() 的结果是？",
+      "code": "print(\"  hi  \".strip().upper())",
+      "options": [
+        "\"  HI  \"",
+        "HI",
+        "hi"
+      ],
+      "answerIndex": 1,
+      "explain": ".strip() 先去掉前后空格变成 'hi'，.upper() 再变成 'HI'！"
+    },
+    "beat2Debug": {
+      "prompt": "找个茬：为什么下面代码打印出来的还是带空格的小写？",
+      "buggyCode": "raw = \"  hi  \"\nraw.strip().upper()\nprint(raw)",
+      "options": [
+        "字符串方法不会原地改 raw，必须用 clean = raw.strip().upper() 接住结果",
+        "strip 拼错了",
+        "不能连续调用"
+      ],
+      "answerIndex": 0,
+      "explain": "Python 字符串不可变！调用 .strip().upper() 后必须存进变量或直接 print()。"
+    },
     "commandCards": [
       {
-        "code": "move(格数)",
-        "zh": "往前走"
+        "code": "raw.strip()",
+        "zh": "去掉首尾空格和换行"
       },
       {
-        "code": "turn_right()",
-        "zh": "右转 90°"
+        "code": ".upper() / .lower()",
+        "zh": "转大写 / 转小写"
       },
       {
-        "code": "turn_left()",
-        "zh": "左转 90°"
-      },
-      {
-        "code": "collect()",
-        "zh": "捡脚下晶石"
+        "code": "move(2) / collect()",
+        "zh": "移动与采集"
       }
     ],
     "offlineHints": {
-      "lv1": "先 move(2) 到 (3,1)，然后 turn_right()，再 move(1) 到晶石上 collect()。",
-      "lv2": "一共 4 行：move(2) / turn_right() / move(1) / collect()。",
-      "lv3": "类比：直走 -> 右转 -> 直走 -> 拾取。"
+      "lv1": "写 clean = raw.strip().upper()，然后 print(clean)，再 move(2) 和 collect()。",
+      "lv2": "注意方法后面都有一对小括号 ()。",
+      "lv3": "类比：s = \"  abc \".strip().upper() 得到 \"ABC\"。"
     },
     "aiMappingCard": {
-      "title": "拆解步骤 = 编写 AI 工作流 Pipeline",
-      "gameCode": "move(2)\nturn_right()\nmove(1)\ncollect()",
-      "realAiCode": "text = load_pdf()\nchunks = split_text(text)\nanswer = ask_llm(chunks)",
-      "takeaway": "复杂任务拆成 3～4 个清晰小步骤，程序逻辑就稳了。"
+      "title": ".strip() = 清洗大模型回复和用户脏输入",
+      "gameCode": "clean = raw.strip().upper()",
+      "realAiCode": "clean_json = llm_reply.strip().removeprefix('```json')",
+      "takeaway": "大模型吐出来的文本经常前后带换行和空格，.strip() 每天必写。"
+    },
+    "quickSnippets": [
+      "raw.strip().upper()",
+      "move(2)",
+      "collect()"
+    ]
+  },
+  {
+    "id": "2-4",
+    "chapter": 2,
+    "chapterTitle": "文字与拼接",
+    "order": 8,
+    "title": "小试牛刀：U 型迷宫采矿",
+    "story": "综合热身！指挥机器人绕过中间挡板，依次收走 2 枚晶石。",
+    "topic": "variables_fstring",
+    "concepts": [
+      "路线拆解",
+      "转向与顺序"
+    ],
+    "grid": {
+      "width": 5,
+      "height": 4,
+      "walls": [
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          2
+        ]
+      ]
+    },
+    "botStart": {
+      "x": 1,
+      "y": 1,
+      "dir": "E",
+      "energy": 100
+    },
+    "entities": {
+      "crystals": [
+        {
+          "id": "C-U1",
+          "x": 1,
+          "y": 3,
+          "energy": 40,
+          "kind": "amber"
+        },
+        {
+          "id": "C-U2",
+          "x": 3,
+          "y": 3,
+          "energy": 40,
+          "kind": "teal"
+        }
+      ],
+      "brokenNodes": [],
+      "chargers": [],
+      "beacons": []
+    },
+    "scenarioData": {},
+    "starterCode": "# 前方 (2,1) 有墙！先右转往下走 2 格拿第 1 枚，再左转走 2 格拿第 2 枚\n",
+    "referenceSolution": "turn_right()\nmove(2)\ncollect()\nturn_left()\nmove(2)\ncollect()\n",
+    "goals": [
+      {
+        "id": "g1",
+        "type": "collect_all",
+        "label": "绕过挡板采集全部 2 枚晶石"
+      }
+    ],
+    "starRule": {
+      "requiredBadge": null,
+      "tip": "清晰拆解每一步动作即满星！"
+    },
+    "syntaxCard": {
+      "title": "顺序拆解路线",
+      "plainZh": "把弯路拆成「转向 → 直走 → 拾取」的顺序步骤。",
+      "snippet": "turn_right()\nmove(2)\ncollect()"
+    },
+    "beat1Quiz": {
+      "prompt": "猜一猜：面朝东(右)时调用 turn_right()，机器人现在朝哪？",
+      "code": "turn_right()",
+      "options": [
+        "朝南（下）",
+        "朝北（上）",
+        "朝西（左）"
+      ],
+      "answerIndex": 0,
+      "explain": "面朝右顺时针右转 90° 就是朝下（南）！"
+    },
+    "beat2Debug": {
+      "prompt": "找个茬：机器人面朝南(下)走到 (1,3)，想往右走到 (3,3) 应该怎么转？",
+      "buggyCode": "turn_right()\nmove(2)",
+      "options": [
+        "面朝下时往右走应该 turn_left()，turn_right() 会朝左",
+        "应该 move(3)",
+        "需要先 collect"
+      ],
+      "answerIndex": 0,
+      "explain": "面朝下时，左手边才是屏幕右侧（东），所以用 turn_left()！"
+    },
+    "commandCards": [
+      {
+        "code": "turn_right() / turn_left()",
+        "zh": "顺时针右转 / 逆时针左转"
+      },
+      {
+        "code": "move(步数)",
+        "zh": "前进"
+      },
+      {
+        "code": "collect()",
+        "zh": "捡晶石"
+      }
+    ],
+    "offlineHints": {
+      "lv1": "步骤：turn_right() → move(2) → collect() → turn_left() → move(2) → collect()。",
+      "lv2": "起点 (1,1) 朝东，先右转朝下走 2 格刚好到 (1,3)。",
+      "lv3": "每停在晶石上都要调用一次 collect()。"
+    },
+    "aiMappingCard": {
+      "title": "拆解步骤 = 设计 AI 工作流（Workflow）",
+      "gameCode": "turn_right() -> move(2) -> collect()",
+      "realAiCode": "parse_pdf() -> chunk() -> embed() -> store()",
+      "takeaway": "把大目标拆成按顺序执行的小环节，就是工程流水线思维。"
     },
     "quickSnippets": [
       "turn_right()",
-      "move(1)",
+      "turn_left()",
+      "move(2)",
       "collect()"
-    ],
-    "beat1Quiz": {
-      "prompt": "猜一猜：机器人面朝东(右)站在 (1,1)，执行 move(2) 后站在哪？",
-      "code": "move(2)",
-      "options": [
-        "(3, 1)",
-        "(1, 3)",
-        "(2, 1)"
-      ],
-      "answerIndex": 0,
-      "explain": "朝东是 x 坐标增加，1 + 2 = 3，所以停在 (3, 1)。"
-    },
-    "beat2Debug": {
-      "prompt": "找个茬：机器人站在 (3,1) 面朝东，想去下面 (3,2) 却撞墙了，错在哪？",
-      "buggyCode": "turn_left()\nmove(1)",
-      "options": [
-        "朝东左转会面朝北(上)，往下应该用 turn_right()",
-        "move(1) 步数太少",
-        "应该先 collect()"
-      ],
-      "answerIndex": 0,
-      "explain": "面朝东时，右转 turn_right() 才是朝南(下)！"
-    }
+    ]
   },
   {
     "id": "3-1",
     "chapter": 3,
     "chapterTitle": "判断与循环",
-    "order": 7,
-    "title": "如果成立就执行：if",
-    "story": "先学最简单的 if：如果前方通畅，就往前走 2 格拿晶石！",
+    "order": 9,
+    "title": "如果就执行：if 与缩进",
+    "story": "先学最简单的 if：如果前方没有障碍，就走 2 格把晶石捡回来！",
     "topic": "conditionals",
     "concepts": [
       "if 判断",
@@ -844,82 +980,26 @@
       "beacons": []
     },
     "scenarioData": {},
-    "starterCode": "# 用 if 判断前方通畅（front_is_clear()），通畅就走 2 格捡晶石\n",
+    "starterCode": "# 用 if front_is_clear(): 判断前方通畅，再缩进 4 格写 move(2) 和 collect()\n",
     "referenceSolution": "if front_is_clear():\n    move(2)\n    collect()\n",
     "goals": [
       {
         "id": "g1",
         "type": "collect_all",
-        "label": "用 if 判断前方通畅后前进 2 格并采集"
+        "label": "用 if 判断通畅并采集晶石"
       }
     ],
     "starRule": {
       "requiredBadge": "has_if",
-      "tip": "用上 if + 4 格缩进即满星！"
+      "tip": "用 if + 4 格缩进即满星！"
     },
     "syntaxCard": {
-      "title": "if 条件:（冒号 + 缩进）",
+      "title": "if 条件:（冒号 + 4 格缩进）",
       "plainZh": "条件成立时，才会运行冒号下面缩进 4 格的代码。",
       "snippet": "if front_is_clear():\n    move(2)\n    collect()"
     },
-    "walkthrough": [
-      {
-        "title": "把缩进里的 move(1) 改成 move(2)",
-        "instruction": "保持前面 4 个空格缩进不变。",
-        "checkRegex": "if\\s+front_is_clear\\s*\\(\\s*\\)\\s*:.*?move\\s*\\(\\s*2\\s*\\)",
-        "insertHint": "    move(2)",
-        "replacePattern": "    move\\(1\\)"
-      },
-      {
-        "title": "在缩进里加一行 collect()",
-        "instruction": "同样缩进 4 格。",
-        "checkRegex": "collect\\s*\\(\\s*\\)",
-        "insertHint": "    collect()",
-        "replacePattern": null
-      },
-      {
-        "title": "按 Alt+A 运行",
-        "instruction": "体验条件判断！",
-        "checkRegex": null,
-        "insertHint": null,
-        "replacePattern": null
-      }
-    ],
-    "commandCards": [
-      {
-        "code": "if 条件:",
-        "zh": "如果条件成立就执行缩进块"
-      },
-      {
-        "code": "front_is_clear()",
-        "zh": "检查前方有没有障碍"
-      },
-      {
-        "code": "move(格数)",
-        "zh": "前进"
-      },
-      {
-        "code": "collect()",
-        "zh": "捡晶石"
-      }
-    ],
-    "offlineHints": {
-      "lv1": "把 move(1) 改成 move(2)，下面对齐缩进加一行 collect()。",
-      "lv2": "注意冒号下面两行都要统一空 4 格。",
-      "lv3": "类比：\nif score >= 60:\n    print(\"及格\")"
-    },
-    "aiMappingCard": {
-      "title": "if 判断 = AI 过滤与安全拦截",
-      "gameCode": "if front_is_clear():\n    move(2)",
-      "realAiCode": "if score >= 0.8:\n    return answer",
-      "takeaway": "判断分数够不够高、有没有命中关键词，全靠 if。"
-    },
-    "quickSnippets": [
-      "    move(2)",
-      "    collect()"
-    ],
     "beat1Quiz": {
-      "prompt": "猜一猜：下面代码里，如果 x = 3，会打印什么？",
+      "prompt": "猜一猜：x = 3 时，下面代码会打印什么？",
       "code": "x = 3\nif x > 5:\n    print(\"A\")\nprint(\"B\")",
       "options": [
         "只打印 A",
@@ -927,30 +1007,57 @@
         "A 和 B 都打印"
       ],
       "answerIndex": 1,
-      "explain": "3 > 5 不成立，所以跳过缩进里的 A；顶格写的 B 不属于 if，照常打印！"
+      "explain": "3 > 5 不成立，跳过缩进里的 A；顶格写的 B 不属于 if，照常打印！"
     },
     "beat2Debug": {
-      "prompt": "找个茬：下面这 2 行代码有 1 处经典语法错误，在哪？",
+      "prompt": "找个茬：下面代码有 1 处新手最高频的语法错，在哪？",
       "buggyCode": "if front_is_clear()\n    move(2)",
       "options": [
         "if 行末尾漏了英文冒号 :",
         "front_is_clear 拼错了",
-        "move 不能缩进"
+        "move 不该缩进"
       ],
       "answerIndex": 0,
-      "explain": "if 条件末尾必须写英文冒号 :，下一行再缩进 4 格。"
-    }
+      "explain": "if 条件末尾必须加英文冒号 :，下一行再缩进 4 格。"
+    },
+    "commandCards": [
+      {
+        "code": "if front_is_clear():",
+        "zh": "如果前方无障碍"
+      },
+      {
+        "code": "move(步数) / collect()",
+        "zh": "移动与采集"
+      }
+    ],
+    "offlineHints": {
+      "lv1": "第 1 行写 if front_is_clear():，下面两行缩进 4 格写 move(2) 和 collect()。",
+      "lv2": "检查冒号是不是英文 :，以及缩进是否对齐。",
+      "lv3": "类比：\nif score >= 60:\n    print(\"通过\")"
+    },
+    "aiMappingCard": {
+      "title": "if 判断 = AI 分数阈值过滤",
+      "gameCode": "if front_is_clear():\n    move(2)",
+      "realAiCode": "if confidence >= 0.8:\n    return answer",
+      "takeaway": "判断检索得分够不够、要不要拦截风险，全靠 if。"
+    },
+    "quickSnippets": [
+      "if front_is_clear():",
+      "    move(2)",
+      "    collect()"
+    ]
   },
   {
     "id": "3-2",
     "chapter": 3,
     "chapterTitle": "判断与循环",
-    "order": 8,
-    "title": "否则就绕路：if / else",
-    "story": "前方被红黑挡板封死了！加上 else 分支向下绕开，修好故障节点。",
+    "order": 10,
+    "title": "多路分支：if / elif / else",
+    "story": "前方被挡板封死了！用 if / else 走备用路线绕开挡板，修好故障节点。",
     "topic": "conditionals",
     "concepts": [
-      "if / else 二选一"
+      "if / else",
+      "条件绕障"
     ],
     "grid": {
       "width": 5,
@@ -986,13 +1093,13 @@
       "beacons": []
     },
     "scenarioData": {},
-    "starterCode": "# 用 if front_is_clear(): ... else: ... 绕过前方挡板修好故障节点\n",
+    "starterCode": "# 用 if front_is_clear(): 直走，else: 右转走 1 格 → 左转走 2 格 → repair()\n",
     "referenceSolution": "if front_is_clear():\n    move()\nelse:\n    turn_right()\n    move(1)\n    turn_left()\n    move(2)\n    repair()\n",
     "goals": [
       {
         "id": "g1",
         "type": "repair_all",
-        "label": "绕过挡板并修复故障节点 N-1"
+        "label": "绕过挡板并修复故障节点"
       }
     ],
     "starRule": {
@@ -1000,41 +1107,36 @@
       "tip": "用 if / else 绕障即满星！"
     },
     "syntaxCard": {
-      "title": "if / else（走不通就换 B 计划）",
-      "plainZh": "条件成立走 if 下面，不成立就走 else 下面。",
-      "snippet": "if front_is_clear():\n    move()\nelse:\n    turn_right()  # B 计划"
+      "title": "if / else（走不通就切 B 计划）",
+      "plainZh": "条件成立走 if 块，不成立自动走 else 块。",
+      "snippet": "if front_is_clear():\n    move()\nelse:\n    turn_right()"
     },
-    "walkthrough": [
-      {
-        "title": "在 else 里左转并前进 2 格",
-        "instruction": "保持 4 格缩进，补 turn_left() 和 move(2)。",
-        "checkRegex": "turn_left\\s*\\(\\s*\\).*?move\\s*\\(\\s*2\\s*\\)",
-        "insertHint": "    turn_left()\n    move(2)",
-        "replacePattern": null
-      },
-      {
-        "title": "补上 repair() 修复红灯节点",
-        "instruction": "同样缩进 4 格。",
-        "checkRegex": "repair\\s*\\(\\s*\\)",
-        "insertHint": "    repair()",
-        "replacePattern": null
-      },
-      {
-        "title": "按 Alt+A 运行",
-        "instruction": "看红灯变绿勾！",
-        "checkRegex": null,
-        "insertHint": null,
-        "replacePattern": null
-      }
-    ],
+    "beat1Quiz": {
+      "prompt": "猜一猜：x = 75 时，下面会打印哪一个等级？",
+      "code": "x = 75\nif x >= 90:\n    print(\"优\")\nelif x >= 60:\n    print(\"良\")\nelse:\n    print(\"差\")",
+      "options": [
+        "优",
+        "良",
+        "良 和 差"
+      ],
+      "answerIndex": 1,
+      "explain": "if/elif/else 只会命中第一个成立的分支，命中「良」后直接结束！"
+    },
+    "beat2Debug": {
+      "prompt": "找个茬：下面代码报 IndentationError（缩进错），错在哪？",
+      "buggyCode": "if front_is_clear():\n    move()\nelse:\nturn_right()",
+      "options": [
+        "else 下面的 turn_right() 漏了 4 格缩进",
+        "else 后面不该写冒号",
+        "move 错了"
+      ],
+      "answerIndex": 0,
+      "explain": "else: 下面的代码必须统一缩进 4 格！"
+    },
     "commandCards": [
       {
         "code": "if 条件: / else:",
         "zh": "二选一分支"
-      },
-      {
-        "code": "front_is_clear()",
-        "zh": "前方是否无障碍"
       },
       {
         "code": "turn_right() / turn_left()",
@@ -1042,55 +1144,33 @@
       },
       {
         "code": "repair()",
-        "zh": "修复脚下故障节点"
+        "zh": "修复故障节点"
       }
     ],
     "offlineHints": {
-      "lv1": "现在机器人已经往下走了 1 格，接着左转、走 2 格、repair() 就修好了。",
-      "lv2": "注意新加的 3 行都要和 turn_right() 对齐缩进 4 格。",
-      "lv3": "类比：有伞就出门，else 就等雨停。"
+      "lv1": "else 里面依次缩进写：turn_right() / move(1) / turn_left() / move(2) / repair()。",
+      "lv2": "检查 else 后面有没有英文冒号，里面 5 行缩进是否全部对齐。",
+      "lv3": "类比：有路就走，else 就右转绕行。"
     },
     "aiMappingCard": {
-      "title": "if / else = 在线模型与离线兜底切换",
+      "title": "if / elif / else = 模型路由与离线兜底",
       "gameCode": "if front_is_clear(): ...\nelse: ...",
-      "realAiCode": "if api_key:\n    call_deepseek()\nelse:\n    offline_demo()",
-      "takeaway": "没配 Key 就切离线模式，这就是最经典的 if/else 兜底。"
+      "realAiCode": "if mode == 'fast': use_flash()\nelif api_key: use_pro()\nelse: offline_demo()",
+      "takeaway": "极速/深度模式切换、无 Key 降级离线，全靠清晰多路分支。"
     },
     "quickSnippets": [
-      "    turn_left()",
-      "    move(2)",
-      "    repair()"
-    ],
-    "beat1Quiz": {
-      "prompt": "猜一猜：前方有一堵墙时，下面代码会执行哪一行？",
-      "code": "if front_is_clear():\n    print(\"直走\")\nelse:\n    print(\"绕路\")",
-      "options": [
-        "直走",
-        "绕路",
-        "两句都打印"
-      ],
-      "answerIndex": 1,
-      "explain": "front_is_clear() 为 False，跳过 if 块，进入 else 分支打印「绕路」。"
-    },
-    "beat2Debug": {
-      "prompt": "找个茬：下面代码报 IndentationError（缩进错），错在哪？",
-      "buggyCode": "if front_is_clear():\n    move()\nelse:\nturn_right()",
-      "options": [
-        "else 下面漏了 4 格缩进",
-        "else 后面不该加冒号",
-        "move() 少了参数"
-      ],
-      "answerIndex": 0,
-      "explain": "冒号 : 下面属于 else 的代码（turn_right()）必须向右缩进 4 格！"
-    }
+      "if front_is_clear():",
+      "else:",
+      "repair()"
+    ]
   },
   {
     "id": "3-3",
     "chapter": 3,
     "chapterTitle": "判断与循环",
-    "order": 9,
-    "title": "一行顶十行：for 循环",
-    "story": "前方连续排着 5 枚晶石！用 for 循环 3 行代码一口气全收走。",
+    "order": 11,
+    "title": "固定重复：for 循环",
+    "story": "前方连续排着 5 枚晶石！用 for 循环 3 行代码一口气全收光。",
     "topic": "loops",
     "concepts": [
       "for 循环",
@@ -1159,7 +1239,7 @@
       "beacons": []
     },
     "scenarioData": {},
-    "starterCode": "# 前方连续有 5 枚晶石，用 for 循环重复“走 1 格 + 捡晶石”5 次\n",
+    "starterCode": "# 用 for i in range(5): 重复执行“走 1 格 + 捡晶石”\n",
     "referenceSolution": "for i in range(5):\n    move()\n    collect()\n",
     "goals": [
       {
@@ -1174,89 +1254,204 @@
     },
     "syntaxCard": {
       "title": "for i in range(次数):",
-      "plainZh": "把要重复干的活缩进 4 格放进 for 下面，想重复几次就写几。",
+      "plainZh": "把要重复做的动作缩进 4 格放进 for 下面，想重复几遍括号里就写几。",
       "snippet": "for i in range(5):\n    move()\n    collect()"
     },
-    "walkthrough": [
-      {
-        "title": "把 range(1) 改成 range(5)",
-        "instruction": "走廊上一共有 5 枚晶石。",
-        "checkRegex": "range\\s*\\(\\s*5\\s*\\)",
-        "insertHint": "for i in range(5):",
-        "replacePattern": "for i in range\\(1\\):"
-      },
-      {
-        "title": "按 Alt+A 运行",
-        "instruction": "看 3 行代码收光整条走廊！",
-        "checkRegex": null,
-        "insertHint": null,
-        "replacePattern": null
-      }
-    ],
+    "beat1Quiz": {
+      "prompt": "猜一猜：for i in range(4): 一共会循环几次？",
+      "code": "for i in range(4):\n    print(i)",
+      "options": [
+        "3 次（1, 2, 3）",
+        "4 次（0, 1, 2, 3）",
+        "5 次（0, 1, 2, 3, 4）"
+      ],
+      "answerIndex": 1,
+      "explain": "Python 从 0 开始数，range(4) 产生 0, 1, 2, 3，刚好 4 次！"
+    },
+    "beat2Debug": {
+      "prompt": "找个茬：下面代码为什么只捡了最后 1 枚晶石？",
+      "buggyCode": "for i in range(5):\n    move()\ncollect()",
+      "options": [
+        "collect() 没缩进，不在循环里面",
+        "range(5) 次数少了",
+        "move() 少了参数"
+      ],
+      "answerIndex": 0,
+      "explain": "collect() 顶格写会在循环结束后才跑 1 次！缩进 4 格才会每步都捡。"
+    },
     "commandCards": [
       {
-        "code": "for i in range(次数):",
-        "zh": "重复执行缩进代码块"
+        "code": "for i in range(5):",
+        "zh": "重复执行 5 次"
       },
       {
-        "code": "move()",
-        "zh": "往前走 1 格"
-      },
-      {
-        "code": "collect()",
-        "zh": "捡脚下晶石"
+        "code": "move() / collect()",
+        "zh": "前进与采集"
       }
     ],
     "offlineHints": {
-      "lv1": "只需要把 range(1) 里的 1 改成 5！",
-      "lv2": "检查 move() 和 collect() 是否都在 for 下方缩进了 4 格。",
-      "lv3": "类比：for i in range(3): 会重复 3 次。"
+      "lv1": "写 3 行：for i in range(5):，下面两行都缩进 4 格写 move() 和 collect()。",
+      "lv2": "检查 range(5) 后面有没有英文冒号 :。",
+      "lv3": "类比：for _ in range(3): 重复 3 遍。"
     },
     "aiMappingCard": {
-      "title": "for 循环 = 批量处理文档与评测题",
-      "gameCode": "for i in range(5):\n    move()\n    collect()",
-      "realAiCode": "for chunk in doc_chunks:\n    save_to_vector_db(chunk)",
-      "takeaway": "几千段知识库切片建库，底层就是这样一个 for 循环。"
+      "title": "for 循环 = 批量切分文档与跑评测集",
+      "gameCode": "for i in range(5):\n    move(); collect()",
+      "realAiCode": "for chunk in chunks:\n    vector_db.insert(embed(chunk))",
+      "takeaway": "知识库批量建索引、自动跑 100 道评测题全靠 for 循环。"
     },
     "quickSnippets": [
       "for i in range(5):",
       "    move()",
       "    collect()"
+    ]
+  },
+  {
+    "id": "3-4",
+    "chapter": 3,
+    "chapterTitle": "判断与循环",
+    "order": 12,
+    "title": "条件循环与熔断：while + break",
+    "story": "电量只有 30（每步耗电 5）！用 while 循环一直往前采矿，踩到绿色充电桩时立刻 charge() 并 break 停机！",
+    "topic": "loops",
+    "concepts": [
+      "while 循环",
+      "break 提前跳出",
+      "scan()"
     ],
+    "grid": {
+      "width": 7,
+      "height": 3,
+      "walls": [
+        [
+          6,
+          1
+        ]
+      ]
+    },
+    "botStart": {
+      "x": 0,
+      "y": 1,
+      "dir": "E",
+      "energy": 30
+    },
+    "entities": {
+      "crystals": [
+        {
+          "id": "C1",
+          "x": 1,
+          "y": 1,
+          "energy": 30,
+          "kind": "amber"
+        },
+        {
+          "id": "C2",
+          "x": 2,
+          "y": 1,
+          "energy": 30,
+          "kind": "amber"
+        }
+      ],
+      "brokenNodes": [],
+      "chargers": [
+        {
+          "x": 3,
+          "y": 1
+        }
+      ],
+      "beacons": []
+    },
+    "scenarioData": {
+      "moveCost": 5
+    },
+    "starterCode": "# 提示：scan()[\"here\"] 会告诉你脚下是 \"crystal\"、\"charger\" 还是 \"empty\"\n# 写 while front_is_clear(): 前进，遇晶石 collect()，遇充电桩 charge() 并 break\n",
+    "referenceSolution": "while front_is_clear():\n    move()\n    here = scan()[\"here\"]\n    if here == \"crystal\":\n        collect()\n    elif here == \"charger\":\n        charge()\n        break\n",
+    "goals": [
+      {
+        "id": "g1",
+        "type": "collect_all",
+        "label": "沿途采集 2 枚晶石"
+      },
+      {
+        "id": "g2",
+        "type": "energy_min",
+        "min": 80,
+        "label": "踩到充电桩充满电并 break 停机"
+      }
+    ],
+    "starRule": {
+      "requiredBadge": "has_while",
+      "tip": "掌握 while + break 熔断机制拿满 3 星！"
+    },
+    "syntaxCard": {
+      "title": "while 条件: + break 熔断",
+      "plainZh": "不知道要走几步时用 while；达到目标立刻用 break 跳出，防止死循环或耗光电量。",
+      "snippet": "while front_is_clear():\n    move()\n    if scan()[\"here\"] == \"charger\":\n        charge()\n        break"
+    },
     "beat1Quiz": {
-      "prompt": "猜一猜：下面循环一共会打印几次 Hi？",
-      "code": "for i in range(4):\n    print(\"Hi\")",
+      "prompt": "猜一猜：while True: 里面如果不写 break 会发生什么？",
+      "code": "while True:\n    print('跑')",
       "options": [
-        "3 次",
-        "4 次",
-        "5 次"
+        "只跑 1 次",
+        "变成死循环停不下来（触发沙箱熔断）",
+        "自动跑 10 次停"
       ],
       "answerIndex": 1,
-      "explain": "range(4) 产生 0, 1, 2, 3 共 4 个数，刚好循环 4 次！"
+      "explain": "while True 条件永远为真，必须靠 break 在满足条件时主动退出！"
     },
     "beat2Debug": {
-      "prompt": "找个茬：想每走一步就捡一枚，下面为什么只捡了最后一枚？",
-      "buggyCode": "for i in range(5):\n    move()\ncollect()",
+      "prompt": "找个茬：下面代码走到充电桩后充了电，为什么最后还是没电报错了？",
+      "buggyCode": "while front_is_clear():\n    move()\n    if scan()[\"here\"] == \"charger\":\n        charge()",
       "options": [
-        "collect() 没缩进，不在循环里面",
-        "range(5) 次数不对",
-        "move() 应该写 move(5)"
+        "充完电漏写 break，循环继续往前走到没电",
+        "charge() 拼错了",
+        "front_is_clear 错了"
       ],
       "answerIndex": 0,
-      "explain": "collect() 顶格写会在循环彻底结束后才执行 1 次！把它缩进 4 格放进 for 里才会每步都捡。"
-    }
+      "explain": "不写 break 的话，while 会继续往下走！充完电立刻 break 停机。"
+    },
+    "commandCards": [
+      {
+        "code": "while front_is_clear():",
+        "zh": "只要前方能走就循环"
+      },
+      {
+        "code": "scan()[\"here\"]",
+        "zh": "查看脚下格子类型"
+      },
+      {
+        "code": "charge() / break",
+        "zh": "充满电 / 立即跳出循环"
+      }
+    ],
+    "offlineHints": {
+      "lv1": "循环里先 move()，用 here = scan()[\"here\"] 判断：等于 \"crystal\" 就 collect()，等于 \"charger\" 就 charge() 和 break。",
+      "lv2": "注意 break 要缩进在 elif 里面，和 charge() 对齐。",
+      "lv3": "类比：\nwhile front_is_clear():\n    move()\n    if get_energy() <= 15:\n        break"
+    },
+    "aiMappingCard": {
+      "title": "while + break = AI Agent 思考循环与最大步数熔断",
+      "gameCode": "while front_is_clear():\n    ...\n    if done: break",
+      "realAiCode": "while step < max_steps:\n    res = agent.step()\n    if res.is_final: break",
+      "takeaway": "所有自主 Agent 都是 while 循环 + break 终止条件，防止无限烧 Token。"
+    },
+    "quickSnippets": [
+      "while front_is_clear():",
+      "charge()",
+      "break"
+    ]
   },
   {
     "id": "4-1",
     "chapter": 4,
     "chapterTitle": "列表与字典",
-    "order": 10,
-    "title": "认识列表：排成一排的数据",
-    "story": "雷达发来一组能量值列表 [20, 85, 60]，用 for 把 >= 50 的数字打印出来！",
+    "order": 13,
+    "title": "列表遍历与 .append()",
+    "story": "把 energies = [20, 85, 60, 15] 里 >= 50 的能量装进新列表 picked 并打印，再拿晶石！",
     "topic": "list_dict",
     "concepts": [
       "list 列表",
-      "遍历筛选"
+      ".append() 追加"
     ],
     "grid": {
       "width": 5,
@@ -1293,8 +1488,8 @@
       "beacons": []
     },
     "scenarioData": {},
-    "starterCode": "energies = [20, 85, 60]\n# 自己写：遍历 energies 打印 >= 50 的数字，再走 2 格捡晶石\n",
-    "referenceSolution": "energies = [20, 85, 60]\nfor e in energies:\n    if e >= 50:\n        print(e)\nmove(2)\ncollect()\n",
+    "starterCode": "energies = [20, 85, 60, 15]\n# 建空列表 picked = []，遍历把 >= 50 的用 .append() 加进去并 print(picked)，再走 2 格 collect()\n",
+    "referenceSolution": "energies = [20, 85, 60, 15]\npicked = []\nfor e in energies:\n    if e >= 50:\n        picked.append(e)\nprint(picked)\nmove(2)\ncollect()\n",
     "goals": [
       {
         "id": "g1",
@@ -1303,7 +1498,7 @@
           "85",
           "60"
         ],
-        "label": "筛出并打印高能量值 85 和 60"
+        "label": "筛选并打印高能列表 [85, 60]"
       },
       {
         "id": "g2",
@@ -1313,100 +1508,200 @@
     ],
     "starRule": {
       "requiredBadge": "has_for",
-      "tip": "用 for 遍历列表即可满星！"
+      "tip": "用 for + .append() 收集结果即满星！"
     },
     "syntaxCard": {
-      "title": "列表 [a, b, c] + 遍历",
-      "plainZh": "用方括号装一排数据，for e in 列表: 会把里面的数逐个拿出来。",
-      "snippet": "for e in [20, 85, 60]:\n    if e >= 50:\n        print(e)"
+      "title": "列表遍历与 .append()",
+      "plainZh": "先建空列表 picked = []，遍历时把合格的元素用 picked.append(e) 塞进去。",
+      "snippet": "picked = []\nfor e in energies:\n    if e >= 50:\n        picked.append(e)"
     },
-    "walkthrough": [
-      {
-        "title": "把 pass 改成 print(e)",
-        "instruction": "把符合 >= 50 的能量打印出来。",
-        "checkRegex": "print\\s*\\(\\s*e\\s*\\)",
-        "insertHint": "        print(e)",
-        "replacePattern": "        pass"
-      },
-      {
-        "title": "循环外面（顶格）写 move(2) 和 collect()",
-        "instruction": "注意顶格不缩进。",
-        "checkRegex": "move\\s*\\(\\s*2\\s*\\).*?collect\\s*\\(\\s*\\)",
-        "insertHint": "move(2)\ncollect()",
-        "replacePattern": null
-      },
-      {
-        "title": "按 Alt+A 运行",
-        "instruction": "看终端输出 85 和 60！",
-        "checkRegex": null,
-        "insertHint": null,
-        "replacePattern": null
-      }
-    ],
-    "commandCards": [
-      {
-        "code": "for x in 列表:",
-        "zh": "逐个取出列表元素"
-      },
-      {
-        "code": "if x >= 50:",
-        "zh": "筛选大于等于 50"
-      },
-      {
-        "code": "move(2) / collect()",
-        "zh": "前进并捡晶石"
-      }
-    ],
-    "offlineHints": {
-      "lv1": "把 pass 换成 print(e)，然后在最下面顶格补 move(2) 和 collect()。",
-      "lv2": "注意 move(2) 不要缩进到 for 里面，否则会走太远撞墙。",
-      "lv3": "类比：for x in [1, 5, 9]: if x > 3: print(x)。"
-    },
-    "aiMappingCard": {
-      "title": "列表筛选 = 过滤 RAG 低分文档",
-      "gameCode": "for e in energies:\n    if e >= 50: print(e)",
-      "realAiCode": "for doc in docs:\n    if doc.score >= 0.7: keep.append(doc)",
-      "takeaway": "AI 检索回来一堆候选结果，按分数阈值筛掉杂音就是这样写的。"
-    },
-    "quickSnippets": [
-      "        print(e)",
-      "move(2)",
-      "collect()"
-    ],
     "beat1Quiz": {
-      "prompt": "猜一猜：下面代码会打印出哪几个数？",
-      "code": "nums = [10, 60, 30]\nfor n in nums:\n    if n > 20:\n        print(n)",
+      "prompt": "猜一猜：执行完下面代码，res 里有什么？",
+      "code": "res = []\nres.append(10)\nres.append(20)\nprint(res)",
       "options": [
-        "10 和 60",
-        "60 和 30",
-        "只有 60"
+        "[10, 20]",
+        "[20, 10]",
+        "30"
       ],
-      "answerIndex": 1,
-      "explain": "遍历列表时 60 和 30 都大于 20，所以依次打印 60 和 30。"
+      "answerIndex": 0,
+      "explain": ".append() 会按顺序往列表末尾一个个追加元素。"
     },
     "beat2Debug": {
-      "prompt": "找个茬：下面想遍历列表 nums，错在哪？",
+      "prompt": "找个茬：遍历列表 nums 时下面哪处写错了？",
       "buggyCode": "nums = [20, 85, 60]\nfor n in range(nums):\n    print(n)",
       "options": [
         "直接写 for n in nums:，不能套 range()",
         "列表不能用方括号",
-        "print(n) 少了引号"
+        "print 错了"
       ],
       "answerIndex": 0,
-      "explain": "range() 只接数字次数；遍历列表直接写 for n in nums: 就行！"
-    }
+      "explain": "range() 只接整数次数；遍历列表直接写 for n in nums:！"
+    },
+    "commandCards": [
+      {
+        "code": "picked = []",
+        "zh": "创建空列表"
+      },
+      {
+        "code": "picked.append(e)",
+        "zh": "往列表末尾追加元素"
+      },
+      {
+        "code": "move(2) / collect()",
+        "zh": "前进并采集"
+      }
+    ],
+    "offlineHints": {
+      "lv1": "picked = [] → for e in energies: → if e >= 50: picked.append(e) → print(picked) → move(2) → collect()。",
+      "lv2": "注意 move(2) 和 print(picked) 要顶格写在循环外面。",
+      "lv3": "类比：ok = []; for x in [1, 9]: if x > 5: ok.append(x)。"
+    },
+    "aiMappingCard": {
+      "title": "列表过滤 = 筛掉 RAG 低相关度切片",
+      "gameCode": "if e >= 50: picked.append(e)",
+      "realAiCode": "if score >= 0.72: kept.append(chunk)",
+      "takeaway": "清洗杂音文档、收集多轮对话历史都是列表遍历与 append。"
+    },
+    "quickSnippets": [
+      "picked = []",
+      "picked.append(e)",
+      "print(picked)"
+    ]
   },
   {
     "id": "4-2",
     "chapter": 4,
     "chapterTitle": "列表与字典",
-    "order": 11,
-    "title": "认识字典：按键查库存",
-    "story": "仓库库存是一个字典 {\"chip\": 5}！用 .get() 安全查库存并配货 2 个芯片。",
+    "order": 14,
+    "title": "列表排序与切片（Top-2）",
+    "story": "雷达返回 5 个信号强度 [12, 95, 40, 88, 60]！从大到小排序并切片取前 2 名（Top-2）打印出来！",
+    "topic": "list_dict",
+    "concepts": [
+      "sorted(..., reverse=True)",
+      "切片 [:2]"
+    ],
+    "grid": {
+      "width": 5,
+      "height": 3,
+      "walls": [
+        [
+          0,
+          2
+        ],
+        [
+          4,
+          0
+        ]
+      ]
+    },
+    "botStart": {
+      "x": 1,
+      "y": 1,
+      "dir": "E",
+      "energy": 100
+    },
+    "entities": {
+      "crystals": [
+        {
+          "id": "C-TOP",
+          "x": 3,
+          "y": 1,
+          "energy": 95,
+          "kind": "amber"
+        }
+      ],
+      "brokenNodes": [],
+      "chargers": [],
+      "beacons": []
+    },
+    "scenarioData": {},
+    "starterCode": "scores = [12, 95, 40, 88, 60]\n# 1) 用 sorted(scores, reverse=True) 降序排  2) 用 [:2] 切出前两名并 print  3) 走 2 格 collect()\n",
+    "referenceSolution": "scores = [12, 95, 40, 88, 60]\ntop2 = sorted(scores, reverse=True)[:2]\nprint(top2)\nmove(2)\ncollect()\n",
+    "goals": [
+      {
+        "id": "g1",
+        "type": "stdout_contains",
+        "substring": "[95, 88]",
+        "label": "降序切片输出 Top-2：[95, 88]"
+      },
+      {
+        "id": "g2",
+        "type": "collect_all",
+        "label": "前进 2 格拾取晶石"
+      }
+    ],
+    "starRule": {
+      "requiredBadge": null,
+      "tip": "排序 + [:k] 切片就是 RAG 取 Top-K 的核心写法！"
+    },
+    "syntaxCard": {
+      "title": "降序排序 + 切片 [:2]",
+      "plainZh": "sorted(列表, reverse=True) 从大到小排，后面紧跟 [:2] 只拿前 2 个！",
+      "snippet": "top2 = sorted(scores, reverse=True)[:2]"
+    },
+    "beat1Quiz": {
+      "prompt": "猜一猜：[10, 20, 30, 40][:2] 会切出什么？",
+      "code": "nums = [10, 20, 30, 40]\nprint(nums[:2])",
+      "options": [
+        "[10, 20]",
+        "[10, 20, 30]",
+        "[30, 40]"
+      ],
+      "answerIndex": 0,
+      "explain": "[:2] 表示从下标 0 取到下标 2（不含 2），刚好是前 2 个元素！"
+    },
+    "beat2Debug": {
+      "prompt": "找个茬：想从大到小排，为什么 sorted(scores) 排反了？",
+      "buggyCode": "top2 = sorted(scores)[:2]",
+      "options": [
+        "sorted() 默认从小到大，降序必须加 reverse=True",
+        "应该写 [:3]",
+        "scores 不能排序"
+      ],
+      "answerIndex": 0,
+      "explain": "降序取最高分 Top-K 一定要写 reverse=True！"
+    },
+    "commandCards": [
+      {
+        "code": "sorted(列表, reverse=True)",
+        "zh": "从大到小排序"
+      },
+      {
+        "code": "[:2]",
+        "zh": "切片取前 2 个元素"
+      },
+      {
+        "code": "move(2) / collect()",
+        "zh": "移动与采集"
+      }
+    ],
+    "offlineHints": {
+      "lv1": "写 top2 = sorted(scores, reverse=True)[:2]，再 print(top2)，再 move(2) 和 collect()。",
+      "lv2": "注意 True 首字母必须大写。",
+      "lv3": "类比：top3 = sorted(nums, reverse=True)[:3]。"
+    },
+    "aiMappingCard": {
+      "title": "sorted(..., reverse=True)[:k] = RAG 检索 Top-K 精排",
+      "gameCode": "top2 = sorted(scores, reverse=True)[:2]",
+      "realAiCode": "top_docs = sorted(docs, key=lambda d: d.score, reverse=True)[:3]",
+      "takeaway": "混合检索（RRF）算完分后取前 3 条喂给大模型，写的就是这一行！"
+    },
+    "quickSnippets": [
+      "sorted(scores, reverse=True)[:2]",
+      "print(top2)"
+    ]
+  },
+  {
+    "id": "4-3",
+    "chapter": 4,
+    "chapterTitle": "列表与字典",
+    "order": 15,
+    "title": "字典安全读取：dict.get()",
+    "story": "仓库库存是字典 stock！用 .get() 安全查芯片数并配货 2 个，再查不存在的 laser（默认 0）打印出来，最后修复节点。",
     "topic": "list_dict",
     "concepts": [
       "dict 字典",
-      ".get() 安全读取"
+      ".get(key, 默认值)"
     ],
     "grid": {
       "width": 5,
@@ -1447,8 +1742,8 @@
         "battery": 3
       }
     },
-    "starterCode": "stock = get_stock()\n# 1) 用 stock.get(\"chip\", 0) 查芯片数  2) 若 >= 2 则 deliver(\"chip\", 2)  3) 走 2 格修复\n",
-    "referenceSolution": "stock = get_stock()\ncnt = stock.get(\"chip\", 0)\nprint(cnt)\nif cnt >= 2:\n    deliver(\"chip\", 2)\nmove(2)\nrepair()\n",
+    "starterCode": "stock = get_stock()\n# 1) 若 stock.get(\"chip\", 0) >= 2 则 deliver(\"chip\", 2)\n# 2) 用 stock.get(\"laser\", 0) 安全读缺省键并 print(f\"laser:{n}\")  3) 走 2 格 repair()\n",
+    "referenceSolution": "stock = get_stock()\nif stock.get(\"chip\", 0) >= 2:\n    deliver(\"chip\", 2)\nn = stock.get(\"laser\", 0)\nprint(f\"laser:{n}\")\nmove(2)\nrepair()\n",
     "goals": [
       {
         "id": "g1",
@@ -1460,72 +1755,25 @@
       },
       {
         "id": "g2",
+        "type": "stdout_contains",
+        "substring": "laser:0",
+        "label": "安全读取缺省键并输出 laser:0"
+      },
+      {
+        "id": "g3",
         "type": "repair_all",
-        "label": "前进 2 格修复故障节点"
+        "label": "前进 2 格修复节点"
       }
     ],
     "starRule": {
       "requiredBadge": "has_if",
-      "tip": "先用 if 判断库存再配货即满星！"
+      "tip": "先用 if + .get() 校验再配货即满星！"
     },
     "syntaxCard": {
       "title": "字典.get(键, 默认值)",
-      "plainZh": "用 .get(\"chip\", 0) 查字典最安全：有就返回数量，没有就返回 0 不报错。",
-      "snippet": "cnt = stock.get(\"chip\", 0)\nif cnt >= 2:\n    deliver(\"chip\", 2)"
+      "plainZh": "stock.get(\"laser\", 0) 查不到键时会安全返回 0，绝不会抛 KeyError 崩服！",
+      "snippet": "n = stock.get(\"laser\", 0)"
     },
-    "walkthrough": [
-      {
-        "title": "加判断并配货 2 个 chip",
-        "instruction": "如果 cnt >= 2 就调用 deliver(\"chip\", 2)。",
-        "checkRegex": "if\\s+cnt\\s*>=\\s*2\\s*:.*?deliver\\s*\\(\\s*[\\\"']chip[\\\"']\\s*,\\s*2\\s*\\)",
-        "insertHint": "if cnt >= 2:\n    deliver(\"chip\", 2)",
-        "replacePattern": null
-      },
-      {
-        "title": "前进 2 格并 repair()",
-        "instruction": "顶格写 move(2) 和 repair()。",
-        "checkRegex": "move\\s*\\(\\s*2\\s*\\).*?repair\\s*\\(\\s*\\)",
-        "insertHint": "move(2)\nrepair()",
-        "replacePattern": null
-      },
-      {
-        "title": "按 Alt+A 运行",
-        "instruction": "看配货气泡与修复完成！",
-        "checkRegex": null,
-        "insertHint": null,
-        "replacePattern": null
-      }
-    ],
-    "commandCards": [
-      {
-        "code": "stock.get(\"chip\", 0)",
-        "zh": "安全读取字典键值"
-      },
-      {
-        "code": "deliver(\"chip\", 2)",
-        "zh": "从仓库配货"
-      },
-      {
-        "code": "move(2) / repair()",
-        "zh": "前进并修复节点"
-      }
-    ],
-    "offlineHints": {
-      "lv1": "补上 if cnt >= 2: deliver(\"chip\", 2)，最后 move(2) + repair()。",
-      "lv2": "deliver 的第一个参数是字符串 \"chip\"，第二个是数字 2。",
-      "lv3": "类比：n = bag.get(\"pen\", 0)。"
-    },
-    "aiMappingCard": {
-      "title": "dict.get() = 解析大模型 JSON 防崩溃",
-      "gameCode": "cnt = stock.get(\"chip\", 0)",
-      "realAiCode": "risk = result.get(\"risk_level\", \"low\")",
-      "takeaway": "大模型吐出来的 JSON 偶尔缺字段，用 .get() 永远不会报 KeyError。"
-    },
-    "quickSnippets": [
-      "deliver(\"chip\", 2)",
-      "move(2)",
-      "repair()"
-    ],
     "beat1Quiz": {
       "prompt": "猜一猜：下面代码会打印什么？",
       "code": "d = {\"chip\": 5}\nprint(d.get(\"laser\", 0))",
@@ -1535,27 +1783,57 @@
         "报 KeyError"
       ],
       "answerIndex": 1,
-      "explain": "字典里没有 laser 这个键，用 .get('laser', 0) 会安全返回默认值 0，绝不崩溃！"
+      "explain": "字典里没有 laser 键，.get('laser', 0) 安全返回默认值 0！"
     },
     "beat2Debug": {
-      "prompt": "找个茬：为什么直接写 stock[\"laser\"] 容易在线上崩服？",
+      "prompt": "找个茬：为什么直接写 stock[\"laser\"] 在线上很危险？",
       "buggyCode": "stock = {\"chip\": 5}\nprint(stock[\"laser\"])",
       "options": [
-        "字典里缺这个键时会直接抛 KeyError 崩溃",
-        "laser 拼错了",
-        "字典不能用 print"
+        "缺少该键会直接抛 KeyError 导致接口 500 崩溃",
+        "laser 不能当键名",
+        "字典不能打印"
       ],
       "answerIndex": 0,
-      "explain": "不确定键存不存在时，养成习惯用 stock.get('laser', 0)！"
-    }
+      "explain": "不确定字段存不存在时，永远用 .get(key, 默认值) 防崩溃！"
+    },
+    "commandCards": [
+      {
+        "code": "stock.get(\"chip\", 0)",
+        "zh": "安全查字典"
+      },
+      {
+        "code": "deliver(\"chip\", 2)",
+        "zh": "从仓库配货"
+      },
+      {
+        "code": "move(2) / repair()",
+        "zh": "前进并修复"
+      }
+    ],
+    "offlineHints": {
+      "lv1": "if stock.get(\"chip\", 0) >= 2: deliver(\"chip\", 2)，再 n = stock.get(\"laser\", 0) 并 print(f\"laser:{n}\")，最后 move(2) + repair()。",
+      "lv2": "不要直接写 stock['laser']，改用 .get('laser', 0)。",
+      "lv3": "类比：v = data.get(\"missing\", 0); print(f\"missing:{v}\")。"
+    },
+    "aiMappingCard": {
+      "title": "dict.get() = 解析大模型 JSON 响应防 KeyError",
+      "gameCode": "n = stock.get(\"laser\", 0)",
+      "realAiCode": "tokens = resp.get(\"usage\", {}).get(\"total_tokens\", 0)",
+      "takeaway": "大模型吐出来的 JSON 偶尔少字段，.get() 是线上稳健代码标配。"
+    },
+    "quickSnippets": [
+      "stock.get(\"chip\", 0)",
+      "deliver(\"chip\", 2)",
+      "repair()"
+    ]
   },
   {
-    "id": "4-3",
+    "id": "4-4",
     "chapter": 4,
     "chapterTitle": "列表与字典",
-    "order": 12,
-    "title": "合体：字典列表 list[dict]",
-    "story": "把列表和字典合体！从工单列表里筛出所有 status == \"urgent\" 的工单编号。",
+    "order": 16,
+    "title": "嵌套合体：list[dict] 与列表推导式",
+    "story": "从工单列表 orders 里用列表推导式提取所有 status == \"urgent\" 的工单编号提交，再拿晶石！",
     "topic": "list_dict",
     "concepts": [
       "list[dict]",
@@ -1606,13 +1884,17 @@
           "status": "urgent"
         },
         {
+          "id": "ORD-3",
+          "status": "done"
+        },
+        {
           "id": "ORD-4",
           "status": "urgent"
         }
       ]
     },
-    "starterCode": "orders = get_orders()\n# orders 格式：[{\"id\": \"ORD-1\", \"status\": \"normal\"}, ...]\n# 自己写：用列表推导式筛出 status == \"urgent\" 的 id 提交，再走 2 格捡晶石\n",
-    "referenceSolution": "orders = get_orders()\nurgent = [o[\"id\"] for o in orders if o[\"status\"] == \"urgent\"]\nsubmit_orders(urgent)\nmove(2)\ncollect()\n",
+    "starterCode": "orders = get_orders()\n# orders 长这样：[{\"id\": \"ORD-1\", \"status\": \"normal\"}, ...]\n# 自己写：列表推导式筛出 urgent 工单 id → submit_orders() → 走 2 格 collect()\n",
+    "referenceSolution": "orders = get_orders()\nurgent = [o[\"id\"] for o in orders if o.get(\"status\") == \"urgent\"]\nsubmit_orders(urgent)\nmove(2)\ncollect()\n",
     "goals": [
       {
         "id": "g1",
@@ -1634,33 +1916,32 @@
       "tip": "用一行列表推导式拿满 3 星！"
     },
     "syntaxCard": {
-      "title": "一行筛选（列表推导式）",
-      "plainZh": "[要留下的值 for 项 in 列表 if 条件]，一行搞定筛选！",
-      "snippet": "urgent = [o[\"id\"] for o in orders if o[\"status\"] == \"urgent\"]\nsubmit_orders(urgent)"
+      "title": "列表推导式（一行筛选 list[dict]）",
+      "plainZh": "[保留什么 for 元素 in 列表 if 筛选条件]，一行顶 4 行循环！",
+      "snippet": "urgent = [o[\"id\"] for o in orders if o.get(\"status\") == \"urgent\"]"
     },
-    "walkthrough": [
-      {
-        "title": "用列表推导式筛出紧急工单",
-        "instruction": "提取 status == \"urgent\" 的 o[\"id\"]。",
-        "checkRegex": "\\[.*for\\s+\\w+\\s+in\\s+orders\\s+if.*urgent.*\\]",
-        "insertHint": "urgent = [o[\"id\"] for o in orders if o[\"status\"] == \"urgent\"]",
-        "replacePattern": null
-      },
-      {
-        "title": "提交工单并拿晶石",
-        "instruction": "写 submit_orders(urgent)、move(2)、collect()。",
-        "checkRegex": "submit_orders\\s*\\(.*?\\).*?collect\\s*\\(\\s*\\)",
-        "insertHint": "submit_orders(urgent)\nmove(2)\ncollect()",
-        "replacePattern": null
-      },
-      {
-        "title": "按 Alt+A 运行",
-        "instruction": "看紧急工单提交成功！",
-        "checkRegex": null,
-        "insertHint": null,
-        "replacePattern": null
-      }
-    ],
+    "beat1Quiz": {
+      "prompt": "猜一猜：下面列表推导式会得到什么？",
+      "code": "items = [{\"id\": \"A\", \"ok\": True}, {\"id\": \"B\", \"ok\": False}]\nprint([x[\"id\"] for x in items if x[\"ok\"]])",
+      "options": [
+        "[\"A\"]",
+        "[\"B\"]",
+        "[\"A\", \"B\"]"
+      ],
+      "answerIndex": 0,
+      "explain": "只留下 ok 为 True 的项并取出 \"id\"，得到 [\"A\"]。"
+    },
+    "beat2Debug": {
+      "prompt": "找个茬：下面筛选条件哪里写错了？",
+      "buggyCode": "[o[\"id\"] for o in orders if o[\"status\"] = \"urgent\"]",
+      "options": [
+        "判断相等必须用两个等号 ==",
+        "方括号应改小括号",
+        "status 不该加引号"
+      ],
+      "answerIndex": 0,
+      "explain": "单个 = 是赋值，比较是否相等必须写 ==！"
+    },
     "commandCards": [
       {
         "code": "[o[\"id\"] for o in orders if ...]",
@@ -1668,62 +1949,40 @@
       },
       {
         "code": "submit_orders(列表)",
-        "zh": "提交筛选后的工单"
+        "zh": "提交筛选结果"
       },
       {
         "code": "move(2) / collect()",
-        "zh": "前进并采集"
+        "zh": "移动并采集"
       }
     ],
     "offlineHints": {
-      "lv1": "用 [o['id'] for o in orders if o['status'] == 'urgent'] 筛出来再 submit_orders()。",
-      "lv2": "别忘了最后走 2 格 collect() 拿晶石。",
-      "lv3": "类比：[u['name'] for u in users if u['vip'] == True]。"
+      "lv1": "urgent = [o[\"id\"] for o in orders if o.get(\"status\") == \"urgent\"]，然后 submit_orders(urgent)。",
+      "lv2": "别忘了最后 move(2) 和 collect()。",
+      "lv3": "类比：[u[\"name\"] for u in users if u.get(\"vip\") == True]。"
     },
     "aiMappingCard": {
-      "title": "list[dict] = OpenAI / DeepSeek 对话历史格式",
-      "gameCode": "[o[\"id\"] for o in orders if o[\"status\"] == \"urgent\"]",
+      "title": "list[dict] = OpenAI / DeepSeek 标准 messages 数据结构",
+      "gameCode": "[o[\"id\"] for o in orders if o.get(\"status\") == \"urgent\"]",
       "realAiCode": "[m[\"content\"] for m in messages if m[\"role\"] == \"user\"]",
-      "takeaway": "大模型聊天记录 messages 就是一个列表里装着一条条字典！"
+      "takeaway": "大模型对话历史、RAG 文档列表、工具调用列表全是 list[dict]！"
     },
     "quickSnippets": [
       "submit_orders(urgent)",
       "move(2)",
       "collect()"
-    ],
-    "beat1Quiz": {
-      "prompt": "猜一猜：这行列表推导式会得到什么？",
-      "code": "items = [{\"id\": \"A\", \"ok\": True}, {\"id\": \"B\", \"ok\": False}]\nres = [x[\"id\"] for x in items if x[\"ok\"]]\nprint(res)",
-      "options": [
-        "[\"A\"]",
-        "[\"B\"]",
-        "[\"A\", \"B\"]"
-      ],
-      "answerIndex": 0,
-      "explain": "只留下 ok 为 True 的那一项并取出它的 \"id\"，结果是 [\"A\"]。"
-    },
-    "beat2Debug": {
-      "prompt": "找个茬：下面条件判断把相等写错了，错在哪？",
-      "buggyCode": "[o[\"id\"] for o in orders if o[\"status\"] = \"urgent\"]",
-      "options": [
-        "判断相等必须用两个等号 ==",
-        "方括号应改成小括号",
-        "status 不能加引号"
-      ],
-      "answerIndex": 0,
-      "explain": "一个等号 = 是赋值，判断相等必须用两个等号 ==！"
-    }
+    ]
   },
   {
     "id": "5-1",
     "chapter": 5,
-    "chapterTitle": "函数、防爆与类",
-    "order": 13,
-    "title": "打包技能：def 函数",
-    "story": "两条一模一样的 2 格路！用 def 打包一个 go(n) 技能，调两次就通关。",
+    "chapterTitle": "函数与契约校验",
+    "order": 17,
+    "title": "封装可复用技能：def",
+    "story": "L 型两段对称通道各有 1 枚晶石！自己用 def 写一个 go(n) 函数，调两次收工。",
     "topic": "functions",
     "concepts": [
-      "def 定义函数",
+      "def 函数定义",
       "传参复用"
     ],
     "grid": {
@@ -1768,13 +2027,13 @@
       "beacons": []
     },
     "scenarioData": {},
-    "starterCode": "# 自己写一个函数 def go(n): 完成走 n 格并捡晶石，然后调用两次（中间右转）\n",
+    "starterCode": "# 自己写函数 def go(n): 走 n 格并 collect()，然后调用两次（中间 turn_right()）\n",
     "referenceSolution": "def go(n):\n    move(n)\n    collect()\n\ngo(2)\nturn_right()\ngo(2)\n",
     "goals": [
       {
         "id": "g1",
         "type": "collect_all",
-        "label": "调用 go(2) 两次采集全部晶石"
+        "label": "用自定义函数采集全部 2 枚晶石"
       }
     ],
     "starRule": {
@@ -1782,41 +2041,36 @@
       "tip": "用 def 封装复用即满星！"
     },
     "syntaxCard": {
-      "title": "def 技能名(参数):",
-      "plainZh": "把常用动作打包成函数，后面只需写 go(2) 就能反复调用。",
-      "snippet": "def go(n):\n    move(n)\n    collect()\n\ngo(2)"
+      "title": "def 函数名(参数):",
+      "plainZh": "把重复动作打包成函数，后面写 go(2) 就能反复调用。",
+      "snippet": "def go(n):\n    move(n)\n    collect()"
     },
-    "walkthrough": [
-      {
-        "title": "调用 go(2) 拿第一枚晶石",
-        "instruction": "直接顶格写 go(2)。",
-        "checkRegex": "\\ngo\\s*\\(\\s*2\\s*\\)",
-        "insertHint": "go(2)",
-        "replacePattern": null
-      },
-      {
-        "title": "右转再调一次 go(2)",
-        "instruction": "写 turn_right() 和 go(2)。",
-        "checkRegex": "turn_right\\s*\\(\\s*\\).*?go\\s*\\(\\s*2\\s*\\)",
-        "insertHint": "turn_right()\ngo(2)",
-        "replacePattern": null
-      },
-      {
-        "title": "按 Alt+A 运行",
-        "instruction": "感受函数复用的简洁！",
-        "checkRegex": null,
-        "insertHint": null,
-        "replacePattern": null
-      }
-    ],
+    "beat1Quiz": {
+      "prompt": "猜一猜：只写了 def hi(): print('Hi') 但没写 hi()，运行会输出什么？",
+      "code": "def hi():\n    print(\"Hi\")",
+      "options": [
+        "Hi",
+        "什么都不输出（定义不等于调用）",
+        "报错"
+      ],
+      "answerIndex": 1,
+      "explain": "def 只是把工具造出来，必须写 hi() 调用才会真正运行！"
+    },
+    "beat2Debug": {
+      "prompt": "找个茬：下面定义函数漏了什么？",
+      "buggyCode": "def go(n)\n    move(n)\n    collect()",
+      "options": [
+        "def go(n) 末尾漏了英文冒号 :",
+        "参数不能叫 n",
+        "collect 不能缩进"
+      ],
+      "answerIndex": 0,
+      "explain": "def 语句末尾必须加英文冒号 :！"
+    },
     "commandCards": [
       {
-        "code": "def 函数名(参数):",
-        "zh": "封装可复用函数"
-      },
-      {
-        "code": "move(n) / collect()",
-        "zh": "前进与采集"
+        "code": "def go(n):",
+        "zh": "定义接收步数 n 的函数"
       },
       {
         "code": "turn_right()",
@@ -1824,50 +2078,454 @@
       }
     ],
     "offlineHints": {
-      "lv1": "函数已经定义好了，只需要在下面写 3 行：go(2) / turn_right() / go(2)。",
-      "lv2": "注意这 3 行要顶格写，不要缩进到 def 里面。",
-      "lv3": "类比：定义好 cook(dish) 后，直接写 cook('面') 就能用。"
+      "lv1": "先写 def go(n): 里面缩进 move(n) 和 collect()；外面顶格写 go(2) / turn_right() / go(2)。",
+      "lv2": "调用函数时不要缩进在 def 里面。",
+      "lv3": "类比：def step(k): move(k); step(2)。"
     },
     "aiMappingCard": {
-      "title": "def 函数 = 写给 AI Agent 调用的工具（Tool）",
-      "gameCode": "def go(n):\n    move(n)\n    collect()",
-      "realAiCode": "def search_docs(query: str):\n    return db.search(query)",
-      "takeaway": "AI Agent 能查天气、查数据库，靠的就是开发者封装好的 Python 函数。"
+      "title": "def 函数 = 给 AI Agent 写的工具函数（Tool）",
+      "gameCode": "def go(n):\n    move(n); collect()",
+      "realAiCode": "def query_kb(q: str):\n    return retriever.search(q)",
+      "takeaway": "给大模型注册工具，本质就是把能力封装成边界清晰的 Python 函数。"
     },
     "quickSnippets": [
-      "go(2)",
+      "def go(n):",
       "turn_right()"
-    ],
-    "beat1Quiz": {
-      "prompt": "猜一猜：如果只写了 def hi(): print('Hi') 但后面没写 hi()，运行会怎样？",
-      "code": "def hi():\n    print(\"Hi\")",
-      "options": [
-        "打印 Hi",
-        "什么都不输出（定义了但没调用）",
-        "报错"
-      ],
-      "answerIndex": 1,
-      "explain": "def 只是把技能装进工具箱，必须写 hi() 调用才会真正执行！"
-    },
-    "beat2Debug": {
-      "prompt": "找个茬：下面定义函数时漏了什么？",
-      "buggyCode": "def go(n)\n    move(n)\n    collect()",
-      "options": [
-        "def go(n) 末尾漏了英文冒号 :",
-        "参数不能叫 n",
-        "collect() 不能放函数里"
-      ],
-      "answerIndex": 0,
-      "explain": "def、if、for、class 这些块级语句末尾一律需要英文冒号 :。"
-    }
+    ]
   },
   {
     "id": "5-2",
     "chapter": 5,
-    "chapterTitle": "函数、防爆与类",
-    "order": 14,
-    "title": "防崩溃护盾：try / except",
-    "story": "中控发来的 JSON 包里混了乱码！套上 try / except 跳过坏包不崩溃。",
+    "chapterTitle": "函数与契约校验",
+    "order": 18,
+    "title": "返回值 return 与默认参数",
+    "story": "写一个 patrol(steps=3) 函数：循环走 steps 格，脚下有晶石就采集并计数，最后 return 采集数！跑完上下两条走廊并打印总数 4。",
+    "topic": "functions",
+    "concepts": [
+      "默认参数",
+      "return 返回值"
+    ],
+    "grid": {
+      "width": 6,
+      "height": 4,
+      "walls": [
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ]
+      ]
+    },
+    "botStart": {
+      "x": 1,
+      "y": 0,
+      "dir": "E",
+      "energy": 100
+    },
+    "entities": {
+      "crystals": [
+        {
+          "id": "C1",
+          "x": 2,
+          "y": 0,
+          "energy": 30,
+          "kind": "amber"
+        },
+        {
+          "id": "C2",
+          "x": 4,
+          "y": 0,
+          "energy": 30,
+          "kind": "amber"
+        },
+        {
+          "id": "C3",
+          "x": 3,
+          "y": 2,
+          "energy": 30,
+          "kind": "amber"
+        },
+        {
+          "id": "C4",
+          "x": 1,
+          "y": 2,
+          "energy": 30,
+          "kind": "amber"
+        }
+      ],
+      "brokenNodes": [],
+      "chargers": [],
+      "beacons": []
+    },
+    "scenarioData": {},
+    "starterCode": "# 自己写 def patrol(steps=3): 循环走 steps 格遇晶石就 collect() 并 count += 1，最后 return count\n# 上走廊调一次，右转走 2 格再右转，下走廊再调一次，把两次返回值相加 print 出来\n",
+    "referenceSolution": "def patrol(steps=3):\n    count = 0\n    for _ in range(steps):\n        move()\n        if scan()[\"here\"] == \"crystal\":\n            collect()\n            count += 1\n    return count\n\ntotal = patrol()\nturn_right()\nmove(2)\nturn_right()\ntotal += patrol(3)\nprint(total)\n",
+    "goals": [
+      {
+        "id": "g1",
+        "type": "collect_all",
+        "label": "上下两条走廊共采集全部 4 枚晶石"
+      },
+      {
+        "id": "g2",
+        "type": "stdout_contains",
+        "substring": "4",
+        "label": "累加函数返回值并输出 4"
+      }
+    ],
+    "starRule": {
+      "requiredBadge": "has_def",
+      "tip": "善用默认参数 + return 返回值即满星！"
+    },
+    "syntaxCard": {
+      "title": "默认参数 + return 交回结果",
+      "plainZh": "steps=3 是默认参数（不传就用 3）；return count 会把算出的数字交回给调用者。",
+      "snippet": "def patrol(steps=3):\n    ...\n    return count\ntotal = patrol()"
+    },
+    "beat1Quiz": {
+      "prompt": "猜一猜：如果函数里只写了 print(x) 没写 return x，a = add(1, 2) 里 a 是什么？",
+      "code": "def add(x, y):\n    print(x + y)\na = add(1, 2)",
+      "options": [
+        "3",
+        "None（空）",
+        "报错"
+      ],
+      "answerIndex": 1,
+      "explain": "print 只是打印到屏幕，只有 return 才能把结果交给外面的变量 a！"
+    },
+    "beat2Debug": {
+      "prompt": "找个茬：下面循环里的 return 为什么让函数只走 1 步就提前结束了？",
+      "buggyCode": "def patrol(steps):\n    count = 0\n    for _ in range(steps):\n        move()\n        return count",
+      "options": [
+        "return 缩进在 for 里面，第 1 圈就立刻结束函数了",
+        "steps 错了",
+        "count 不能为 0"
+      ],
+      "answerIndex": 0,
+      "explain": "return 一执行函数立刻结束！必须把 return count 放在 for 循环外面。"
+    },
+    "commandCards": [
+      {
+        "code": "def patrol(steps=3):",
+        "zh": "带默认参数的函数"
+      },
+      {
+        "code": "scan()[\"here\"] == \"crystal\"",
+        "zh": "检查脚下有没有晶石"
+      },
+      {
+        "code": "return count",
+        "zh": "把计数交回外部变量"
+      }
+    ],
+    "offlineHints": {
+      "lv1": "patrol 内部：count=0 → for 循环 move() + 判断 crystal 采集加一 → 循环外 return count。",
+      "lv2": "上走廊从 (1,0) 走到 (4,0)，然后 turn_right() → move(2) → turn_right() 切到下走廊再 patrol()。",
+      "lv3": "累加返回值：total = patrol(); ...; total += patrol(); print(total)。"
+    },
+    "aiMappingCard": {
+      "title": "默认参数 + return = 可组合的后端服务函数",
+      "gameCode": "def patrol(steps=3):\n    ...\n    return count",
+      "realAiCode": "def search_laws(q: str, top_k: int = 3) -> list[dict]:\n    return hits[:top_k]",
+      "takeaway": "写工具函数一定要 return 结构化结果，方便上游继续加工。"
+    },
+    "quickSnippets": [
+      "def patrol(steps=3):",
+      "return count",
+      "total = patrol()"
+    ]
+  },
+  {
+    "id": "5-3",
+    "chapter": 5,
+    "chapterTitle": "函数与契约校验",
+    "order": 19,
+    "title": "多函数协作：综合巡修任务",
+    "story": "难度升级！工坊有 2 个故障节点和 2 枚晶石分布在两条走廊。写两个协作函数：check_tile()（自动处理脚下晶石或坏节点）与 walk_line(n)，把全图清理干净！",
+    "topic": "functions",
+    "concepts": [
+      "函数互相调用",
+      "模块化拆解"
+    ],
+    "grid": {
+      "width": 6,
+      "height": 4,
+      "walls": [
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ]
+      ]
+    },
+    "botStart": {
+      "x": 1,
+      "y": 0,
+      "dir": "E",
+      "energy": 100
+    },
+    "entities": {
+      "crystals": [
+        {
+          "id": "M1",
+          "x": 2,
+          "y": 0,
+          "energy": 40,
+          "kind": "amber"
+        },
+        {
+          "id": "M2",
+          "x": 2,
+          "y": 2,
+          "energy": 40,
+          "kind": "teal"
+        }
+      ],
+      "brokenNodes": [
+        {
+          "id": "MN1",
+          "x": 4,
+          "y": 0,
+          "code": "FIX1"
+        },
+        {
+          "id": "MN2",
+          "x": 1,
+          "y": 2,
+          "code": "FIX2"
+        }
+      ],
+      "chargers": [],
+      "beacons": []
+    },
+    "scenarioData": {},
+    "starterCode": "# 拆分两个函数协作：\n# 1) check_tile(): 脚下是 crystal 就 collect()，是 broken_node 就 repair()\n# 2) walk_line(n): 循环走 n 步，每步调用 check_tile()\n# 跑完上走廊 (3步) → 右转走 2 格再右转 → 下走廊 (3步)\n",
+    "referenceSolution": "def check_tile():\n    here = scan()[\"here\"]\n    if here == \"crystal\":\n        collect()\n    elif here == \"broken_node\":\n        repair()\n\ndef walk_line(n):\n    for _ in range(n):\n        move()\n        check_tile()\n\nwalk_line(3)\nturn_right()\nmove(2)\nturn_right()\nwalk_line(3)\n",
+    "goals": [
+      {
+        "id": "g1",
+        "type": "collect_all",
+        "label": "采集全部 2 枚晶石"
+      },
+      {
+        "id": "g2",
+        "type": "repair_all",
+        "label": "修复全部 2 个故障节点"
+      }
+    ],
+    "starRule": {
+      "requiredBadge": "has_def",
+      "tip": "拆分协作函数让复杂逻辑瞬间清爽！"
+    },
+    "syntaxCard": {
+      "title": "函数拆解与互相调用",
+      "plainZh": "把“处理单个格子”和“走一整条走廊”拆成两个小函数，一个调另一个，代码再长也不乱。",
+      "snippet": "def walk_line(n):\n    for _ in range(n):\n        move()\n        check_tile()"
+    },
+    "beat1Quiz": {
+      "prompt": "猜一猜：一个函数里面可以调用另一个自定义函数吗？",
+      "code": "def a(): print(1)\ndef b(): a(); a()\nb()",
+      "options": [
+        "可以，会打印两次 1",
+        "不可以，会语法报错",
+        "只会打印一次"
+      ],
+      "answerIndex": 0,
+      "explain": "完全可以！把大任务拆成互相协作的小函数是工程开发的黄金法则。"
+    },
+    "beat2Debug": {
+      "prompt": "找个茬：下面在 check_tile 里同时处理晶石和坏节点，为什么报错？",
+      "buggyCode": "if scan()[\"here\"] == \"crystal\":\n    collect()\nelse:\n    repair()",
+      "options": [
+        "走到空地时也会进 else 调 repair() 报错，应该用 elif 判断 broken_node",
+        "collect 拼错了",
+        "不能用 scan"
+      ],
+      "answerIndex": 0,
+      "explain": "除了晶石还有空地！必须用 elif here == 'broken_node': 精准判断再修。"
+    },
+    "commandCards": [
+      {
+        "code": "scan()[\"here\"]",
+        "zh": "返回 crystal / broken_node / empty"
+      },
+      {
+        "code": "collect() / repair()",
+        "zh": "采集 / 修复"
+      },
+      {
+        "code": "turn_right() / move(2)",
+        "zh": "切换走廊"
+      }
+    ],
+    "offlineHints": {
+      "lv1": "check_tile() 里用 if here == \"crystal\": collect() 和 elif here == \"broken_node\": repair()。",
+      "lv2": "walk_line(3) 走完上走廊到 (4,0)，右转 move(2) 到 (4,2)，再右转走 walk_line(3) 到 (1,2)。",
+      "lv3": "拆分写完后主流程只有 5 行，非常干净！"
+    },
+    "aiMappingCard": {
+      "title": "多函数协作 = 模块化后端架构",
+      "gameCode": "walk_line() -> check_tile()",
+      "realAiCode": "review_contract() -> retrieve_laws() -> verify_citations()",
+      "takeaway": "每个函数只干一件事，测试和排查 Bug 的效率翻倍。"
+    },
+    "quickSnippets": [
+      "def check_tile():",
+      "def walk_line(n):",
+      "walk_line(3)"
+    ]
+  },
+  {
+    "id": "5-4",
+    "chapter": 5,
+    "chapterTitle": "函数与契约校验",
+    "order": 20,
+    "title": "类型注解与工单契约校验",
+    "story": "传送带送来 4 个工单箱（有缺字段和类型错误的坏箱）！写带类型注解的 validate_crate(crate: dict) -> bool 精准分流！",
+    "topic": "oop_typing_stream",
+    "concepts": [
+      "类型注解 Type Hints",
+      "isinstance() 校验"
+    ],
+    "grid": {
+      "width": 5,
+      "height": 3,
+      "walls": [
+        [
+          0,
+          0
+        ],
+        [
+          4,
+          2
+        ]
+      ]
+    },
+    "botStart": {
+      "x": 1,
+      "y": 1,
+      "dir": "E",
+      "energy": 100
+    },
+    "entities": {
+      "crystals": [],
+      "brokenNodes": [],
+      "chargers": [],
+      "beacons": []
+    },
+    "scenarioData": {
+      "crates": [
+        {
+          "id": "K1",
+          "item": "gpu",
+          "qty": 2
+        },
+        {
+          "id": "K2",
+          "item": "gpu",
+          "qty": "two"
+        },
+        {
+          "id": "K3",
+          "qty": 4
+        },
+        {
+          "id": "K4",
+          "item": "sensor",
+          "qty": 1
+        }
+      ]
+    },
+    "starterCode": "# 规则：合规箱必须有非空字符串 \"item\"，以及 > 0 的整数 \"qty\"\n# 写 def validate_crate(crate: dict) -> bool: 并遍历 get_crates() 调用 route_crate(c[\"id\"], ok)\n",
+    "referenceSolution": "def validate_crate(crate: dict) -> bool:\n    item = crate.get(\"item\")\n    qty = crate.get(\"qty\")\n    return isinstance(item, str) and len(item) > 0 and isinstance(qty, int) and qty > 0\n\nfor c in get_crates():\n    route_crate(c[\"id\"], validate_crate(c))\n",
+    "goals": [
+      {
+        "id": "g1",
+        "type": "crates_routed",
+        "expected": {
+          "K1": true,
+          "K2": false,
+          "K3": false,
+          "K4": true
+        },
+        "label": "放行 K1/K4，拦截坏箱 K2/K3"
+      }
+    ],
+    "starRule": {
+      "requiredBadge": "has_type_hints",
+      "tip": "写标准类型注解 (crate: dict) -> bool 拿满 3 星！"
+    },
+    "syntaxCard": {
+      "title": "Type Hints + isinstance 校验",
+      "plainZh": "参数后写 : dict、返回值写 -> bool 标明类型；用 isinstance(x, int) 检查真实类型。",
+      "snippet": "def check(c: dict) -> bool:\n    return isinstance(c.get('qty'), int)"
+    },
+    "beat1Quiz": {
+      "prompt": "猜一猜：isinstance(\"2\", int) 的结果是？",
+      "code": "print(isinstance(\"2\", int))",
+      "options": [
+        "True",
+        "False（带引号的是字符串 str）",
+        "报错"
+      ],
+      "answerIndex": 1,
+      "explain": "\"2\" 是字符串 str 不是整数 int，所以返回 False！"
+    },
+    "beat2Debug": {
+      "prompt": "找个茬：为什么 K3（缺少 item 字段）下面会报 TypeError？",
+      "buggyCode": "item = crate.get(\"item\")\nif len(item) > 0: ...",
+      "options": [
+        "缺少 item 时 get 返回 None，先判断 isinstance(item, str) 再调 len()",
+        "len 拼错了",
+        "get 不能这样用"
+      ],
+      "answerIndex": 0,
+      "explain": "先判断 isinstance(item, str) 为真，Python 短路求值就不会对 None 调 len()！"
+    },
+    "commandCards": [
+      {
+        "code": "get_crates()",
+        "zh": "获取 4 个工单箱列表"
+      },
+      {
+        "code": "isinstance(值, 类型)",
+        "zh": "校验 str / int 类型"
+      },
+      {
+        "code": "route_crate(id, True/False)",
+        "zh": "放行或拦截工单箱"
+      }
+    ],
+    "offlineHints": {
+      "lv1": "取出 item 和 qty，返回 isinstance(item, str) and len(item) > 0 and isinstance(qty, int) and qty > 0。",
+      "lv2": "遍历 for c in get_crates(): 调用 route_crate(c[\"id\"], validate_crate(c))。",
+      "lv3": "类比 FastAPI/Pydantic：永远先验字段存在与类型合法再入库。"
+    },
+    "aiMappingCard": {
+      "title": "Type Hints + 契约校验 = FastAPI & Pydantic 核心思想",
+      "gameCode": "def validate_crate(crate: dict) -> bool:",
+      "realAiCode": "class ChatReq(BaseModel):\n    query: str\n    top_k: int = 3",
+      "takeaway": "FastAPI 后端靠类型注解自动拦掉非法请求，和这关逻辑完全一致。"
+    },
+    "quickSnippets": [
+      "def validate_crate(crate: dict) -> bool:",
+      "isinstance(qty, int)",
+      "route_crate("
+    ]
+  },
+  {
+    "id": "6-1",
+    "chapter": 6,
+    "chapterTitle": "容错与工程稳定性",
+    "order": 21,
+    "title": "JSON 解析与 try/except",
+    "story": "无线指令包混进了乱码！用 json.loads() + try/except 安全跳过坏包并采集晶石。",
     "topic": "json_try_except",
     "concepts": [
       "json.loads",
@@ -1915,54 +2573,60 @@
         "{\"action\": \"collect\"}"
       ]
     },
-    "starterCode": "import json\npackets = get_signal_packets()\n# 自己写：遍历 packets，用 try/except json.JSONDecodeError 解析并 apply_signal(cmd)\n",
-    "referenceSolution": "import json\n\nfor raw in get_signal_packets():\n    try:\n        cmd = json.loads(raw)\n        apply_signal(cmd)\n    except json.JSONDecodeError:\n        continue\n",
+    "starterCode": "import json\npackets = get_signal_packets()\n# 遍历 packets，用 try/except json.JSONDecodeError 安全解析并 apply_signal(cmd)\n",
+    "referenceSolution": "import json\npackets = get_signal_packets()\nfor raw in packets:\n    try:\n        cmd = json.loads(raw)\n        apply_signal(cmd)\n    except json.JSONDecodeError:\n        continue\n",
     "goals": [
       {
         "id": "g1",
         "type": "signals_applied_min",
         "count": 3,
-        "label": "安全执行全部 3 条合法 JSON 指令"
+        "label": "安全执行全部 3 条合法指令"
       },
       {
         "id": "g2",
         "type": "collect_all",
-        "label": "成功采集晶石"
+        "label": "采集目标晶石"
       }
     ],
     "starRule": {
       "requiredBadge": "has_try_except",
-      "tip": "用 try / except 防崩溃即满星！"
+      "tip": "用 try / except 捕获 JSONDecodeError 即满星！"
     },
     "syntaxCard": {
-      "title": "try / except（出错不崩服）",
-      "plainZh": "把可能报错的代码放进 try:，出错时跳进 except: 安全跳过。",
+      "title": "try / except 防崩溃护盾",
+      "plainZh": "可能炸雷的 json.loads 放进 try:，坏包跳进 except 安全跳过。",
       "snippet": "try:\n    cmd = json.loads(raw)\n    apply_signal(cmd)\nexcept json.JSONDecodeError:\n    continue"
     },
-    "walkthrough": [
-      {
-        "title": "给 json.loads 套上 try / except",
-        "instruction": "把解析和执行放进 try:，坏包用 except 跳过。",
-        "checkRegex": "try\\s*:.*?json\\.loads.*?except\\s+json\\.JSONDecodeError\\s*:",
-        "insertHint": "    try:\n        cmd = json.loads(raw)\n        apply_signal(cmd)\n    except json.JSONDecodeError:\n        continue",
-        "replacePattern": "    cmd = json\\.loads\\(raw\\)\\n    apply_signal\\(cmd\\)"
-      },
-      {
-        "title": "按 Alt+A 运行",
-        "instruction": "看它优雅跳过坏包拿到晶石！",
-        "checkRegex": null,
-        "insertHint": null,
-        "replacePattern": null
-      }
-    ],
+    "beat1Quiz": {
+      "prompt": "猜一猜：try 里的 json.loads 遇到坏包时程序会怎样？",
+      "code": "try:\n    json.loads(\"{坏\")\nexcept json.JSONDecodeError:\n    print(\"跳过\")",
+      "options": [
+        "程序崩溃停止",
+        "打印「跳过」并继续往后跑",
+        "死循环"
+      ],
+      "answerIndex": 1,
+      "explain": "异常被 except 接住后不会崩溃，程序照常继续执行！"
+    },
+    "beat2Debug": {
+      "prompt": "找个茬：把 try 写在 for 外面会有什么后果？",
+      "buggyCode": "try:\n    for raw in packets:\n        apply_signal(json.loads(raw))\nexcept json.JSONDecodeError:\n    pass",
+      "options": [
+        "遇到第 1 个坏包就直接跳出整个循环，后面好包全丢了",
+        "语法错",
+        "会重复执行"
+      ],
+      "answerIndex": 0,
+      "explain": "try/except 必须写在 for 循环内部，才能只跳过坏包继续处理下一条！"
+    },
     "commandCards": [
       {
-        "code": "try: / except json.JSONDecodeError:",
-        "zh": "捕获坏 JSON 不崩溃"
+        "code": "get_signal_packets()",
+        "zh": "获取原始 JSON 包列表"
       },
       {
         "code": "json.loads(raw)",
-        "zh": "把 JSON 字符串转字典"
+        "zh": "字符串转 Python 字典"
       },
       {
         "code": "apply_signal(cmd)",
@@ -1970,51 +2634,306 @@
       }
     ],
     "offlineHints": {
-      "lv1": "直接跑会在第 2 个坏包报错！把 json.loads 那两行包进 try: 里。",
-      "lv2": "在 try 下面写 except json.JSONDecodeError: 和 continue。",
-      "lv3": "类比：try: 解析数据 except: 跳过。"
+      "lv1": "for raw in packets: 里面写 try: cmd = json.loads(raw); apply_signal(cmd) 和 except json.JSONDecodeError: continue。",
+      "lv2": "注意 try 和 except 要缩进在 for 里面。",
+      "lv3": "类比：逐条解析用户上传数据，坏行跳过。"
     },
     "aiMappingCard": {
-      "title": "try / except = 解析大模型 JSON 必写防线",
-      "gameCode": "try:\n    cmd = json.loads(raw)\nexcept json.JSONDecodeError:\n    continue",
-      "realAiCode": "try:\n    data = json.loads(llm_text)\nexcept json.JSONDecodeError:\n    data = fallback()",
-      "takeaway": "大模型偶尔会输出残缺 JSON，try/except 是保证线上服务不挂的底线。"
+      "title": "try/except json.loads = 大模型结构化输出必写防线",
+      "gameCode": "try: cmd = json.loads(raw)\nexcept json.JSONDecodeError: continue",
+      "realAiCode": "try: data = json.loads(llm_out)\nexcept json.JSONDecodeError: data = fallback()",
+      "takeaway": "大模型偶尔吐出残缺 JSON，不包 try/except 线上分分钟 500。"
     },
     "quickSnippets": [
       "try:",
       "except json.JSONDecodeError:",
-      "continue"
-    ],
-    "beat1Quiz": {
-      "prompt": "猜一猜：下面代码遇到坏 JSON 时会怎样？",
-      "code": "try:\n    json.loads(\"{坏包\")\nexcept json.JSONDecodeError:\n    print(\"已跳过\")",
-      "options": [
-        "程序崩溃退出",
-        "打印「已跳过」且程序继续运行",
-        "什么都不发生"
-      ],
-      "answerIndex": 1,
-      "explain": "出错瞬间立刻跳进 except 分支兜底，程序安然无恙继续跑！"
-    },
-    "beat2Debug": {
-      "prompt": "找个茬：下面把 try 写在了 for 外面，会有什么后果？",
-      "buggyCode": "try:\n    for raw in packets:\n        apply_signal(json.loads(raw))\nexcept json.JSONDecodeError:\n    pass",
-      "options": [
-        "遇到第 1 个坏包就会直接跳出整个循环，后面好包全丢了",
-        "语法错误",
-        "会死循环"
-      ],
-      "answerIndex": 0,
-      "explain": "try/except 必须写在 for 循环内部，才能只跳过坏包、继续处理后面的好包！"
-    }
+      "apply_signal(cmd)"
+    ]
   },
   {
-    "id": "5-3",
-    "chapter": 5,
-    "chapterTitle": "函数、防爆与类",
-    "order": 15,
-    "title": "认识类：造一个智能体 class",
-    "story": "用 class 给机器人造一份蓝图，记住自己的名字并执行采集！",
+    "id": "6-2",
+    "chapter": 6,
+    "chapterTitle": "容错与工程稳定性",
+    "order": 22,
+    "title": "生产级封装：超时重试与降级兜底",
+    "story": "信标 B1 前 2 次超时、第 3 次成功；信标 B2 彻底离线（3 次全超时）。写 safe_read(bid, retries=3) 上报两者状态！",
+    "topic": "json_try_except",
+    "concepts": [
+      "重试循环",
+      "TimeoutError 降级"
+    ],
+    "grid": {
+      "width": 5,
+      "height": 3,
+      "walls": [
+        [
+          2,
+          0
+        ],
+        [
+          2,
+          2
+        ]
+      ]
+    },
+    "botStart": {
+      "x": 1,
+      "y": 1,
+      "dir": "E",
+      "energy": 100
+    },
+    "entities": {
+      "crystals": [],
+      "brokenNodes": [],
+      "chargers": [],
+      "beacons": [
+        {
+          "id": "B1",
+          "x": 2,
+          "y": 1
+        },
+        {
+          "id": "B2",
+          "x": 3,
+          "y": 1
+        }
+      ]
+    },
+    "scenarioData": {
+      "beacons": {
+        "B1": [
+          "TIMEOUT",
+          "TIMEOUT",
+          "OK-99"
+        ],
+        "B2": [
+          "TIMEOUT",
+          "TIMEOUT",
+          "TIMEOUT"
+        ]
+      }
+    },
+    "starterCode": "# 写 safe_read(bid, retries=3)：最多试 3 次 read_sensor(bid)，TimeoutError 就重试，全失败返回 \"OFFLINE\"\n# 然后依次走 1 格并用 report_sensor(bid, val) 上报 B1 和 B2\n",
+    "referenceSolution": "def safe_read(bid, retries=3):\n    for _ in range(retries):\n        try:\n            return read_sensor(bid)\n        except TimeoutError:\n            continue\n    return \"OFFLINE\"\n\nfor bid in [\"B1\", \"B2\"]:\n    move()\n    report_sensor(bid, safe_read(bid, 3))\n",
+    "goals": [
+      {
+        "id": "g1",
+        "type": "sensor_reports",
+        "expected": {
+          "B1": "OK-99",
+          "B2": "OFFLINE"
+        },
+        "label": "上报 B1=OK-99 且 B2 兜底为 OFFLINE"
+      }
+    ],
+    "starRule": {
+      "requiredBadge": "has_try_except",
+      "tip": "重试 + 降级兜底是生产级 AI 工程师分水岭！"
+    },
+    "syntaxCard": {
+      "title": "重试循环 + 兜底返回值",
+      "plainZh": "for 重试里 try 调用，成功立刻 return，超时 continue；全失败就 return 兜底值。",
+      "snippet": "for _ in range(3):\n    try: return read_sensor(bid)\n    except TimeoutError: continue\nreturn \"OFFLINE\""
+    },
+    "beat1Quiz": {
+      "prompt": "猜一猜：B1 前 2 次超时、第 3 次成功，safe_read('B1', 3) 返回什么？",
+      "code": "B1 = [\"TIMEOUT\", \"TIMEOUT\", \"OK-99\"]",
+      "options": [
+        "\"OFFLINE\"",
+        "\"OK-99\"",
+        "抛出 TimeoutError"
+      ],
+      "answerIndex": 1,
+      "explain": "前 2 次超时被 except 接住重试，第 3 次拿到 OK-99 直接 return！"
+    },
+    "beat2Debug": {
+      "prompt": "找个茬：下面为什么第一次超时就直接返回 \"OFFLINE\" 放弃重试了？",
+      "buggyCode": "for _ in range(3):\n    try:\n        return read_sensor(bid)\n    except TimeoutError:\n        return \"OFFLINE\"",
+      "options": [
+        "except 里写了 return 直接结束了函数，应该写 continue 继续重试",
+        "range(3) 少了",
+        "bid 错了"
+      ],
+      "answerIndex": 0,
+      "explain": "except 里要写 continue 继续下一次重试，return \"OFFLINE\" 必须放在 for 循环结束后！"
+    },
+    "commandCards": [
+      {
+        "code": "read_sensor(bid)",
+        "zh": "读取信标（可能抛 TimeoutError）"
+      },
+      {
+        "code": "report_sensor(bid, val)",
+        "zh": "上报最终结果"
+      }
+    ],
+    "offlineHints": {
+      "lv1": "safe_read 内部：for _ in range(retries): try: return read_sensor(bid) except TimeoutError: continue，循环外 return \"OFFLINE\"。",
+      "lv2": "主流程：for bid in [\"B1\", \"B2\"]: move(); report_sensor(bid, safe_read(bid))。",
+      "lv3": "记住 return 兜底值一定要对齐 for，不能缩进在 except 里。"
+    },
+    "aiMappingCard": {
+      "title": "Timeout 重试 + 降级 = 生产级 LLM 接口封装",
+      "gameCode": "for _ in range(3): try: return read_sensor(bid)...",
+      "realAiCode": "for _ in range(3):\n    try: return await client.chat.completions.create(...)\n    except APITimeoutError: continue\nreturn offline_fallback()",
+      "takeaway": "大模型接口偶发超时限流是常态，写稳重试和降级就不会线上翻车。"
+    },
+    "quickSnippets": [
+      "except TimeoutError:",
+      "return \"OFFLINE\"",
+      "report_sensor("
+    ]
+  },
+  {
+    "id": "6-3",
+    "chapter": 6,
+    "chapterTitle": "容错与工程稳定性",
+    "order": 23,
+    "title": "综合挑战：抗干扰数据清洗与执行",
+    "story": "进阶综合！中控发来 6 个原始包：混有坏 JSON、缺 action 字段的脏包、以及带步数的合法指令。写干净的过滤与异常处理，只执行合法指令完成采矿并修好终点节点！",
+    "topic": "json_try_except",
+    "concepts": [
+      "JSON + 字典校验 + 异常处理综合"
+    ],
+    "grid": {
+      "width": 6,
+      "height": 3,
+      "walls": [
+        [
+          0,
+          0
+        ],
+        [
+          5,
+          2
+        ]
+      ]
+    },
+    "botStart": {
+      "x": 1,
+      "y": 1,
+      "dir": "E",
+      "energy": 100
+    },
+    "entities": {
+      "crystals": [
+        {
+          "id": "C-MIX",
+          "x": 2,
+          "y": 1,
+          "energy": 50,
+          "kind": "amber"
+        }
+      ],
+      "brokenNodes": [
+        {
+          "id": "N-MIX",
+          "x": 4,
+          "y": 1,
+          "code": "OK"
+        }
+      ],
+      "chargers": [],
+      "beacons": []
+    },
+    "scenarioData": {
+      "signalPackets": [
+        "{\"action\": \"move\", \"steps\": 1}",
+        "{\"foo\": \"missing_action\"}",
+        "BROKEN_PACKET",
+        "{\"action\": \"collect\"}",
+        "{\"action\": \"move\", \"steps\": 2}",
+        "{\"action\": \"repair\"}"
+      ]
+    },
+    "starterCode": "import json\npackets = get_signal_packets()\n# 综合实战：过滤坏 JSON 且跳过不含 \"action\" 键的脏字典，只对合法指令调 apply_signal(cmd)\n",
+    "referenceSolution": "import json\npackets = get_signal_packets()\nfor raw in packets:\n    try:\n        cmd = json.loads(raw)\n    except json.JSONDecodeError:\n        continue\n    if isinstance(cmd, dict) and \"action\" in cmd:\n        apply_signal(cmd)\n",
+    "goals": [
+      {
+        "id": "g1",
+        "type": "collect_all",
+        "label": "采集晶石 C-MIX"
+      },
+      {
+        "id": "g2",
+        "type": "repair_all",
+        "label": "修复终点节点 N-MIX"
+      },
+      {
+        "id": "g3",
+        "type": "signals_applied_min",
+        "count": 4,
+        "label": "跳过 2 个脏包并执行 4 条合法指令"
+      }
+    ],
+    "starRule": {
+      "requiredBadge": "has_try_except",
+      "tip": "同时防住坏 JSON 和缺字段脏包，稳如老手！"
+    },
+    "syntaxCard": {
+      "title": "两道防御：先防坏 JSON，再防缺字段",
+      "plainZh": "先用 try/except 解析，再用 isinstance(cmd, dict) and \"action\" in cmd 校验结构。",
+      "snippet": "if isinstance(cmd, dict) and \"action\" in cmd:\n    apply_signal(cmd)"
+    },
+    "beat1Quiz": {
+      "prompt": "猜一猜：'{\"foo\": 1}' 是合法 JSON 吗？json.loads 会报错吗？",
+      "code": "cmd = json.loads('{\"foo\": 1}')",
+      "options": [
+        "合法 JSON，不会报 JSONDecodeError，但缺少 action 键",
+        "会报 JSONDecodeError",
+        "返回 None"
+      ],
+      "answerIndex": 0,
+      "explain": "JSON 格式本身合法，但业务字段缺失！所以解完 JSON 还得校验字段。"
+    },
+    "beat2Debug": {
+      "prompt": "找个茬：为什么 \"action\" in cmd 能挡掉 {\"foo\": \"bar\"}？",
+      "buggyCode": "apply_signal({\"foo\": \"bar\"})",
+      "options": [
+        "不检查直接传会触发 PyBotActionError，先查 \"action\" in cmd 就能安全跳过",
+        "foo 拼错了",
+        "字典不能传参"
+      ],
+      "answerIndex": 0,
+      "explain": "先判断 key in dict 再调用业务函数，避免无效载荷触发运行时异常！"
+    },
+    "commandCards": [
+      {
+        "code": "json.loads(raw)",
+        "zh": "解析 JSON"
+      },
+      {
+        "code": "\"action\" in cmd",
+        "zh": "检查是否包含必要字段"
+      },
+      {
+        "code": "apply_signal(cmd)",
+        "zh": "执行指令"
+      }
+    ],
+    "offlineHints": {
+      "lv1": "try: cmd = json.loads(raw) except json.JSONDecodeError: continue；然后判断 \"action\" in cmd 再 apply_signal(cmd)。",
+      "lv2": "一共有 2 个坏包：一个乱码 JSON，一个缺 action 键的字典。",
+      "lv3": "把 JSON 异常捕获和字段检查分开写，逻辑最清晰。"
+    },
+    "aiMappingCard": {
+      "title": "双层校验 = AI 应用防脏数据黄金范式",
+      "gameCode": "if isinstance(cmd, dict) and \"action\" in cmd:",
+      "realAiCode": "parsed = json.loads(text)\nmodel = MySchema.model_validate(parsed)",
+      "takeaway": "解 JSON 只是第一步，校验业务字段齐全才是真正的工程防御。"
+    },
+    "quickSnippets": [
+      "\"action\" in cmd",
+      "apply_signal(cmd)"
+    ]
+  },
+  {
+    "id": "7-1",
+    "chapter": 7,
+    "chapterTitle": "面向对象与流式",
+    "order": 24,
+    "title": "认识类：class 与 self",
+    "story": "定义 class StarBot（含 __init__(self, name) 和 work(self)），创建 StarBot(\"Star-1\") 打印名字并走 2 格采集！",
     "topic": "oop_typing_stream",
     "concepts": [
       "class 类",
@@ -2055,109 +2974,357 @@
       "beacons": []
     },
     "scenarioData": {},
-    "starterCode": "# 自己写一个 class StarBot（含 __init__(self, name) 和 work(self) 方法）\n# 创建 StarBot(\"Star-1\") 并调用 work()：打印名字、走 2 格、捡晶石\n",
+    "starterCode": "# 自己写 class StarBot：__init__ 保存 self.name，work(self) 打印名字、走 2 格并 collect()\n",
     "referenceSolution": "class StarBot:\n    def __init__(self, name):\n        self.name = name\n\n    def work(self):\n        print(self.name)\n        move(2)\n        collect()\n\nbot = StarBot(\"Star-1\")\nbot.work()\n",
     "goals": [
       {
         "id": "g1",
         "type": "stdout_contains",
         "substring": "Star-1",
-        "label": "输出机器人对象自己的名字 Star-1"
+        "label": "输出机器人名字 Star-1"
       },
       {
         "id": "g2",
         "type": "collect_all",
-        "label": "调用 bot.work() 完成移动与采集"
+        "label": "调用 bot.work() 完成采集"
       }
     ],
     "starRule": {
       "requiredBadge": "has_class",
-      "tip": "用 class + self 管理对象即满星！"
+      "tip": "用 class + self 造出第一个对象即满星！"
     },
     "syntaxCard": {
       "title": "class 蓝图 + self 记忆",
-      "plainZh": "__init__ 给对象起名存状态（self.name），类里的 def 就是它的技能。",
-      "snippet": "bot = StarBot(\"Star-1\")\nbot.work()"
+      "plainZh": "__init__ 在创建对象时保存属性（self.name），类里的 def 是对象的方法。",
+      "snippet": "class StarBot:\n    def __init__(self, name):\n        self.name = name"
     },
-    "walkthrough": [
-      {
-        "title": "在 work() 里补上 move(2) 和 collect()",
-        "instruction": "和 print(self.name) 对齐缩进 8 格。",
-        "checkRegex": "move\\s*\\(\\s*2\\s*\\).*?collect\\s*\\(\\s*\\)",
-        "insertHint": "        move(2)\n        collect()",
-        "replacePattern": "        # 在这里补上 move\\(2\\) 和 collect\\(\\)"
-      },
-      {
-        "title": "按 Alt+A 运行",
-        "instruction": "看 Star-1 对象自己干活！",
-        "checkRegex": null,
-        "insertHint": null,
-        "replacePattern": null
-      }
-    ],
-    "commandCards": [
-      {
-        "code": "class StarBot:",
-        "zh": "定义机器人蓝图"
-      },
-      {
-        "code": "def __init__(self, name):",
-        "zh": "初始化对象属性"
-      },
-      {
-        "code": "move(2) / collect()",
-        "zh": "移动并采集"
-      }
-    ],
-    "offlineHints": {
-      "lv1": "把注释行替换成 move(2) 和 collect()，保持和 print(self.name) 一样的缩进。",
-      "lv2": "注意 work() 是类里面的方法，里面的代码缩进 8 个空格。",
-      "lv3": "类比：dog = Dog('旺财') 然后 dog.bark()。"
-    },
-    "aiMappingCard": {
-      "title": "class = 读懂 FastAPI / Agent 框架的钥匙",
-      "gameCode": "class StarBot:\n    def __init__(self, name): ...",
-      "realAiCode": "class MyAgent:\n    def __init__(self, model): self.model = model",
-      "takeaway": "几乎所有主流 AI 框架的 Agent、Retriever 都是用 class 封装的。"
-    },
-    "quickSnippets": [
-      "        move(2)",
-      "        collect()"
-    ],
     "beat1Quiz": {
-      "prompt": "猜一猜：类里面方法第一个参数 self 代表什么？",
+      "prompt": "猜一猜：方法里第一个参数 self 代表什么？",
       "code": "class Bot:\n    def __init__(self, name):\n        self.name = name",
       "options": [
-        "代表这个机器人对象自己",
-        "代表一个整数",
-        "只是随便写的注释"
+        "当前这个机器人对象自己",
+        "一个数字",
+        "固定关键字不能改"
       ],
       "answerIndex": 0,
-      "explain": "self 就是“我自己”，self.name 就是把名字存进当前机器人自己的记忆里。"
+      "explain": "self 就是“我自己”，self.name 把名字存进当前对象的记忆里。"
     },
     "beat2Debug": {
-      "prompt": "找个茬：下面调用 bot.work() 时报 TypeError，错在哪？",
+      "prompt": "找个茬：下面调用 bot.work() 报 TypeError，错在哪？",
       "buggyCode": "class Bot:\n    def work():\n        move(2)\nbot = Bot()\nbot.work()",
       "options": [
         "类里面的方法漏写了第一个参数 self",
         "Bot() 必须传参数",
-        "move(2) 错了"
+        "move 错了"
       ],
       "answerIndex": 0,
-      "explain": "类里的实例方法必须把 self 作为第一个参数：def work(self):！"
-    }
+      "explain": "实例方法定义时第一个参数必须写 self：def work(self):！"
+    },
+    "commandCards": [
+      {
+        "code": "class StarBot:",
+        "zh": "定义类"
+      },
+      {
+        "code": "def __init__(self, name):",
+        "zh": "初始化属性"
+      },
+      {
+        "code": "bot = StarBot(\"Star-1\")",
+        "zh": "创建实例对象"
+      }
+    ],
+    "offlineHints": {
+      "lv1": "类里写 __init__(self, name) 存 self.name = name，再写 work(self) 打印 self.name、move(2)、collect()。",
+      "lv2": "类定义完后顶格写 bot = StarBot(\"Star-1\") 和 bot.work()。",
+      "lv3": "注意 __init__ 前后各是两个下划线。"
+    },
+    "aiMappingCard": {
+      "title": "class = 读懂所有 AI 框架源码的钥匙",
+      "gameCode": "class StarBot:\n    def __init__(self, name): ...",
+      "realAiCode": "class MentorAgent:\n    def __init__(self, model): self.model = model",
+      "takeaway": "LangChain、FastAPI、OpenAI 客户端几乎全是用 class 组织的。"
+    },
+    "quickSnippets": [
+      "class StarBot:",
+      "def __init__(self, name):",
+      "self.name = name"
+    ]
   },
   {
-    "id": "6-1",
-    "chapter": 6,
-    "chapterTitle": "直通 AI 应用开发",
-    "order": 16,
-    "title": "实战 1：写标准 AI Prompt",
-    "story": "把学过的列表、字典和 f-string 合体，拼出标准的 OpenAI / DeepSeek messages！",
+    "id": "7-2",
+    "chapter": 7,
+    "chapterTitle": "面向对象与流式",
+    "order": 25,
+    "title": "有状态智能体：SmartBot 类实战",
+    "story": "进阶挑战！写一个 SmartBot 类，自带 self.done = 0 计数器，定义 step_and_work(self) 自动走 1 格并按脚下类型采集/修复同时 self.done += 1；循环 3 步后汇报完成数 2！",
+    "topic": "oop_typing_stream",
+    "concepts": [
+      "对象状态维护",
+      "方法封装业务"
+    ],
+    "grid": {
+      "width": 5,
+      "height": 3,
+      "walls": [
+        [
+          0,
+          2
+        ],
+        [
+          4,
+          0
+        ]
+      ]
+    },
+    "botStart": {
+      "x": 0,
+      "y": 1,
+      "dir": "E",
+      "energy": 100
+    },
+    "entities": {
+      "crystals": [
+        {
+          "id": "C-S",
+          "x": 1,
+          "y": 1,
+          "energy": 50,
+          "kind": "amber"
+        }
+      ],
+      "brokenNodes": [
+        {
+          "id": "N-S",
+          "x": 3,
+          "y": 1,
+          "code": "SYNC"
+        }
+      ],
+      "chargers": [],
+      "beacons": []
+    },
+    "scenarioData": {},
+    "starterCode": "# 写 SmartBot(name)：维护 self.done = 0，step_and_work(self) 走 1 格遇 crystal/broken_node 自动处理并 self.done += 1\n# 循环 3 次后打印 f\"{bot.name}:{bot.done}\"\n",
+    "referenceSolution": "class SmartBot:\n    def __init__(self, name):\n        self.name = name\n        self.done = 0\n\n    def step_and_work(self):\n        move()\n        here = scan()[\"here\"]\n        if here == \"crystal\":\n            collect()\n            self.done += 1\n        elif here == \"broken_node\":\n            repair()\n            self.done += 1\n\nbot = SmartBot(\"Alpha\")\nfor _ in range(3):\n    bot.step_and_work()\nprint(f\"{bot.name}:{bot.done}\")\n",
+    "goals": [
+      {
+        "id": "g1",
+        "type": "collect_all",
+        "label": "自动采集晶石 C-S"
+      },
+      {
+        "id": "g2",
+        "type": "repair_all",
+        "label": "自动修复节点 N-S"
+      },
+      {
+        "id": "g3",
+        "type": "stdout_contains",
+        "substrings": [
+          "Alpha",
+          "2"
+        ],
+        "label": "汇报对象状态 Alpha:2"
+      }
+    ],
+    "starRule": {
+      "requiredBadge": "has_class",
+      "tip": "把记忆（属性）与行动（方法）合体就是智能体！"
+    },
+    "syntaxCard": {
+      "title": "对象内部状态维护（self.done += 1）",
+      "plainZh": "把计数存进 self.done，每次调方法都会记住上次的状态，不需要全局变量。",
+      "snippet": "self.done += 1"
+    },
+    "beat1Quiz": {
+      "prompt": "猜一猜：连续调用 2 次 bot.inc() 后，bot.done 是几？",
+      "code": "class B:\n    def __init__(self): self.done = 0\n    def inc(self): self.done += 1\nbot = B(); bot.inc(); bot.inc()",
+      "options": [
+        "0",
+        "1",
+        "2"
+      ],
+      "answerIndex": 2,
+      "explain": "self.done 持久存在对象身上，调两次 inc() 就累加到 2！"
+    },
+    "beat2Debug": {
+      "prompt": "找个茬：为什么下面修改 done 后，外面的 bot.done 还是 0？",
+      "buggyCode": "def work(self):\n    done = 1",
+      "options": [
+        "漏了 self.，done 成了临时局部变量，应写 self.done += 1",
+        "work 拼错了",
+        "不能用 1"
+      ],
+      "answerIndex": 0,
+      "explain": "操作对象自己的状态必须带 self. 前缀！"
+    },
+    "commandCards": [
+      {
+        "code": "self.done = 0 / self.done += 1",
+        "zh": "维护对象状态计数器"
+      },
+      {
+        "code": "scan()[\"here\"]",
+        "zh": "识别脚下晶石或坏节点"
+      },
+      {
+        "code": "f\"{bot.name}:{bot.done}\"",
+        "zh": "输出对象名与完成数"
+      }
+    ],
+    "offlineHints": {
+      "lv1": "在 step_and_work(self) 里 move()，再用 scan()[\"here\"] 分支处理 crystal 和 broken_node 并 self.done += 1。",
+      "lv2": "记得把名字传 \"Alpha\"，循环 3 次后 print(f\"{bot.name}:{bot.done}\")。",
+      "lv3": "类比给 Agent 维护 self.history 列表记录对话。"
+    },
+    "aiMappingCard": {
+      "title": "有状态类 = AI Agent 的 Memory 记忆体",
+      "gameCode": "self.done += 1",
+      "realAiCode": "self.memory.append({'role': 'assistant', 'content': reply})",
+      "takeaway": "多轮对话机器人能记住上下文，就是靠类实例上的 self 属性。"
+    },
+    "quickSnippets": [
+      "class SmartBot:",
+      "self.done += 1",
+      "print(f\"{bot.name}:{bot.done}\")"
+    ]
+  },
+  {
+    "id": "7-3",
+    "chapter": 7,
+    "chapterTitle": "面向对象与流式",
+    "order": 26,
+    "title": "流式输出底层：yield 生成器",
+    "story": "写一个生成器函数 patrol_stream(steps)，每走 1 步用 yield 实时吐出一条进度字典交给 stream_report()，最后采集终点晶石！",
+    "topic": "oop_typing_stream",
+    "concepts": [
+      "yield 生成器",
+      "流式事件"
+    ],
+    "grid": {
+      "width": 6,
+      "height": 3,
+      "walls": [
+        [
+          0,
+          0
+        ],
+        [
+          5,
+          2
+        ]
+      ]
+    },
+    "botStart": {
+      "x": 1,
+      "y": 1,
+      "dir": "E",
+      "energy": 100
+    },
+    "entities": {
+      "crystals": [
+        {
+          "id": "C-Y",
+          "x": 4,
+          "y": 1,
+          "energy": 60,
+          "kind": "teal"
+        }
+      ],
+      "brokenNodes": [],
+      "chargers": [],
+      "beacons": []
+    },
+    "scenarioData": {},
+    "starterCode": "# 写生成器 def patrol_stream(steps): 循环走 steps 步，每步 yield {\"step\": i + 1, \"pos\": pos}\n# 再调用 stream_report(patrol_stream(3)) 和 collect()\n",
+    "referenceSolution": "def patrol_stream(steps):\n    for i in range(steps):\n        pos = move()\n        yield {\"step\": i + 1, \"pos\": pos}\n\nstream_report(patrol_stream(3))\ncollect()\n",
+    "goals": [
+      {
+        "id": "g1",
+        "type": "stream_min_events",
+        "count": 3,
+        "label": "用 yield 逐帧推送 3 条流事件"
+      },
+      {
+        "id": "g2",
+        "type": "collect_all",
+        "label": "采集终点晶石"
+      }
+    ],
+    "starRule": {
+      "requiredBadge": "has_yield",
+      "tip": "掌握 yield 就彻底懂了大模型打字机流式原理！"
+    },
+    "syntaxCard": {
+      "title": "yield（边算边吐，不攒完再给）",
+      "plainZh": "return 会立刻结束函数；yield 吐出一条结果后暂停，下次继续接着往下跑。",
+      "snippet": "for i in range(steps):\n    pos = move()\n    yield {\"step\": i + 1, \"pos\": pos}"
+    },
+    "beat1Quiz": {
+      "prompt": "猜一猜：ChatGPT / DeepSeek 一个字一个字蹦出来（SSE 流式），Python 后端靠什么关键字？",
+      "code": "for token in llm_stream:\n    yield token",
+      "options": [
+        "yield",
+        "break",
+        "pass"
+      ],
+      "answerIndex": 0,
+      "explain": "没错！就是 yield 生成器，来一个词立刻推一个词给前端！"
+    },
+    "beat2Debug": {
+      "prompt": "找个茬：为什么把 yield 写成 return 会让 stream_report() 报错？",
+      "buggyCode": "def patrol_stream(steps):\n    return [1, 2, 3]",
+      "options": [
+        "return 返回的是普通列表，只有用 yield 才会创建生成器流对象",
+        "列表太短",
+        "steps 没用到"
+      ],
+      "answerIndex": 0,
+      "explain": "函数体内只要出现 yield，调用它就会返回一个惰性生成器流对象！"
+    },
+    "commandCards": [
+      {
+        "code": "yield {...}",
+        "zh": "实时产出一条流事件"
+      },
+      {
+        "code": "stream_report(生成器)",
+        "zh": "逐帧接收流式事件"
+      },
+      {
+        "code": "collect()",
+        "zh": "采集终点晶石"
+      }
+    ],
+    "offlineHints": {
+      "lv1": "def patrol_stream(steps): 里循环 for i in range(steps): pos = move(); yield {\"step\": i + 1, \"pos\": pos}。",
+      "lv2": "外面顶格写 stream_report(patrol_stream(3)) 和 collect()。",
+      "lv3": "每 yield 一次，舞台上机器人都会实时冒出「流帧 #1/#2/#3」气泡！"
+    },
+    "aiMappingCard": {
+      "title": "yield = 大模型 SSE 打字机流式推送的真正引擎",
+      "gameCode": "yield {\"step\": i + 1, \"pos\": pos}",
+      "realAiCode": "async def stream():\n    async for chunk in resp:\n        yield f\"data: {chunk}\\n\\n\"",
+      "takeaway": "本项目自己的 AI 导师后端接口 `mentor.py`，用的就是你刚学会的 yield！"
+    },
+    "quickSnippets": [
+      "yield {",
+      "stream_report(patrol_stream(3))",
+      "collect()"
+    ]
+  },
+  {
+    "id": "8-1",
+    "chapter": 8,
+    "chapterTitle": "AI 应用开发实战",
+    "order": 27,
+    "title": "AI 实战 1：标准 Prompt 协议",
+    "story": "把前面学会的 list、dict、f-string 合体，组装标准 OpenAI / DeepSeek messages 驱动中控自动修复！",
     "topic": "ai_pipeline",
     "concepts": [
-      "Prompt 协议",
-      "system + user"
+      "messages 协议",
+      "system + user Prompt"
     ],
     "grid": {
       "width": 5,
@@ -2209,57 +3376,56 @@
           },
           {
             "action": "say",
-            "text": "AI按Prompt修好啦!"
+            "text": "AI按Prompt修好!"
           }
         ]
       }
     },
-    "starterCode": "code = \"ERR-709\"\n# 自己拼装 messages = [{\"role\": \"system\", ...}, {\"role\": \"user\", ...}] 并调用 submit_prompt(messages)\n# 要求：system 含「星核维修专家」和「JSON」，user 用 f-string 带入 {code}\n",
-    "referenceSolution": "code = \"ERR-709\"\nmessages = [\n    {\"role\": \"system\", \"content\": \"你是星核维修专家，请按 JSON 格式返回。\"},\n    {\"role\": \"user\", \"content\": f\"请修复故障码 {code}\"}\n]\nsubmit_prompt(messages)\n",
+    "starterCode": "code = \"ERR-709\"\n# 自己组装 messages = [{\"role\": \"system\", ...}, {\"role\": \"user\", ...}] 传给 submit_prompt(messages)\n# 要求：system 含「星核维修专家」和「JSON」，user 用 f-string 带入 {code}\n",
+    "referenceSolution": "code = \"ERR-709\"\nmessages = [\n    {\"role\": \"system\", \"content\": \"你是星核维修专家，请按 JSON 返回。\"},\n    {\"role\": \"user\", \"content\": f\"请修复故障码 {code}\"}\n]\nsubmit_prompt(messages)\n",
     "goals": [
       {
         "id": "g1",
         "type": "prompt_valid",
-        "label": "拼出包含角色、JSON 要求与故障码的 messages"
+        "label": "组装标准 system + user messages"
       },
       {
         "id": "g2",
         "type": "repair_all",
-        "label": "自动驱动 PyBot 修好故障节点"
+        "label": "驱动 PyBot 修好故障节点"
       }
     ],
     "starRule": {
       "requiredBadge": "has_fstring",
-      "tip": "用 f-string 带入 {code} 即可满星！"
+      "tip": "用 f-string 动态注入上下文即满星！"
     },
     "syntaxCard": {
-      "title": "大模型标准 messages",
-      "plainZh": "system 定角色和格式，user 放具体问题，这就是调所有大模型的通用格式。",
-      "snippet": "messages = [\n  {\"role\": \"system\", \"content\": \"你是星核维修专家，输出 JSON\"},\n  {\"role\": \"user\", \"content\": f\"修复 {code}\"}\n]"
+      "title": "大模型标准 messages 列表",
+      "plainZh": "system 定人设和输出格式，user 塞动态业务数据，这是调所有大模型的通用协议。",
+      "snippet": "messages = [\n  {\"role\": \"system\", \"content\": \"...\"},\n  {\"role\": \"user\", \"content\": f\"...{code}\"}\n]"
     },
-    "walkthrough": [
-      {
-        "title": "填写 system 角色与 JSON 要求",
-        "instruction": "包含「星核维修专家」和「JSON」。",
-        "checkRegex": "星核维修专家.*JSON|JSON.*星核维修专家",
-        "insertHint": "\"role\": \"system\", \"content\": \"你是星核维修专家，请按 JSON 格式返回。\"",
-        "replacePattern": "\\\"role\\\": \\\"system\\\", \\\"content\\\": \\\"\\\""
-      },
-      {
-        "title": "用 f-string 填写 user 故障码",
-        "instruction": "把 {code} 塞进 user 的 content。",
-        "checkRegex": "f[\\\"'].*\\{code\\}.*[\\\"']",
-        "insertHint": "\"role\": \"user\", \"content\": f\"请修复故障码 {code}\"",
-        "replacePattern": "\\\"role\\\": \\\"user\\\", \\\"content\\\": \\\"\\\""
-      },
-      {
-        "title": "按 Alt+A 运行",
-        "instruction": "看 AI 自动派发修复！",
-        "checkRegex": null,
-        "insertHint": null,
-        "replacePattern": null
-      }
-    ],
+    "beat1Quiz": {
+      "prompt": "猜一猜：messages 里 role='system' 的作用是？",
+      "code": "{\"role\": \"system\", \"content\": \"你是维修专家，只输出 JSON\"}",
+      "options": [
+        "设定 AI 角色身份与格式硬规则",
+        "存 API Key",
+        "存模型温度"
+      ],
+      "answerIndex": 0,
+      "explain": "system 用来约束 AI 的身份和格式，user 放具体问题！"
+    },
+    "beat2Debug": {
+      "prompt": "找个茬：下面为什么通不过大模型接口？",
+      "buggyCode": "messages = {\"role\": \"user\", \"content\": \"修复 ERR-709\"}",
+      "options": [
+        "外层少了方括号 []，messages 必须是列表",
+        "role 拼错了",
+        "content 太短"
+      ],
+      "answerIndex": 0,
+      "explain": "messages 必须是字典列表 list[dict]！"
+    },
     "commandCards": [
       {
         "code": "{\"role\": \"system\", \"content\": ...}",
@@ -2275,53 +3441,31 @@
       }
     ],
     "offlineHints": {
-      "lv1": "system 里写「星核维修专家」和「JSON」，user 里用 f\"请修复 {code}\"。",
-      "lv2": "user 的字符串前面别忘了加字母 f。",
-      "lv3": "类比：{\"role\": \"user\", \"content\": f\"查询 {order_id}\"}。"
+      "lv1": "system 写 \"你是星核维修专家，请按 JSON 返回。\"，user 写 f\"请修复 {code}\"，再 submit_prompt(messages)。",
+      "lv2": "user 字符串前别漏了字母 f。",
+      "lv3": "messages 外面是方括号 []，里面两个字典用逗号隔开。"
     },
     "aiMappingCard": {
-      "title": "这一关写的 messages 可以直接发给 DeepSeek",
+      "title": "你刚写的 messages 可以原封不动发给 DeepSeek",
       "gameCode": "messages = [{\"role\": \"system\", ...}, {\"role\": \"user\", ...}]",
       "realAiCode": "client.chat.completions.create(model=\"deepseek-chat\", messages=messages)",
-      "takeaway": "你已经掌握了调用大模型 API 最核心的请求格式！"
+      "takeaway": "这是所有 AI 应用开发最核心的第一行真实业务代码。"
     },
     "quickSnippets": [
       "submit_prompt(messages)"
-    ],
-    "beat1Quiz": {
-      "prompt": "猜一猜：调用 DeepSeek / OpenAI 时，messages 里 system 消息是干嘛的？",
-      "code": "{\"role\": \"system\", \"content\": \"你是维修专家，输出 JSON\"}",
-      "options": [
-        "给 AI 设定角色身份与输出格式规矩",
-        "存用户的聊天记录",
-        "存 API Key"
-      ],
-      "answerIndex": 0,
-      "explain": "system 用来定人设和硬性规则，user 放每次变化的具体任务和上下文！"
-    },
-    "beat2Debug": {
-      "prompt": "找个茬：下面这段 messages 为什么通不过大模型接口校验？",
-      "buggyCode": "messages = {\"role\": \"user\", \"content\": \"修复 ERR-709\"}",
-      "options": [
-        "外层少了方括号 []，messages 必须是列表",
-        "role 拼错了",
-        "content 太短"
-      ],
-      "answerIndex": 0,
-      "explain": "messages 必须是字典列表 list[dict]，不能只传单个字典！"
-    }
+    ]
   },
   {
-    "id": "6-2",
-    "chapter": 6,
-    "chapterTitle": "直通 AI 应用开发",
-    "order": 17,
-    "title": "实战 2：迷你 RAG 查手册",
-    "story": "面对未知故障 THERMAL-9，从知识库 docs 里按关键词打分查出最佳维修方案！",
+    "id": "8-2",
+    "chapter": 8,
+    "chapterTitle": "AI 应用开发实战",
+    "order": 28,
+    "title": "AI 实战 2：迷你 RAG 关键词检索",
+    "story": "面对未知故障 THERMAL-9，从知识库 docs 里写检索函数算关键词命中分，挑 Top-1 方案修好节点！",
     "topic": "ai_pipeline",
     "concepts": [
-      "迷你 RAG 检索",
-      "关键词打分"
+      "RAG 关键词检索",
+      "Top-1 排序"
     ],
     "grid": {
       "width": 5,
@@ -2386,44 +3530,50 @@
         }
       ]
     },
-    "starterCode": "move(2)\nquery = \"THERMAL-9\"\ndocs = get_manual_docs()\n# 自己写：写函数统计每篇 doc['keywords'] 有几个词 in query，找出分最高的 doc['action'] 并 repair(action)\n",
-    "referenceSolution": "move(2)\nquery = \"THERMAL-9\"\ndocs = get_manual_docs()\n\ndef find_action(query, docs):\n    best_action = \"\"\n    best_score = -1\n    for doc in docs:\n        score = 0\n        for kw in doc[\"keywords\"]:\n            if kw in query:\n                score += 1\n        if score > best_score:\n            best_score = score\n            best_action = doc[\"action\"]\n    return best_action\n\nrepair(find_action(query, docs))\n",
+    "starterCode": "move(2)\nquery = \"THERMAL-9\"\ndocs = get_manual_docs()\n# 自己写 def find_action(query, docs): 统计每篇 doc[\"keywords\"] 命中 query 的个数，返回最高分 doc[\"action\"] 再 repair()\n",
+    "referenceSolution": "move(2)\nquery = \"THERMAL-9\"\ndocs = get_manual_docs()\n\ndef find_action(query, docs):\n    best_action = \"\"\n    best_score = -1\n    for doc in docs:\n        score = sum(1 for kw in doc[\"keywords\"] if kw in query)\n        if score > best_score:\n            best_score = score\n            best_action = doc[\"action\"]\n    return best_action\n\nrepair(find_action(query, docs))\n",
     "goals": [
       {
         "id": "g1",
         "type": "repair_all",
-        "label": "检索到 COOLANT_FLUSH 并修好节点"
+        "label": "检索到 COOLANT_FLUSH 并修好过热节点"
       }
     ],
     "starRule": {
       "requiredBadge": "has_def",
-      "tip": "用检索函数打分选 Top-1 即满星！"
+      "tip": "用检索函数选出最高分文档即满星！"
     },
     "syntaxCard": {
-      "title": "迷你 RAG（先查资料，再行动）",
-      "plainZh": "给每篇文档算「命中了几个关键词」，选分最高的那篇执行。",
-      "snippet": "for kw in doc[\"keywords\"]:\n    if kw in query:\n        score += 1"
+      "title": "迷你 RAG（先打分查库，再做决策）",
+      "plainZh": "算每篇文档命中了几个关键词，选分数最高的方案执行，杜绝瞎猜。",
+      "snippet": "score = sum(1 for kw in doc[\"keywords\"] if kw in query)"
     },
-    "walkthrough": [
-      {
-        "title": "补全关键词命中打分循环",
-        "instruction": "命中一个关键词就 score += 1。",
-        "checkRegex": "for\\s+kw\\s+in\\s+doc\\[[\\\"']keywords[\\\"']\\]",
-        "insertHint": "        for kw in doc[\"keywords\"]:\n            if kw in query:\n                score += 1",
-        "replacePattern": "        # 补全：遍历 doc\\[\\\"keywords\\\"\\]，如果 kw in query 就 score \\+= 1"
-      },
-      {
-        "title": "按 Alt+A 运行",
-        "instruction": "看它查手册精准修好过热节点！",
-        "checkRegex": null,
-        "insertHint": null,
-        "replacePattern": null
-      }
-    ],
+    "beat1Quiz": {
+      "prompt": "猜一猜：\"THERMAL\" in \"THERMAL-9\" 结果是？",
+      "code": "print(\"THERMAL\" in \"THERMAL-9\")",
+      "options": [
+        "True（子串包含）",
+        "False",
+        "报错"
+      ],
+      "answerIndex": 0,
+      "explain": "in 可以直接检查子串是否命中，是关键词打分的核心！"
+    },
+    "beat2Debug": {
+      "prompt": "找个茬：为什么 score = 0 必须写在 for doc in docs: 里面？",
+      "buggyCode": "score = 0\nfor doc in docs:\n    for kw in doc[\"keywords\"]:\n        if kw in query: score += 1",
+      "options": [
+        "写在外面会把上一篇文档的分数累计到下一篇",
+        "score 不能为 0",
+        "语法错"
+      ],
+      "answerIndex": 0,
+      "explain": "每篇文档必须各自从 0 开始独立计分！"
+    },
     "commandCards": [
       {
         "code": "get_manual_docs()",
-        "zh": "读取维修手册文档列表"
+        "zh": "读取知识库文档列表"
       },
       {
         "code": "kw in query",
@@ -2435,55 +3585,176 @@
       }
     ],
     "offlineHints": {
-      "lv1": "把注释替换成 3 行：for kw in doc['keywords']: / if kw in query: / score += 1。",
-      "lv2": "注意这 3 行在 for doc in docs: 内部，基础缩进是 8 格。",
-      "lv3": "类比：统计句子命中了几个敏感词。"
+      "lv1": "遍历 docs，每篇算 score = sum(1 for kw in doc[\"keywords\"] if kw in query)，保留最大分对应的 doc[\"action\"]。",
+      "lv2": "别忘了把找到的 action 传给 repair(action)。",
+      "lv3": "也可以用两层 for 循环：for kw in doc['keywords']: if kw in query: score += 1。"
     },
     "aiMappingCard": {
-      "title": "打分选最高 = 企业 RAG 检索器最小原型",
-      "gameCode": "for kw in doc[\"keywords\"]:\n    if kw in query: score += 1",
-      "realAiCode": "top_docs = sorted(docs, key=lambda d: bm25_score(d, query))[:3]",
-      "takeaway": "所有 RAG 系统本质都是“给资料打分 → 挑最相关的给 AI”。"
+      "title": "打分选 Top-1 = 企业 RAG 检索器最小原型",
+      "gameCode": "score = sum(1 for kw in doc[\"keywords\"] if kw in query)",
+      "realAiCode": "scores = bm25.get_scores(tokens) + vector_sim(q_vec, doc_vecs)",
+      "takeaway": "明签里的 Hybrid RAG 本质就是把你刚写的打分升级成 BM25 + 向量融合！"
     },
     "quickSnippets": [
-      "for kw in doc[\"keywords\"]:",
-      "if kw in query:",
-      "score += 1"
-    ],
-    "beat1Quiz": {
-      "prompt": "猜一猜：\"THERMAL\" in \"THERMAL-9\" 的结果是什么？",
-      "code": "print(\"THERMAL\" in \"THERMAL-9\")",
-      "options": [
-        "True（包含）",
-        "False（不完全相等）",
-        "报错"
-      ],
-      "answerIndex": 0,
-      "explain": "Python 的 in 可以直接判断子串包含关系，这就是关键词检索的基础！"
-    },
-    "beat2Debug": {
-      "prompt": "找个茬：为什么 RAG 检索循环里，score = 0 必须写在 for doc in docs: 里面？",
-      "buggyCode": "score = 0\nfor doc in docs:\n    for kw in doc[\"keywords\"]:\n        if kw in query: score += 1",
-      "options": [
-        "写在外面会导致上一篇文档的分数累加到下一篇",
-        "score 不能从 0 开始",
-        "语法错误"
-      ],
-      "answerIndex": 0,
-      "explain": "每换一篇新文档，必须先把当前文档的 score 归零重算！"
-    }
+      "get_manual_docs()",
+      "repair("
+    ]
   },
   {
-    "id": "6-3",
-    "chapter": 6,
-    "chapterTitle": "直通 AI 应用开发",
-    "order": 18,
-    "title": "毕业大关：迷你 Agent 调度器",
-    "story": "解析 AI 发来的 JSON 工具计划，用白名单拦掉危险的 delete_base，安全执行通关！",
+    "id": "8-3",
+    "chapter": 8,
+    "chapterTitle": "AI 应用开发实战",
+    "order": 29,
+    "title": "AI 实战 3：RAG 拒答与防幻觉门禁",
+    "story": "难度再升级！如果知识库里根本没有对应故障的资料（最高分 == 0），绝不能瞎修！写一个带拒答阈值的检索函数：查无资料返回 \"UNKNOWN\" 并打印拒答，查有资料再修！",
+    "topic": "ai_pipeline",
+    "concepts": [
+      "RAG 阈值拒答",
+      "防幻觉兜底"
+    ],
+    "grid": {
+      "width": 5,
+      "height": 3,
+      "walls": [
+        [
+          0,
+          0
+        ],
+        [
+          4,
+          2
+        ]
+      ]
+    },
+    "botStart": {
+      "x": 1,
+      "y": 1,
+      "dir": "E",
+      "energy": 100
+    },
+    "entities": {
+      "crystals": [],
+      "brokenNodes": [
+        {
+          "id": "N-SAFE",
+          "x": 3,
+          "y": 1,
+          "code": "VOLTAGE-2",
+          "requiredAction": "VOLTAGE_CAL"
+        }
+      ],
+      "chargers": [],
+      "beacons": []
+    },
+    "scenarioData": {
+      "manualDocs": [
+        {
+          "id": "D1",
+          "title": "电压排查",
+          "keywords": [
+            "VOLTAGE",
+            "POWER"
+          ],
+          "action": "VOLTAGE_CAL"
+        },
+        {
+          "id": "D2",
+          "title": "过热应急",
+          "keywords": [
+            "THERMAL"
+          ],
+          "action": "COOLANT_FLUSH"
+        }
+      ]
+    },
+    "starterCode": "docs = get_manual_docs()\n# 写 safe_retrieve(query, docs)：若最高分 == 0 返回 \"UNKNOWN\"（防幻觉），否则返回最高分 action\n# 1) 测试未知故障 \"ALIEN-99\" 并 print 结果（应为 UNKNOWN）\n# 2) 前进 2 格对真实故障 \"VOLTAGE-2\" 检索并 repair()\n",
+    "referenceSolution": "docs = get_manual_docs()\n\ndef safe_retrieve(query, docs):\n    best_action = \"UNKNOWN\"\n    best_score = 0\n    for doc in docs:\n        score = sum(1 for kw in doc[\"keywords\"] if kw in query)\n        if score > best_score:\n            best_score = score\n            best_action = doc[\"action\"]\n    return best_action\n\nprint(safe_retrieve(\"ALIEN-99\", docs))\nmove(2)\nrepair(safe_retrieve(\"VOLTAGE-2\", docs))\n",
+    "goals": [
+      {
+        "id": "g1",
+        "type": "stdout_contains",
+        "substring": "UNKNOWN",
+        "label": "对未知故障 ALIEN-99 诚实拒答输出 UNKNOWN"
+      },
+      {
+        "id": "g2",
+        "type": "repair_all",
+        "label": "对已知故障 VOLTAGE-2 精准检索并修复"
+      }
+    ],
+    "starRule": {
+      "requiredBadge": "has_def",
+      "tip": "用 best_score = 0 门禁挡住 0 分幻觉，满分！"
+    },
+    "syntaxCard": {
+      "title": "防幻觉门禁（0 分必须拒答）",
+      "plainZh": "把初始 best_score 设为 0、best_action 设为 \"UNKNOWN\"，只有真正命中（score > 0）才覆盖！",
+      "snippet": "best_action = \"UNKNOWN\"\nbest_score = 0"
+    },
+    "beat1Quiz": {
+      "prompt": "猜一猜：如果把初始 best_score 写成 -1，遇到 0 分未知问题会发生什么？",
+      "code": "best_score = -1\nif 0 > best_score: best_action = docs[0][\"action\"]",
+      "options": [
+        "会强行命中第 1 篇无关文档（产生幻觉！）",
+        "会返回 \"UNKNOWN\"",
+        "会报错"
+      ],
+      "answerIndex": 0,
+      "explain": "0 > -1 成立，会把毫无关系的第 1 篇文档硬塞给 AI！初始门禁设为 0 才能拦住 0 分幻觉。"
+    },
+    "beat2Debug": {
+      "prompt": "找个茬：为什么生产级 RAG 必须设置最低相似度阈值？",
+      "buggyCode": "return sorted(docs, key=score, reverse=True)[0]",
+      "options": [
+        "知识库里没有答案时，无阈值强取第 1 名会导致 AI 拿错资料一本正经胡说八道",
+        "sorted 太慢",
+        "列表下标不对"
+      ],
+      "answerIndex": 0,
+      "explain": "设好拒答阈值，知识库没命中就诚实说不知道，这是高质量 RAG 的核心指标！"
+    },
+    "commandCards": [
+      {
+        "code": "get_manual_docs()",
+        "zh": "获取维修知识库"
+      },
+      {
+        "code": "best_score = 0 / \"UNKNOWN\"",
+        "zh": "0 分拒答门禁"
+      },
+      {
+        "code": "repair(action)",
+        "zh": "执行修复"
+      }
+    ],
+    "offlineHints": {
+      "lv1": "把 best_score 初值设为 0、best_action 初值设为 \"UNKNOWN\"，循环里只有 score > best_score 才更新。",
+      "lv2": "先 print(safe_retrieve(\"ALIEN-99\", docs))，再 move(2)，再 repair(safe_retrieve(\"VOLTAGE-2\", docs))。",
+      "lv3": "两处调用同一个 safe_retrieve 函数，一举测试拒答与命中！"
+    },
+    "aiMappingCard": {
+      "title": "0 分拒答门禁 = AI 系统防幻觉核心工程能力",
+      "gameCode": "best_action = \"UNKNOWN\"; best_score = 0",
+      "realAiCode": "if top_score < MIN_THRESHOLD:\n    return '知识库未收录该问题'",
+      "takeaway": "面试 AI 岗位被问「怎么解决 RAG 幻觉」，这一关的原理就是高分回答！"
+    },
+    "quickSnippets": [
+      "best_action = \"UNKNOWN\"",
+      "best_score = 0"
+    ]
+  },
+  {
+    "id": "8-4",
+    "chapter": 8,
+    "chapterTitle": "AI 应用开发实战",
+    "order": 30,
+    "title": "毕业大关：迷你 AI Agent 安全调度核",
+    "story": "终极毕业实战！解析 AI 输出的多步 JSON 工具计划，拦掉危险工具 delete_base，安全执行全部 5 步合法动作并打印执行总数 5！",
     "topic": "ai_pipeline",
     "concepts": [
       "Agent Tool Calling",
-      "白名单安全"
+      "白名单安全",
+      "JSON 容错综合"
     ],
     "grid": {
       "width": 6,
@@ -2527,10 +3798,10 @@
       "beacons": []
     },
     "scenarioData": {
-      "toolPlanJson": "[{\"tool\": \"move\", \"args\": {\"steps\": 1}}, {\"tool\": \"collect\", \"args\": {}}, {\"tool\": \"delete_base\", \"args\": {}}, {\"tool\": \"move\", \"args\": {\"steps\": 2}}, {\"tool\": \"repair\", \"args\": {}}, {\"tool\": \"say\", \"args\": {\"text\": \"毕业通关!\"}}]"
+      "toolPlanJson": "[{\"tool\": \"move\", \"args\": {\"steps\": 1}}, {\"tool\": \"collect\", \"args\": {}}, {\"tool\": \"delete_base\", \"args\": {}}, {\"tool\": \"move\", \"args\": {\"steps\": 2}}, {\"tool\": \"repair\", \"args\": {}}, {\"tool\": \"say\", \"args\": {\"text\": \"Agent毕业通关!\"}}]"
     },
-    "starterCode": "import json\nALLOWED = {\"move\", \"turn_left\", \"turn_right\", \"collect\", \"repair\", \"say\"}\nraw_plan = get_tool_plan_json()\n# 自己写：1) try/except 解析 JSON  2) 过滤只留 tool in ALLOWED  3) execute_tool_plan(safe)\n",
-    "referenceSolution": "import json\n\nALLOWED = {\"move\", \"turn_left\", \"turn_right\", \"collect\", \"repair\", \"say\"}\nraw_plan = get_tool_plan_json()\n\ntry:\n    calls = json.loads(raw_plan)\nexcept json.JSONDecodeError:\n    calls = []\n\nsafe = [c for c in calls if c.get(\"tool\") in ALLOWED]\nexecute_tool_plan(safe)\n",
+    "starterCode": "import json\nALLOWED = {\"move\", \"turn_left\", \"turn_right\", \"collect\", \"repair\", \"say\"}\nraw_plan = get_tool_plan_json()\n# 终极综合：1) try/except 解析 JSON  2) 白名单过滤  3) execute_tool_plan(safe)  4) print(len(executed))\n",
+    "referenceSolution": "import json\nALLOWED = {\"move\", \"turn_left\", \"turn_right\", \"collect\", \"repair\", \"say\"}\nraw_plan = get_tool_plan_json()\n\ntry:\n    calls = json.loads(raw_plan)\nexcept json.JSONDecodeError:\n    calls = []\n\nsafe = [c for c in calls if isinstance(c, dict) and c.get(\"tool\") in ALLOWED]\nexecuted = execute_tool_plan(safe)\nprint(f\"安全执行:{len(executed)}\")\n",
     "goals": [
       {
         "id": "g1",
@@ -2547,40 +3818,45 @@
         "type": "tools_executed_min",
         "count": 5,
         "label": "拦掉危险工具并执行 5 条合法工具"
+      },
+      {
+        "id": "g4",
+        "type": "stdout_contains",
+        "substring": "5",
+        "label": "打印实际安全执行的工具数 5"
       }
     ],
     "starRule": {
       "requiredBadge": "has_try_except",
-      "tip": "try/except + 白名单过滤即满星毕业！"
+      "tip": "30 关满星毕业！你已具备 AI 应用开发 Python 核心功底！"
     },
     "syntaxCard": {
-      "title": "Agent 工具安全闭环",
-      "plainZh": "解析 JSON → 白名单过滤 → 分派执行，这就是 AI Agent 的心脏。",
-      "snippet": "calls = json.loads(raw_plan)\nsafe = [c for c in calls if c.get(\"tool\") in ALLOWED]\nexecute_tool_plan(safe)"
+      "title": "完整 Agent Tool Calling 安全闭环",
+      "plainZh": "容错解析 JSON → 白名单过滤越权工具 → 安全分派执行 → 记录执行日志。",
+      "snippet": "safe = [c for c in calls if c.get(\"tool\") in ALLOWED]\nexecuted = execute_tool_plan(safe)\nprint(len(executed))"
     },
-    "walkthrough": [
-      {
-        "title": "用 try/except 解析 JSON 计划",
-        "instruction": "把 raw_plan 转成列表 calls。",
-        "checkRegex": "try\\s*:.*?json\\.loads\\s*\\(\\s*raw_plan\\s*\\).*?except\\s+json\\.JSONDecodeError\\s*:",
-        "insertHint": "try:\n    calls = json.loads(raw_plan)\nexcept json.JSONDecodeError:\n    calls = []",
-        "replacePattern": null
-      },
-      {
-        "title": "白名单过滤并执行",
-        "instruction": "只保留 tool 在 ALLOWED 里的调用并执行。",
-        "checkRegex": "in\\s+ALLOWED.*?execute_tool_plan\\s*\\(",
-        "insertHint": "safe = [c for c in calls if c.get(\"tool\") in ALLOWED]\nexecute_tool_plan(safe)",
-        "replacePattern": null
-      },
-      {
-        "title": "按 Alt+A 毕业通关！",
-        "instruction": "看你的迷你 AI Agent 自动完成任务！",
-        "checkRegex": null,
-        "insertHint": null,
-        "replacePattern": null
-      }
-    ],
+    "beat1Quiz": {
+      "prompt": "猜一猜：为什么 Agent 执行模型返回的工具调用前必须做白名单校验？",
+      "code": "safe = [c for c in calls if c.get(\"tool\") in ALLOWED]",
+      "options": [
+        "防止提示词注入或模型幻觉触发删库等危险操作",
+        "为了让代码变长",
+        "Python 语法规定"
+      ],
+      "answerIndex": 0,
+      "explain": "永远不要无条件信任大模型吐出来的函数名！代码层白名单是 Agent 安全底线。"
+    },
+    "beat2Debug": {
+      "prompt": "找个茬：为什么不能直接把 raw_plan 传给 execute_tool_plan()？",
+      "buggyCode": "raw_plan = get_tool_plan_json()\nexecute_tool_plan(raw_plan)",
+      "options": [
+        "raw_plan 是 JSON 字符串，必须先 json.loads() 解析成列表再过滤",
+        "函数名错了",
+        "不能用变量"
+      ],
+      "answerIndex": 0,
+      "explain": "模型返回的 JSON 本质是文本字符串 str，必须先 json.loads() 转为 Python 列表！"
+    },
     "commandCards": [
       {
         "code": "json.loads(raw_plan)",
@@ -2588,49 +3864,28 @@
       },
       {
         "code": "c.get(\"tool\") in ALLOWED",
-        "zh": "白名单安全过滤"
+        "zh": "白名单拦截危险工具"
       },
       {
         "code": "execute_tool_plan(safe)",
-        "zh": "安全分派工具执行"
+        "zh": "执行安全工具并返回已执行列表"
       }
     ],
     "offlineHints": {
-      "lv1": "三步走：try/except 解析 JSON → 列表推导式按 ALLOWED 过滤 → execute_tool_plan(safe)。",
-      "lv2": "过滤条件写 c.get('tool') in ALLOWED。",
-      "lv3": "恭喜走到毕业关，点右侧「填入本步」对照一下马上懂！"
+      "lv1": "try/except 解析 JSON → 列表推导式过滤 tool in ALLOWED → executed = execute_tool_plan(safe) → print(len(executed))。",
+      "lv2": "execute_tool_plan(safe) 会返回执行过的工具名列表，用 len(executed) 就能拿到数量 5。",
+      "lv3": "把前 7 章学到的全部功力串在一起就是这道毕业题！"
     },
     "aiMappingCard": {
-      "title": "恭喜毕业！你已经亲手写出了完整 AI Agent 执行核",
-      "gameCode": "safe = [c for c in calls if c.get(\"tool\") in ALLOWED]\nexecute_tool_plan(safe)",
-      "realAiCode": "for tc in msg.tool_calls:\n    if tc.name in TOOL_MAP: TOOL_MAP[tc.name](**args)",
-      "takeaway": "从第 1 关 1 行 print(\"Hello\") 到亲手写 Agent 工具调度器，你已经跨过 AI 应用开发门槛！"
+      "title": "30 关全通毕业！你已亲手写出完整 AI Agent 执行核",
+      "gameCode": "executed = execute_tool_plan(safe)\nprint(len(executed))",
+      "realAiCode": "for tc in msg.tool_calls:\n    if tc.function.name in TOOL_REGISTRY:\n        TOOL_REGISTRY[tc.function.name](**json.loads(tc.function.arguments))",
+      "takeaway": "从第 1 关 1 行 print(\"Hello\") 到 30 关亲手写 RAG 防幻觉与 Agent 调度核，你已经具备上手 AI 应用开发项目的实战 Python 能力！"
     },
     "quickSnippets": [
       "json.loads(raw_plan)",
-      "execute_tool_plan(safe)"
-    ],
-    "beat1Quiz": {
-      "prompt": "猜一猜：为什么 Agent 执行大模型返回的工具计划前，必须做 ALLOWED 白名单过滤？",
-      "code": "safe = [c for c in calls if c.get(\"tool\") in ALLOWED]",
-      "options": [
-        "防止模型幻觉或注入攻击调用危险工具（如删库）",
-        "为了让代码变长",
-        "JSON 必须过滤才能用"
-      ],
-      "answerIndex": 0,
-      "explain": "永远不要无条件信任模型输出的工具名！代码层白名单是生产级 Agent 的安全底线。"
-    },
-    "beat2Debug": {
-      "prompt": "找个茬：为什么不能直接把 raw_plan 字符串传给 execute_tool_plan()？",
-      "buggyCode": "raw_plan = get_tool_plan_json()\nexecute_tool_plan(raw_plan)",
-      "options": [
-        "raw_plan 还是纯文本字符串，必须先 json.loads() 转成列表",
-        "应该改用 print",
-        "ALLOWED 没用到"
-      ],
-      "answerIndex": 0,
-      "explain": "网络/模型发来的 JSON 本质是字符串 str，必须先 json.loads() 反序列化成 Python 列表！"
-    }
+      "execute_tool_plan(safe)",
+      "print(len(executed))"
+    ]
   }
 ]

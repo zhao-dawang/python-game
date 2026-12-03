@@ -12,7 +12,7 @@ beforeEach(() => {
       const url = String(input);
       if (url.includes("/api/health")) {
         return new Response(
-          JSON.stringify({ status: "ok", ai_mode: "offline", model: "offline-socratic-v1", levels_count: 18 }),
+          JSON.stringify({ status: "ok", ai_mode: "offline", model: "offline-socratic-v1", levels_count: 30 }),
           { status: 200, headers: { "Content-Type": "application/json" } }
         );
       }
@@ -26,20 +26,21 @@ beforeEach(() => {
 });
 
 describe("PyBot Quest App Workbench", () => {
-  it("renders Duolingo 3-beat loop (predict -> spot bug -> independent coding + on-demand hints) and collapsible stage", async () => {
+  it("renders Approach A interactive robot stage, 3-beat quiz reactions, and collapsible stage", async () => {
     render(<App disableAutoInitRunner />);
     expect(screen.getByText("星核工坊 · PyBot Quest")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /第一行代码：print 输出/ })).toBeInTheDocument();
 
-    // Beat 1: Predict Output Quiz
+    // Beat 1: Predict Output Quiz triggers robot happy reaction
     expect(screen.getByText(/猜一猜：运行下面这行代码/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Hello" }));
     expect(screen.getByText(/引号只是告诉 Python 这是文字/)).toBeInTheDocument();
+    expect(screen.getByText(/开心点赞/)).toBeInTheDocument();
 
     // Move to Beat 2: Spot-the-Bug Drill
     fireEvent.click(screen.getByRole("button", { name: /下一拍：找个茬/ }));
     expect(screen.getByText(/找个茬：下面这行代码会报错/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /忘了加引号/ }));
+    fireEvent.click(screen.getByRole("button", { name: /忘了加英文引号/ }));
     expect(screen.getByText(/排雷完成！去左边自己写/)).toBeInTheDocument();
 
     // Move to Beat 3: Independent Coding + On-Demand Hint
@@ -48,8 +49,8 @@ describe("PyBot Quest App Workbench", () => {
     fireEvent.click(screen.getByRole("button", { name: /提示 1 · 思路/ }));
     expect(screen.getByText(/只需要写 1 行/)).toBeInTheDocument();
 
-    // Collapsible unified stage/results panel
-    const stageToggle = screen.getByRole("button", { name: /工坊舞台与运行结果/ });
+    // Collapsible top-right robot stage panel
+    const stageToggle = screen.getByRole("button", { name: /星核小机器人舞台/ });
     expect(screen.getByText("收起舞台")).toBeInTheDocument();
     fireEvent.click(stageToggle);
     expect(screen.getByText("展开舞台")).toBeInTheDocument();
@@ -58,5 +59,19 @@ describe("PyBot Quest App Workbench", () => {
     fireEvent.click(screen.getByRole("button", { name: /小星 · 苏格拉底 AI 导师/ }));
     fireEvent.click(screen.getByRole("button", { name: /Lv\.1 给思路/ }));
     expect(await screen.findByText(/先数一数离晶石有几格/)).toBeInTheDocument();
+  });
+
+  it("remembers last visited level across window close and reopen (e.g. 2-3)", () => {
+    const { unmount } = render(<App disableAutoInitRunner />);
+    // Open LevelSelector and jump to 2-3
+    fireEvent.click(screen.getByRole("button", { name: /第1章 1-1/ }));
+    expect(screen.getByText(/8 章 30 关渐进路线/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /2-3/ }));
+    expect(screen.getByRole("heading", { name: /2-3 · 文本清洗/ })).toBeInTheDocument();
+
+    // Simulate closing and reopening the browser window
+    unmount();
+    render(<App disableAutoInitRunner />);
+    expect(screen.getByRole("heading", { name: /2-3 · 文本清洗/ })).toBeInTheDocument();
   });
 });

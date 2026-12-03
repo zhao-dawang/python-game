@@ -6,12 +6,12 @@ from app.engine.sim_engine import run_level
 LEVELS_PATH = Path(__file__).resolve().parents[1] / "app" / "data" / "levels.json"
 
 
-def test_all_18_levels_exist_and_have_3_beat_pedagogy_metadata():
+def test_all_30_levels_exist_and_have_3_beat_pedagogy_metadata():
     levels = json.loads(LEVELS_PATH.read_text(encoding="utf-8"))
-    assert len(levels) == 18
-    ids = [lv["id"] for lv in levels]
-    expected_ids = [f"{c}-{n}" for c in range(1, 7) for n in range(1, 4)]
-    assert ids == expected_ids
+    assert len(levels) == 30
+    chapters = [lv["chapter"] for lv in levels]
+    assert set(chapters) == set(range(1, 9))
+    assert len({lv["id"] for lv in levels}) == 30
 
     for lv in levels:
         assert lv["title"] and lv["story"]

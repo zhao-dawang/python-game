@@ -1,5 +1,7 @@
 export type Direction = "N" | "E" | "S" | "W";
 
+export type RobotMood = "idle" | "happy" | "confused";
+
 export type WorkshopTopic =
   | "variables_fstring"
   | "conditionals"
@@ -189,6 +191,7 @@ export interface WorkshopGenerateResponse {
 
 export interface PlayerProgress {
   version: 1;
+  lastLevelId?: string;
   completed: Record<string, { stars: number; bestSteps: number; updatedAt: string }>;
   drafts: Record<string, string>;
   mistakesByTopic: Record<string, number>;

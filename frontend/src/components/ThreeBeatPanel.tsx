@@ -5,11 +5,16 @@ import type { LevelSpec } from "../types/game";
 interface ThreeBeatPanelProps {
   level: LevelSpec;
   hasPassedRun: boolean;
+  onQuizReaction?: (mood: "happy" | "confused", speech: string) => void;
 }
 
 type BeatId = 1 | 2 | 3;
 
-export function ThreeBeatPanel({ level, hasPassedRun }: ThreeBeatPanelProps) {
+export function ThreeBeatPanel({
+  level,
+  hasPassedRun,
+  onQuizReaction,
+}: ThreeBeatPanelProps) {
   const hasInteractiveBeats = Boolean(level.beat1Quiz && level.beat2Debug);
   const [activeBeat, setActiveBeat] = useState<BeatId>(hasInteractiveBeats ? 1 : 3);
   const [beat1Solved, setBeat1Solved] = useState(false);
@@ -123,7 +128,12 @@ export function ThreeBeatPanel({ level, hasPassedRun }: ThreeBeatPanelProps) {
                     type="button"
                     onClick={() => {
                       setBeat1Picked(idx);
-                      if (idx === quiz1.answerIndex) setBeat1Solved(true);
+                      if (idx === quiz1.answerIndex) {
+                        setBeat1Solved(true);
+                        onQuizReaction?.("happy", "赞！猜对了！");
+                      } else {
+                        onQuizReaction?.("confused", "唔…再看一眼？");
+                      }
                     }}
                     className={`w-full text-left px-3.5 py-2.5 rounded-lg border-2 text-sm cursor-pointer transition-colors ${cls}`}
                   >
@@ -192,7 +202,12 @@ export function ThreeBeatPanel({ level, hasPassedRun }: ThreeBeatPanelProps) {
                     type="button"
                     onClick={() => {
                       setBeat2Picked(idx);
-                      if (idx === drill2.answerIndex) setBeat2Solved(true);
+                      if (idx === drill2.answerIndex) {
+                        setBeat2Solved(true);
+                        onQuizReaction?.("happy", "火眼金睛！排雷成功！");
+                      } else {
+                        onQuizReaction?.("confused", "坑不在这，再找找！");
+                      }
                     }}
                     className={`w-full text-left px-3.5 py-2.5 rounded-lg border-2 text-sm cursor-pointer transition-colors ${cls}`}
                   >
@@ -225,7 +240,10 @@ export function ThreeBeatPanel({ level, hasPassedRun }: ThreeBeatPanelProps) {
               {beat2Solved && (
                 <button
                   type="button"
-                  onClick={() => setActiveBeat(3)}
+                  onClick={() => {
+                    setActiveBeat(3);
+                    onQuizReaction?.("happy", "去左边写完按 Alt+A！");
+                  }}
                   className="pixel-btn px-4 py-2 bg-[#E89B2D] text-[#1E242B] text-sm font-black flex items-center gap-1.5 cursor-pointer"
                 >
                   排雷完成！去左边自己写

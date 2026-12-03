@@ -1,6 +1,6 @@
 import type { PlayerProgress, WorkshopTopic } from "../types/game";
 
-export const STORAGE_KEY = "pybot_quest_progress_v2";
+export const STORAGE_KEY = "pybot_quest_progress_v3";
 
 const VALID_WORKSHOP_TOPICS = new Set<WorkshopTopic>([
   "variables_fstring",
@@ -72,6 +72,10 @@ function sanitizeProgress(raw: unknown): PlayerProgress | null {
 
   return {
     version: 1,
+    lastLevelId:
+      typeof obj.lastLevelId === "string" && obj.lastLevelId.trim().length > 0
+        ? obj.lastLevelId.trim()
+        : undefined,
     completed,
     drafts,
     mistakesByTopic,
@@ -107,13 +111,28 @@ export function persistProgress(progress: PlayerProgress): void {
   }
 }
 
+export function saveLastLevelId(
+  progress: PlayerProgress,
+  levelId: string
+): PlayerProgress {
+  if (progress.lastLevelId === levelId) return progress;
+  const next: PlayerProgress = {
+    ...progress,
+    lastLevelId: levelId,
+  };
+  persistProgress(next);
+  return next;
+}
+
 export function saveDraftCode(
   progress: PlayerProgress,
   levelId: string,
-  code: string
+  code: string,
+  isCustom = false
 ): PlayerProgress {
   const next: PlayerProgress = {
     ...progress,
+    lastLevelId: isCustom ? progress.lastLevelId : levelId,
     drafts: { ...progress.drafts, [levelId]: code },
   };
   persistProgress(next);
@@ -134,6 +153,7 @@ export function saveLevelResult(
 
   const next: PlayerProgress = {
     ...progress,
+    lastLevelId: isCustom ? progress.lastLevelId : levelId,
     completed: isCustom
       ? progress.completed
       : {

@@ -22,6 +22,8 @@ export function SkillTreeDrawer({
 
   if (!open) return null;
 
+  const totalLevels = CURRICULUM_LEVELS.length;
+  const maxStars = totalLevels * 3;
   const totalCleared = Object.keys(progress.completed).length;
   const totalStars = Object.values(progress.completed).reduce((acc, v) => acc + v.stars, 0);
   const weakTopic = getRecommendedWeakTopic(progress);
@@ -70,11 +72,15 @@ export function SkillTreeDrawer({
         {/* Summary KPIs */}
         <div className="grid grid-cols-3 gap-2 text-center">
           <div className="pixel-card-sm p-2.5 bg-[#FBF7EE]">
-            <div className="text-lg font-black text-[#1F9D8B]">{totalCleared}/18</div>
+            <div className="text-lg font-black text-[#1F9D8B]">
+              {totalCleared}/{totalLevels}
+            </div>
             <div className="text-[11px] text-[#555E6B]">主线通关</div>
           </div>
           <div className="pixel-card-sm p-2.5 bg-[#FBF7EE]">
-            <div className="text-lg font-black text-[#E89B2D]">{totalStars}/54</div>
+            <div className="text-lg font-black text-[#E89B2D]">
+              {totalStars}/{maxStars}
+            </div>
             <div className="text-[11px] text-[#555E6B]">语法满星</div>
           </div>
           <div className="pixel-card-sm p-2.5 bg-[#FBF7EE]">

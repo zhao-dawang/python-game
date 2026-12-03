@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import type { Direction, LevelSpec, TraceFrame } from "../types/game";
+import type { Direction, LevelSpec, RobotMood, TraceFrame } from "../types/game";
 
 interface PixelStageProps {
   level: LevelSpec;
@@ -8,6 +8,9 @@ interface PixelStageProps {
   currentIndex: number;
   showCoords: boolean;
   isError: boolean;
+  mood?: RobotMood;
+  reactionSpeech?: string | null;
+  compact?: boolean;
 }
 
 export function PixelStage({
@@ -17,6 +20,9 @@ export function PixelStage({
   currentIndex,
   showCoords,
   isError,
+  mood = "idle",
+  reactionSpeech = null,
+  compact = false,
 }: PixelStageProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -36,6 +42,9 @@ export function PixelStage({
     }
   }
 
+  const activeSpeech = latestSpeech ?? reactionSpeech;
+  const usingReactionSpeech = !latestSpeech && Boolean(reactionSpeech);
+
   const botX = currentFrame?.bot.x ?? level.botStart.x;
   const botY = currentFrame?.bot.y ?? level.botStart.y;
   const botDir: Direction = currentFrame?.bot.dir ?? level.botStart.dir;
@@ -52,8 +61,10 @@ export function PixelStage({
 
     const cols = level.grid.width;
     const rows = level.grid.height;
-    const tile = Math.min(72, Math.floor(420 / Math.max(cols, rows + 0.5)));
-    const pad = 20;
+    const tile = compact
+      ? Math.min(54, Math.floor(320 / Math.max(cols, rows + 0.35)))
+      : Math.min(72, Math.floor(420 / Math.max(cols, rows + 0.5)));
+    const pad = compact ? 14 : 20;
     const logicalW = cols * tile + pad * 2;
     const logicalH = rows * tile + pad * 2;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -209,7 +220,10 @@ export function PixelStage({
     const by = pad + botY * tile;
     const cx = Math.floor(bx + tile / 2);
     const cy = Math.floor(by + tile / 2);
-    const shakeX = isError || botAction === "error" ? 3 : 0;
+    const isHappy = !isError && botAction !== "error" && mood === "happy";
+    const isConfused = !isError && botAction !== "error" && mood === "confused";
+    const shakeX = isError || botAction === "error" ? 3 : isConfused ? 2 : 0;
+    const bounceY = isHappy ? -3 : 0;
 
     // Ground shadow
     ctx.fillStyle = "rgba(30,36,43,0.22)";
@@ -217,65 +231,110 @@ export function PixelStage({
 
     // Antenna
     ctx.fillStyle = "#1E242B";
-    ctx.fillRect(cx - 1 + shakeX, cy - 22, 3, 7);
+    ctx.fillRect(cx - 1 + shakeX, cy - 22 + bounceY, 3, 7);
     ctx.fillStyle =
       botAction === "error" || isError
         ? "#DC5342"
-        : botAction === "collect" || botAction === "repair"
+        : isHappy || botAction === "collect" || botAction === "repair"
           ? "#1F9D8B"
           : "#E89B2D";
-    ctx.fillRect(cx - 4 + shakeX, cy - 25, 9, 5);
+    ctx.fillRect(cx - 4 + shakeX, cy - 25 + bounceY, 9, 5);
+
+    // Tiny pixel "?" above antenna when confused
+    if (isConfused) {
+      ctx.fillStyle = "#B83828";
+      ctx.font = "bold 12px monospace";
+      ctx.fillText("?", cx + 8 + shakeX, cy - 19);
+    }
 
     // Chassis body
     ctx.fillStyle = "#1E242B";
-    ctx.fillRect(cx - 16 + shakeX, cy - 15, 32, 27);
+    ctx.fillRect(cx - 16 + shakeX, cy - 15 + bounceY, 32, 27);
     ctx.fillStyle = "#FFFDF8";
-    ctx.fillRect(cx - 13 + shakeX, cy - 12, 26, 21);
+    ctx.fillRect(cx - 13 + shakeX, cy - 12 + bounceY, 26, 21);
 
     // Visor screen
     ctx.fillStyle = "#232A36";
-    ctx.fillRect(cx - 10 + shakeX, cy - 8, 20, 12);
+    ctx.fillRect(cx - 10 + shakeX, cy - 8 + bounceY, 20, 12);
 
-    // Directional eyes / arrow indicator
+    // Directional eyes / emotional expressions
     const eyeOffsetX = botDir === "E" ? 2 : botDir === "W" ? -2 : 0;
     const eyeOffsetY = botDir === "S" ? 2 : botDir === "N" ? -2 : 0;
-    ctx.fillStyle = botAction === "error" || isError ? "#DC5342" : "#5CE1CD";
-    ctx.fillRect(cx - 6 + eyeOffsetX + shakeX, cy - 4 + eyeOffsetY, 4, 4);
-    ctx.fillRect(cx + 2 + eyeOffsetX + shakeX, cy - 4 + eyeOffsetY, 4, 4);
+    if (isHappy) {
+      // Cheerful ^ ^ eyes + pixel smile
+      ctx.fillStyle = "#5CE1CD";
+      ctx.fillRect(cx - 7 + shakeX, cy - 4 + bounceY, 2, 2);
+      ctx.fillRect(cx - 5 + shakeX, cy - 6 + bounceY, 2, 2);
+      ctx.fillRect(cx - 3 + shakeX, cy - 4 + bounceY, 2, 2);
+      ctx.fillRect(cx + 1 + shakeX, cy - 4 + bounceY, 2, 2);
+      ctx.fillRect(cx + 3 + shakeX, cy - 6 + bounceY, 2, 2);
+      ctx.fillRect(cx + 5 + shakeX, cy - 4 + bounceY, 2, 2);
+      ctx.fillStyle = "#FDECC8";
+      ctx.fillRect(cx - 4 + shakeX, cy + 1 + bounceY, 8, 2);
+    } else if (isConfused) {
+      // One wide eye + one squinted eye
+      ctx.fillStyle = "#FCD581";
+      ctx.fillRect(cx - 6 + shakeX, cy - 5 + bounceY, 4, 4);
+      ctx.fillRect(cx + 2 + shakeX, cy - 3 + bounceY, 4, 2);
+    } else {
+      ctx.fillStyle = botAction === "error" || isError ? "#DC5342" : "#5CE1CD";
+      ctx.fillRect(cx - 6 + eyeOffsetX + shakeX, cy - 4 + eyeOffsetY + bounceY, 4, 4);
+      ctx.fillRect(cx + 2 + eyeOffsetX + shakeX, cy - 4 + eyeOffsetY + bounceY, 4, 4);
+    }
 
     // Facing pointer nose
     ctx.fillStyle = "#E89B2D";
-    if (botDir === "E") ctx.fillRect(cx + 15 + shakeX, cy - 3, 5, 6);
-    if (botDir === "W") ctx.fillRect(cx - 20 + shakeX, cy - 3, 5, 6);
-    if (botDir === "N") ctx.fillRect(cx - 3 + shakeX, cy - 19, 6, 4);
-    if (botDir === "S") ctx.fillRect(cx - 3 + shakeX, cy + 12, 6, 4);
+    if (botDir === "E") ctx.fillRect(cx + 15 + shakeX, cy - 3 + bounceY, 5, 6);
+    if (botDir === "W") ctx.fillRect(cx - 20 + shakeX, cy - 3 + bounceY, 5, 6);
+    if (botDir === "N") ctx.fillRect(cx - 3 + shakeX, cy - 19 + bounceY, 6, 4);
+    if (botDir === "S") ctx.fillRect(cx - 3 + shakeX, cy + 12 + bounceY, 6, 4);
 
     // Treads / wheels
     ctx.fillStyle = "#1E242B";
-    ctx.fillRect(cx - 13 + shakeX, cy + 12, 8, 5);
-    ctx.fillRect(cx + 5 + shakeX, cy + 12, 8, 5);
+    ctx.fillRect(cx - 13 + shakeX, cy + 12 + Math.floor(bounceY / 2), 8, 5);
+    ctx.fillRect(cx + 5 + shakeX, cy + 12 + Math.floor(bounceY / 2), 8, 5);
 
     // Speech bubble above PyBot
-    if (latestSpeech) {
+    if (activeSpeech) {
       ctx.font = "bold 11px 'Microsoft YaHei', sans-serif";
-      const label = latestSpeech.length > 18 ? `${latestSpeech.slice(0, 17)}…` : latestSpeech;
+      const label = activeSpeech.length > 18 ? `${activeSpeech.slice(0, 17)}…` : activeSpeech;
       const tw = ctx.measureText(label).width;
       const bw = Math.max(46, tw + 14);
       const bh = 22;
       const bubbleX = Math.max(6, Math.min(logicalW - bw - 6, cx - bw / 2));
-      const bubbleY = Math.max(4, cy - 50);
+      const bubbleY = Math.max(4, cy - 50 + bounceY);
 
       ctx.fillStyle = "#1E242B";
       ctx.fillRect(bubbleX + 2, bubbleY + 2, bw, bh);
-      ctx.fillStyle = "#FFFDF8";
+      ctx.fillStyle =
+        usingReactionSpeech && isHappy
+          ? "#D9F5EC"
+          : usingReactionSpeech && isConfused
+            ? "#FDECC8"
+            : "#FFFDF8";
       ctx.fillRect(bubbleX, bubbleY, bw, bh);
-      ctx.strokeStyle = "#1E242B";
+      ctx.strokeStyle = usingReactionSpeech && isHappy ? "#1F9D8B" : "#1E242B";
       ctx.lineWidth = 2;
       ctx.strokeRect(bubbleX, bubbleY, bw, bh);
       ctx.fillStyle = "#1E242B";
       ctx.fillText(label, bubbleX + 7, bubbleY + 15);
     }
-  }, [level, botX, botY, botDir, botAction, latestSpeech, showCoords, isError, currentIndex, collectedIds, repairedIds]);
+  }, [
+    level,
+    botX,
+    botY,
+    botDir,
+    botAction,
+    activeSpeech,
+    usingReactionSpeech,
+    showCoords,
+    isError,
+    mood,
+    compact,
+    currentIndex,
+    collectedIds,
+    repairedIds,
+  ]);
 
   return (
     <div className="flex flex-col items-center gap-2">
