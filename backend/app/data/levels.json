@@ -1,0 +1,843 @@
+[
+  {
+    "id": "1-1",
+    "chapter": 1,
+    "chapterTitle": "唤醒星核",
+    "order": 1,
+    "title": "初次启动",
+    "story": "星核工坊清晨通电！让刚醒来的小机器人 PyBot 向前走 2 格，拾起第一枚琥珀能量晶石。",
+    "topic": "variables_fstring",
+    "concepts": ["函数调用", "顺序执行"],
+    "grid": { "width": 5, "height": 3, "walls": [[1, 0], [3, 2]] },
+    "botStart": { "x": 1, "y": 1, "dir": "E", "energy": 100 },
+    "entities": {
+      "crystals": [{ "id": "C-01", "x": 3, "y": 1, "energy": 50, "kind": "amber" }],
+      "brokenNodes": [],
+      "chargers": [],
+      "beacons": []
+    },
+    "scenarioData": {},
+    "starterCode": "# 点击「运行」试试！下面只走了 1 格，再补两行就能拿到晶石\nmove()\n",
+    "referenceSolution": "move()\nmove()\ncollect()\n",
+    "goals": [
+      { "id": "g1", "type": "collect_all", "label": "拾取能量晶石 C-01" }
+    ],
+    "starRule": { "requiredBadge": null, "tip": "完成动作即可点亮 3 星！" },
+    "syntaxCard": {
+      "title": "函数调用与顺序执行",
+      "plainZh": "函数就像遥控器按钮，写上名字加括号 () 就会按下执行；Python 会像读故事书一样从上到下一行行执行。",
+      "snippet": "move()     # 向前走 1 格\nmove()     # 再走 1 格\ncollect()  # 拾取脚下的晶石"
+    },
+    "offlineHints": {
+      "lv1": "先数一数 PyBot 离右边的琥珀晶石隔了几格，走到晶石正上方后还要执行「拾取」动作哦。",
+      "lv2": "当前代码只调用了 1 次 move()，还差 1 步才能站到晶石上，站上去后再加一行 collect()。",
+      "lv3": "类比：向前走两步并打招呼可以写成：\nmove()\nmove()\nsay('你好')"
+    },
+    "aiMappingCard": {
+      "title": "函数调用 = 调用大模型 API 的最小单位",
+      "gameCode": "move()\ncollect()",
+      "realAiCode": "response = client.chat.completions.create(...)\nprint(response.choices[0].message.content)",
+      "takeaway": "AI 应用开发里每一步（调模型、查知识库、存结果）本质都是按顺序调用一个个函数。"
+    },
+    "quickSnippets": ["move()", "collect()", "turn_left()", "turn_right()"]
+  },
+  {
+    "id": "1-2",
+    "chapter": 1,
+    "chapterTitle": "唤醒星核",
+    "order": 2,
+    "title": "能量变量",
+    "story": "晶石在前方 3 格处。这次先用变量记住步数 steps 和代号 tag，驱动 PyBot 移动、采集并喊出代号。",
+    "topic": "variables_fstring",
+    "concepts": ["变量", "int 与 str 类型", "传参"],
+    "grid": { "width": 6, "height": 3, "walls": [[2, 0], [4, 2]] },
+    "botStart": { "x": 1, "y": 1, "dir": "E", "energy": 100 },
+    "entities": {
+      "crystals": [{ "id": "C-02", "x": 4, "y": 1, "energy": 80, "kind": "amber" }],
+      "brokenNodes": [],
+      "chargers": [],
+      "beacons": []
+    },
+    "scenarioData": {},
+    "starterCode": "# 把步数和名字存进变量（就像贴好标签的收纳盒）\nsteps = 1\ntag = \"PYBOT\"\n\nmove(steps)\n",
+    "referenceSolution": "steps = 3\ntag = \"PYBOT\"\nmove(steps)\ncollect()\nsay(tag)\n",
+    "goals": [
+      { "id": "g1", "type": "collect_all", "label": "采集晶石 C-02" },
+      { "id": "g2", "type": "say_contains", "substring": "PYBOT", "label": "用 say() 播报代号 PYBOT" }
+    ],
+    "starRule": { "requiredBadge": null, "tip": "善用变量把数字和文字存起来！" },
+    "syntaxCard": {
+      "title": "变量（带标签的收纳盒）",
+      "plainZh": "用等号 = 把数字（int）或文字（str，必须加引号）装进变量里，后面就能直接传给 move(steps) 或 say(tag)。",
+      "snippet": "steps = 3          # 整数不用加引号\ntag = \"PYBOT\"      # 字符串必须加引号\nmove(steps)"
+    },
+    "offlineHints": {
+      "lv1": "看看晶石距离起点是几格，修改 steps 变量的值，别忘了拾取晶石和用 say() 喊出代号。",
+      "lv2": "起点在 x=1，晶石在 x=4，所以 steps 应该是 3；走过去后补上 collect() 和 say(tag)。",
+      "lv3": "类比：把次数和口令装进变量再使用：\ncount = 2\nmsg = \"READY\"\nmove(count)\nsay(msg)"
+    },
+    "aiMappingCard": {
+      "title": "变量配置 = 大模型参数与配置管理",
+      "gameCode": "steps = 3\ntag = \"PYBOT\"\nmove(steps)",
+      "realAiCode": "model_name = \"deepseek-chat\"\ntemperature = 0.2\nmax_tokens = 1024",
+      "takeaway": "真实 AI 服务不会把参数写死在调用里，都会先用清晰变量管理模型名、温度和超时时间。"
+    },
+    "quickSnippets": ["steps = 3", "move(steps)", "collect()", "say(tag)"]
+  },
+  {
+    "id": "1-3",
+    "chapter": 1,
+    "chapterTitle": "唤醒星核",
+    "order": 3,
+    "title": "星核播报 f-string",
+    "story": "中控台需要一份格式化简报！采集晶石后，用 f-string 把晶石编号和当前电量拼成一句话发给中控台。",
+    "topic": "variables_fstring",
+    "concepts": ["f-string 格式化", "返回值变量"],
+    "grid": { "width": 5, "height": 3, "walls": [[0, 0], [4, 2]] },
+    "botStart": { "x": 1, "y": 1, "dir": "E", "energy": 100 },
+    "entities": {
+      "crystals": [{ "id": "CORE-9", "x": 3, "y": 1, "energy": 90, "kind": "teal" }],
+      "brokenNodes": [],
+      "chargers": [],
+      "beacons": []
+    },
+    "scenarioData": {},
+    "starterCode": "move(2)\nitem = collect()\nenergy = get_energy()\n\n# 用 f\"...\" 拼出包含 item['id'] 和 energy 的播报，再调用 say()\n",
+    "referenceSolution": "move(2)\nitem = collect()\nenergy = get_energy()\nreport = f\"已采集:{item['id']}, 剩余电量:{energy}\"\nsay(report)\n",
+    "goals": [
+      { "id": "g1", "type": "collect_all", "label": "采集晶石 CORE-9" },
+      { "id": "g2", "type": "say_contains", "substrings": ["CORE-9", "96"], "label": "播报中同时包含 CORE-9 与剩余电量 96" }
+    ],
+    "starRule": { "requiredBadge": "has_fstring", "tip": "用 f\"...{变量}...\" 语法拼接字符串即可点亮 3 星！" },
+    "syntaxCard": {
+      "title": "f-string（Prompt 拼接神器）",
+      "plainZh": "在引号前写一个字母 f，就能在花括号 {} 里直接塞变量，Python 会自动把变量值填进去。",
+      "snippet": "name = \"星核\"\npower = 96\nsay(f\"目标:{name}, 电量:{power}\")"
+    },
+    "offlineHints": {
+      "lv1": "item['id'] 里存着晶石编号 'CORE-9'，energy 里存着剩余电量，把它们塞进 f\"...\" 里再传给 say()。",
+      "lv2": "检查一下你的 f-string 前面有没有写字母 f，以及 {} 里面是不是正确写了 item['id'] 和 energy。",
+      "lv3": "类比：把两个变量拼进一句话：\nmsg = f\"状态:{status}, 分数:{score}\"\nsay(msg)"
+    },
+    "aiMappingCard": {
+      "title": "f-string = 真实项目里的 Prompt 模板引擎",
+      "gameCode": "report = f\"已采集:{item['id']}, 剩余电量:{energy}\"",
+      "realAiCode": "prompt = f\"你是合同审阅专家。请结合以下法条：{law_text}\\n审阅条款：{clause}\"",
+      "takeaway": "你在 AI 应用里天天写的动态 Prompt 模板，80% 都是靠 Python 的 f-string 把上下文变量精准塞进去的。"
+    },
+    "quickSnippets": ["f\"已采集:{item['id']}, 电量:{energy}\"", "say(report)", "get_energy()"]
+  },
+  {
+    "id": "2-1",
+    "chapter": 2,
+    "chapterTitle": "智能巡航",
+    "order": 4,
+    "title": "遇障转弯 if/else",
+    "story": "通道中间突然升起了激光挡板！用 front_is_clear() 判断前方能否通行，绕过去修复右侧的故障节点。",
+    "topic": "conditionals",
+    "concepts": ["if / else 条件分支", "布尔值 bool"],
+    "grid": { "width": 5, "height": 4, "walls": [[2, 1], [2, 0]] },
+    "botStart": { "x": 1, "y": 1, "dir": "E", "energy": 100 },
+    "entities": {
+      "crystals": [],
+      "brokenNodes": [{ "id": "N-01", "x": 3, "y": 2, "code": "SHORT" }],
+      "chargers": [],
+      "beacons": []
+    },
+    "scenarioData": {},
+    "starterCode": "# 前方 (2,1) 有挡板！先用 if front_is_clear() 判断，被挡住就向右转绕行\nif front_is_clear():\n    move()\nelse:\n    turn_right()\n    move()\n",
+    "referenceSolution": "if front_is_clear():\n    move()\nelse:\n    turn_right()\n    move()\n    turn_left()\n    move(2)\n    repair()\n",
+    "goals": [
+      { "id": "g1", "type": "repair_all", "label": "绕过挡板并修复故障节点 N-01" }
+    ],
+    "starRule": { "requiredBadge": "has_if", "tip": "用 if / else 条件判断探路即可点亮 3 星！" },
+    "syntaxCard": {
+      "title": "if / else 条件分支",
+      "plainZh": "如果条件成立（True）就走 if 下面缩进的路线，否则就走 else 下面的路线。别忘了冒号 : 和 4 格缩进！",
+      "snippet": "if front_is_clear():\n    move()\nelse:\n    turn_right()\n    move()"
+    },
+    "offlineHints": {
+      "lv1": "PyBot 右转往下走 1 格到了 (1, 2)，此时故障节点在它左转后的正前方 (3, 2) 处。",
+      "lv2": "在 else 分支里：turn_right() → move() → turn_left() → move(2) → repair()。",
+      "lv3": "类比：遇墙右转再左转绕行：\nif front_is_clear():\n    move()\nelse:\n    turn_right()\n    move()\n    turn_left()"
+    },
+    "aiMappingCard": {
+      "title": "if / elif / else = AI 路由与降级决策",
+      "gameCode": "if front_is_clear():\n    move()\nelse:\n    turn_right()",
+      "realAiCode": "if settings.ai_api_key:\n    return call_online_llm(prompt)\nelse:\n    return offline_fallback(prompt)",
+      "takeaway": "AI 应用里的极速/深度模式路由、在线/离线兜底、敏感词拦截全靠清晰的 if/else 分支掌控。"
+    },
+    "quickSnippets": ["if front_is_clear():", "else:", "turn_right()", "turn_left()", "repair()"]
+  },
+  {
+    "id": "2-2",
+    "chapter": 2,
+    "chapterTitle": "智能巡航",
+    "order": 5,
+    "title": "走廊巡检 for range",
+    "story": "能源走廊里排着一整列 5 枚晶石！手写 10 行重复代码太累了，用 for 循环 3 行代码一口气全收走。",
+    "topic": "loops",
+    "concepts": ["for 循环", "range()"],
+    "grid": { "width": 7, "height": 3, "walls": [[0, 0], [6, 2]] },
+    "botStart": { "x": 0, "y": 1, "dir": "E", "energy": 100 },
+    "entities": {
+      "crystals": [
+        { "id": "C1", "x": 1, "y": 1, "energy": 20, "kind": "amber" },
+        { "id": "C2", "x": 2, "y": 1, "energy": 20, "kind": "amber" },
+        { "id": "C3", "x": 3, "y": 1, "energy": 20, "kind": "amber" },
+        { "id": "C4", "x": 4, "y": 1, "energy": 20, "kind": "amber" },
+        { "id": "C5", "x": 5, "y": 1, "energy": 20, "kind": "amber" }
+      ],
+      "brokenNodes": [],
+      "chargers": [],
+      "beacons": []
+    },
+    "scenarioData": {},
+    "starterCode": "# 用 for i in range(5): 让机器人重复执行「走一步 + 采集」\nfor i in range(1):\n    move()\n    collect()\n",
+    "referenceSolution": "for i in range(5):\n    move()\n    collect()\n",
+    "goals": [
+      { "id": "g1", "type": "collect_all", "label": "采集走廊上全部 5 枚晶石" }
+    ],
+    "starRule": { "requiredBadge": "has_for", "tip": "用 for i in range(5): 替代重复手写即可点亮 3 星！" },
+    "syntaxCard": {
+      "title": "for 循环 + range(n)",
+      "plainZh": "把重复干 n 次的活放进 for i in range(n): 下面的缩进代码块里，一行顶十行！",
+      "snippet": "for i in range(5):\n    move()\n    collect()"
+    },
+    "offlineHints": {
+      "lv1": "看看走廊上一共有几枚晶石，把 range() 括号里的数字改对就行啦！",
+      "lv2": "起点右边连续摆了 5 枚晶石，把 range(1) 改成 range(5)，确保 move() 和 collect() 都在缩进里。",
+      "lv3": "类比：重复 4 次前进并播报编号：\nfor i in range(4):\n    move()\n    say(f'第{i+1}步')"
+    },
+    "aiMappingCard": {
+      "title": "for 循环 = 批量切分文档与并发处理任务",
+      "gameCode": "for i in range(5):\n    move()\n    collect()",
+      "realAiCode": "for chunk in document_chunks:\n    embedding = embed_text(chunk)\n    vector_store.add(embedding)",
+      "takeaway": "RAG 建库时遍历成百上千段文档切片、评测集逐题跑分，核心骨架全都是 for 循环。"
+    },
+    "quickSnippets": ["for i in range(5):", "move()", "collect()"]
+  },
+  {
+    "id": "2-3",
+    "chapter": 2,
+    "chapterTitle": "智能巡航",
+    "order": 6,
+    "title": "警戒停机 while + break",
+    "story": "PyBot 初始电量只有 30（每走 1 格耗电 5）！持续前进采集晶石，一旦发现踩到充电桩或电量 <= 15，必须立刻 charge() 并 break 停机。",
+    "topic": "loops",
+    "concepts": ["while 循环", "break 提前退出", "scan() 状态检测"],
+    "grid": { "width": 7, "height": 3, "walls": [[6, 1]] },
+    "botStart": { "x": 0, "y": 1, "dir": "E", "energy": 30 },
+    "entities": {
+      "crystals": [
+        { "id": "C1", "x": 1, "y": 1, "energy": 30, "kind": "amber" },
+        { "id": "C2", "x": 2, "y": 1, "energy": 30, "kind": "amber" }
+      ],
+      "brokenNodes": [],
+      "chargers": [{ "x": 3, "y": 1 }],
+      "beacons": []
+    },
+    "scenarioData": { "moveCost": 5 },
+    "starterCode": "# 当还能往前走时循环前进；脚下有晶石就 collect()，踩到充电桩就 charge() 并 break\nwhile front_is_clear():\n    move()\n    info = scan()\n    if info[\"here\"] == \"crystal\":\n        collect()\n",
+    "referenceSolution": "while front_is_clear():\n    move()\n    info = scan()\n    if info[\"here\"] == \"crystal\":\n        collect()\n    elif info[\"here\"] == \"charger\":\n        charge()\n        break\n",
+    "goals": [
+      { "id": "g1", "type": "collect_all", "label": "沿途采集 2 枚晶石" },
+      { "id": "g2", "type": "energy_min", "min": 80, "label": "踩到充电桩补满电量（>=80）并安全停机" }
+    ],
+    "starRule": { "requiredBadge": "has_while", "tip": "用 while + break 掌控循环停止条件即可拿满 3 星！" },
+    "syntaxCard": {
+      "title": "while 循环与 break 熔断",
+      "plainZh": "不知道要走多少步时用 while 条件:；满足退出条件时用 break 立刻跳出循环，避免死循环或耗光资源。",
+      "snippet": "while front_is_clear():\n    move()\n    if scan()[\"here\"] == \"charger\":\n        charge()\n        break"
+    },
+    "offlineHints": {
+      "lv1": "现在代码走到充电桩不会停，会一直往前耗光电量！需要在 info['here'] == 'charger' 时充电并跳出循环。",
+      "lv2": "在 if info['here'] == 'crystal': 后面补一个 elif info['here'] == 'charger':，里面调用 charge() 和 break。",
+      "lv3": "类比：找到目标后立即退出循环：\nwhile front_is_clear():\n    move()\n    if get_energy() <= 15:\n        break"
+    },
+    "aiMappingCard": {
+      "title": "while + break = Agent 思考循环与最大步数熔断",
+      "gameCode": "while front_is_clear():\n    ...\n    if info['here'] == 'charger':\n        charge()\n        break",
+      "realAiCode": "while step < max_steps:\n    action = llm.next_step(state)\n    if action.type == 'final_answer':\n        break",
+      "takeaway": "所有 AI Agent（如 ReAct 循环）底层都是 while 循环 + 明确 break 退出条件，防止模型无限烧 Token。"
+    },
+    "quickSnippets": ["elif info[\"here\"] == \"charger\":", "charge()", "break", "scan()"]
+  },
+  {
+    "id": "3-1",
+    "chapter": 3,
+    "chapterTitle": "数据仓库",
+    "order": 7,
+    "title": "晶石清单 List",
+    "story": "雷达扫出全场 4 枚晶石，但仓库只需要能量 >= 50 的高能晶石！用列表筛选并把编号按顺序提交给中控。",
+    "topic": "list_dict",
+    "concepts": ["list 列表遍历", ".append()", "切片与条件筛选"],
+    "grid": { "width": 6, "height": 4, "walls": [[0, 0], [5, 3]] },
+    "botStart": { "x": 1, "y": 1, "dir": "E", "energy": 100 },
+    "entities": {
+      "crystals": [
+        { "id": "C-LOW", "x": 2, "y": 1, "energy": 20, "kind": "amber" },
+        { "id": "C-HI1", "x": 3, "y": 1, "energy": 85, "kind": "teal" },
+        { "id": "C-HI2", "x": 4, "y": 1, "energy": 60, "kind": "teal" },
+        { "id": "C-TINY", "x": 4, "y": 2, "energy": 15, "kind": "amber" }
+      ],
+      "brokenNodes": [],
+      "chargers": [],
+      "beacons": []
+    },
+    "scenarioData": {},
+    "starterCode": "all_items = scan_all()\nhigh_ids = []\n\n# 遍历 all_items，把 energy >= 50 的 item['id'] 加进 high_ids\n# 然后调用 submit_orders(high_ids)，并走到 (3,1) 采集 C-HI1\n",
+    "referenceSolution": "all_items = scan_all()\nhigh_ids = []\nfor item in all_items:\n    if item.get(\"energy\", 0) >= 50:\n        high_ids.append(item[\"id\"])\nsubmit_orders(high_ids)\nmove(2)\ncollect()\n",
+    "goals": [
+      { "id": "g1", "type": "submitted_orders_ids", "expectedIds": ["C-HI1", "C-HI2"], "label": "筛选并提交高能晶石清单 ['C-HI1', 'C-HI2']" },
+      { "id": "g2", "type": "collect_ids", "ids": ["C-HI1"], "label": "前往 (3,1) 采集首枚高能晶石 C-HI1" }
+    ],
+    "starRule": { "requiredBadge": "has_for", "tip": "用 for 循环遍历列表并 append 筛选结果即可拿满 3 星！" },
+    "syntaxCard": {
+      "title": "列表（List）遍历与追加",
+      "plainZh": "列表像一排编了号的抽屉 [a, b, c]。用 for x in 列表: 逐个拿出来看，符合条件就用 .append() 放进新列表。",
+      "snippet": "picked = []\nfor item in scan_all():\n    if item['energy'] >= 50:\n        picked.append(item['id'])"
+    },
+    "offlineHints": {
+      "lv1": "用 for item in all_items: 逐个检查 item['energy'] >= 50，满足条件就 high_ids.append(item['id'])。",
+      "lv2": "筛选完后调用 submit_orders(high_ids)，别忘了 PyBot 从 (1,1) 走 2 步到 (3,1) 再 collect()。",
+      "lv3": "类比：筛选大于 60 分的编号：\npassed = []\nfor s in scores:\n    if s['score'] >= 60:\n        passed.append(s['id'])"
+    },
+    "aiMappingCard": {
+      "title": "List 筛选与切片 = RAG 召回阈值过滤（Top-K）",
+      "gameCode": "for item in all_items:\n    if item['energy'] >= 50:\n        high_ids.append(item['id'])",
+      "realAiCode": "top_docs = [doc for doc in retrieved if doc['score'] >= 0.72][:3]",
+      "takeaway": "RAG 检索回来 20 条候选文本，按相似度阈值过滤并切片取 Top-3，用的就是列表遍历与切片。"
+    },
+    "quickSnippets": ["for item in all_items:", "high_ids.append(item[\"id\"])", "submit_orders(high_ids)", "move(2)"]
+  },
+  {
+    "id": "3-2",
+    "chapter": 3,
+    "chapterTitle": "数据仓库",
+    "order": 8,
+    "title": "零件档案 Dict",
+    "story": "维修站急需零件配货！用 get_stock() 查看字典库存，确认 'chip' 够 2 个就配货 2 个，再查安全默认值避免缺少键时报错。",
+    "topic": "list_dict",
+    "concepts": ["dict 字典键值", ".get() 安全读取"],
+    "grid": { "width": 5, "height": 3, "walls": [[0, 2], [4, 0]] },
+    "botStart": { "x": 1, "y": 1, "dir": "E", "energy": 100 },
+    "entities": {
+      "crystals": [],
+      "brokenNodes": [{ "id": "N-08", "x": 3, "y": 1, "code": "CHIP_MISSING" }],
+      "chargers": [],
+      "beacons": []
+    },
+    "scenarioData": {
+      "stock": { "chip": 5, "battery": 3 }
+    },
+    "starterCode": "stock = get_stock()\n# 1. 用 stock.get(\"chip\", 0) 检查芯片库存，如果 >= 2 就调用 deliver(\"chip\", 2)\n# 2. 用 stock.get(\"laser\", 0) 安全读取不存在的键，再用 say() 报出 \"laser:0\"\n# 3. 向前走 2 格修复节点 N-08\n",
+    "referenceSolution": "stock = get_stock()\nif stock.get(\"chip\", 0) >= 2:\n    deliver(\"chip\", 2)\nlaser_cnt = stock.get(\"laser\", 0)\nsay(f\"laser:{laser_cnt}\")\nmove(2)\nrepair()\n",
+    "goals": [
+      { "id": "g1", "type": "delivered", "expected": { "chip": 2 }, "label": "从仓库配货 chip × 2" },
+      { "id": "g2", "type": "say_contains", "substring": "laser:0", "label": "安全读取缺省库存并播报 laser:0" },
+      { "id": "g3", "type": "repair_all", "label": "前往 (3,1) 修复故障节点 N-08" }
+    ],
+    "starRule": { "requiredBadge": "has_if", "tip": "先用 if + .get() 检查库存再配货就能拿满 3 星！" },
+    "syntaxCard": {
+      "title": "字典（Dict）与 .get() 防报错",
+      "plainZh": "字典用「键: 值」存数据，像查词典一样快。直接写 stock['laser'] 如果没这个键会直接 KeyError 崩溃，改用 stock.get('laser', 0) 会安全返回默认值 0。",
+      "snippet": "stock = get_stock()\ncnt = stock.get(\"chip\", 0)\nif cnt >= 2:\n    deliver(\"chip\", 2)"
+    },
+    "offlineHints": {
+      "lv1": "记住三个小目标：配货 chip 2 个、用 .get() 安全读 laser 并 say('laser:0')、最后走 2 步修节点。",
+      "lv2": "不要直接写 stock['laser']，改用 stock.get('laser', 0) 就不会触发 KeyError。",
+      "lv3": "类比：安全查字典并输出：\nn = bag.get('cable', 0)\nsay(f'cable:{n}')"
+    },
+    "aiMappingCard": {
+      "title": "Dict.get() = 解析大模型 JSON 响应防 KeyError",
+      "gameCode": "laser_cnt = stock.get(\"laser\", 0)",
+      "realAiCode": "risk_level = llm_json.get(\"risk_level\", \"unknown\")\nusage = resp.get(\"usage\", {}).get(\"total_tokens\", 0)",
+      "takeaway": "大模型返回的 JSON 字段经常漏键或结构变化，老手永远用 .get(key, 默认值) 防线上崩服。"
+    },
+    "quickSnippets": ["stock.get(\"chip\", 0)", "deliver(\"chip\", 2)", "stock.get(\"laser\", 0)", "repair()"]
+  },
+  {
+    "id": "3-3",
+    "chapter": 3,
+    "chapterTitle": "数据仓库",
+    "order": 9,
+    "title": "工单嵌套 list[dict]",
+    "story": "调度台涌入一批嵌套工单！用列表推导式提取出所有 status == 'urgent' 的工单编号并提交，再顺手收集前方晶石。",
+    "topic": "list_dict",
+    "concepts": ["嵌套 list[dict]", "列表推导式"],
+    "grid": { "width": 5, "height": 3, "walls": [[1, 0], [3, 2]] },
+    "botStart": { "x": 1, "y": 1, "dir": "E", "energy": 100 },
+    "entities": {
+      "crystals": [{ "id": "C-ORD", "x": 3, "y": 1, "energy": 70, "kind": "teal" }],
+      "brokenNodes": [],
+      "chargers": [],
+      "beacons": []
+    },
+    "scenarioData": {
+      "orders": [
+        { "id": "ORD-1", "status": "normal", "zone": "A" },
+        { "id": "ORD-2", "status": "urgent", "zone": "B" },
+        { "id": "ORD-3", "status": "done", "zone": "A" },
+        { "id": "ORD-4", "status": "urgent", "zone": "C" }
+      ]
+    },
+    "starterCode": "orders = get_orders()\n# orders 长这样：[{\"id\": \"ORD-1\", \"status\": \"normal\"}, ...]\n# 用一行列表推导式筛出所有 status == \"urgent\" 的工单 id 并提交\n",
+    "referenceSolution": "orders = get_orders()\nurgent_ids = [o[\"id\"] for o in orders if o.get(\"status\") == \"urgent\"]\nsubmit_orders(urgent_ids)\nmove(2)\ncollect()\n",
+    "goals": [
+      { "id": "g1", "type": "submitted_orders_ids", "expectedIds": ["ORD-2", "ORD-4"], "label": "提取并提交紧急工单 ['ORD-2', 'ORD-4']" },
+      { "id": "g2", "type": "collect_all", "label": "前往 (3,1) 拾取奖励晶石" }
+    ],
+    "starRule": { "requiredBadge": "has_listcomp", "tip": "用一行列表推导式 [o['id'] for o in orders if ...] 即可点亮 3 星！" },
+    "syntaxCard": {
+      "title": "列表推导式（Python 最优雅的数据过滤）",
+      "plainZh": "把 for + if + append 浓缩成一行方括号：[要留下的东西 for 元素 in 列表 if 筛选条件]。",
+      "snippet": "urgent_ids = [\n    o[\"id\"] for o in orders if o[\"status\"] == \"urgent\"\n]"
+    },
+    "offlineHints": {
+      "lv1": "观察 orders 的结构：它是一个列表，里面每个元素都是字典，包含 'id' 和 'status' 两个键。",
+      "lv2": "筛选条件是 o.get('status') == 'urgent'，筛出来的新列表交给 submit_orders(...)，然后 move(2) + collect()。",
+      "lv3": "类比：提取所有已启用的用户名字：\nnames = [u['name'] for u in users if u['active']]"
+    },
+    "aiMappingCard": {
+      "title": "list[dict] = 大模型对话 messages 的唯一标准数据结构",
+      "gameCode": "urgent_ids = [o[\"id\"] for o in orders if o[\"status\"] == \"urgent\"]",
+      "realAiCode": "user_msgs = [m[\"content\"] for m in messages if m[\"role\"] == \"user\"]",
+      "takeaway": "OpenAI / DeepSeek 的对话历史 messages、RAG 召回文档列表、工具调用列表，全都是 list[dict]！"
+    },
+    "quickSnippets": ["[o[\"id\"] for o in orders if o[\"status\"] == \"urgent\"]", "submit_orders(urgent_ids)", "move(2)", "collect()"]
+  },
+  {
+    "id": "4-1",
+    "chapter": 4,
+    "chapterTitle": "技能与防爆",
+    "order": 10,
+    "title": "封装技能函数 def",
+    "story": "工坊有两条平行维修廊道，动作完全一样！用 def 封装一个可复用的 patrol(steps) 函数，调两次就收工。",
+    "topic": "functions",
+    "concepts": ["def 函数定义", "参数与默认参数", "return 返回值"],
+    "grid": { "width": 6, "height": 4, "walls": [[2, 1], [3, 1]] },
+    "botStart": { "x": 1, "y": 0, "dir": "E", "energy": 100 },
+    "entities": {
+      "crystals": [
+        { "id": "C1", "x": 2, "y": 0, "energy": 30, "kind": "amber" },
+        { "id": "C2", "x": 4, "y": 0, "energy": 30, "kind": "amber" },
+        { "id": "C3", "x": 3, "y": 2, "energy": 30, "kind": "amber" },
+        { "id": "C4", "x": 1, "y": 2, "energy": 30, "kind": "amber" }
+      ],
+      "brokenNodes": [],
+      "chargers": [],
+      "beacons": []
+    },
+    "scenarioData": {},
+    "starterCode": "# 封装一个巡逻采集函数，每走一步如果脚下有晶石就采集，最后返回采集总数\ndef patrol(steps):\n    count = 0\n    for _ in range(steps):\n        move()\n        if scan()[\"here\"] == \"crystal\":\n            collect()\n            count += 1\n    return count\n\n# 下面调用 patrol(3) 走完上走廊，再转弯绕到下走廊调一次 patrol(3)\n",
+    "referenceSolution": "def patrol(steps: int = 3) -> int:\n    count = 0\n    for _ in range(steps):\n        move()\n        if scan()[\"here\"] == \"crystal\":\n            collect()\n            count += 1\n    return count\n\ntotal = patrol(3)\nturn_right()\nmove(2)\nturn_right()\ntotal += patrol(3)\nsay(f\"共采集:{total}\")\n",
+    "goals": [
+      { "id": "g1", "type": "collect_all", "label": "上下两条走廊共采集全部 4 枚晶石" },
+      { "id": "g2", "type": "say_contains", "substring": "4", "label": "播报函数返回的总采集数 4" }
+    ],
+    "starRule": { "requiredBadge": "has_def", "tip": "用 def 封装可复用技能函数即可拿满 3 星！" },
+    "syntaxCard": {
+      "title": "函数 def（打包重复逻辑的技能卡）",
+      "plainZh": "用 def 函数名(参数): 把一段常用操作打包起来，用 return 把计算结果交回调用者，以后想用多少次就调多少次。",
+      "snippet": "def patrol(steps):\n    ...\n    return count\n\ntotal = patrol(3)"
+    },
+    "offlineHints": {
+      "lv1": "patrol(3) 会带 PyBot 从 (1,0) 走到 (4,0)。到了 (4,0) 后右转走 2 格到 (4,2)，再右转面朝西，再调一次 patrol(3)！",
+      "lv2": "别忘了把两次 patrol(3) 的返回值加起来，并用 say(f'共采集:{total}') 汇报总数 4。",
+      "lv3": "类比：累加两次函数返回值：\nn1 = work(3)\nturn_right()\nn2 = work(3)\nsay(n1 + n2)"
+    },
+    "aiMappingCard": {
+      "title": "def 函数封装 = 编写 Agent 可调用的 Tool 工具",
+      "gameCode": "def patrol(steps: int = 3) -> int:\n    ...\n    return count",
+      "realAiCode": "def search_laws(query: str, top_k: int = 3) -> list[dict]:\n    \"\"\"供 Agent 调用的法条检索工具\"\"\"\n    return hybrid_retriever.search(query, top_k)",
+      "takeaway": "AI Agent 之所以能干活，就是因为开发者把每个能力封装成输入输出清晰的 Python 函数（Tool）。"
+    },
+    "quickSnippets": ["total = patrol(3)", "turn_right()", "move(2)", "say(f\"共采集:{total}\")"]
+  },
+  {
+    "id": "4-2",
+    "chapter": 4,
+    "chapterTitle": "技能与防爆",
+    "order": 11,
+    "title": "抢修损坏 JSON 包",
+    "story": "星际干扰让中控发来的 JSON 指令包里混进了 2 条乱码！用 json.loads() 配合 try/except 安全跳过坏包，只执行合法指令。",
+    "topic": "json_try_except",
+    "concepts": ["json.loads()", "try / except 异常捕获"],
+    "grid": { "width": 5, "height": 3, "walls": [[0, 0], [4, 2]] },
+    "botStart": { "x": 1, "y": 1, "dir": "E", "energy": 100 },
+    "entities": {
+      "crystals": [{ "id": "C-SIG", "x": 3, "y": 1, "energy": 60, "kind": "teal" }],
+      "brokenNodes": [],
+      "chargers": [],
+      "beacons": []
+    },
+    "scenarioData": {
+      "signalPackets": [
+        "{\"action\": \"move\", \"steps\": 1}",
+        "{坏掉的JSON_###",
+        "{\"action\": \"move\", \"steps\": 1}",
+        "NOT_JSON_AT_ALL",
+        "{\"action\": \"collect\"}"
+      ]
+    },
+    "starterCode": "import json\n\npackets = get_signal_packets()\n# 遍历 packets，用 try / except json.JSONDecodeError 解析每个包\n# 解析成功就把字典传给 apply_signal(cmd)\nfor raw in packets:\n    cmd = json.loads(raw)\n    apply_signal(cmd)\n",
+    "referenceSolution": "import json\n\npackets = get_signal_packets()\nfor raw in packets:\n    try:\n        cmd = json.loads(raw)\n        apply_signal(cmd)\n    except json.JSONDecodeError:\n        say(\"跳过损坏信号包\")\n",
+    "goals": [
+      { "id": "g1", "type": "signals_applied_min", "count": 3, "label": "安全解析并执行全部 3 条合法信号指令" },
+      { "id": "g2", "type": "collect_all", "label": "成功采集目标晶石 C-SIG" }
+    ],
+    "starRule": { "requiredBadge": "has_try_except", "tip": "用 try / except 捕获 json.JSONDecodeError 防崩服即可拿满 3 星！" },
+    "syntaxCard": {
+      "title": "try / except + json.loads（线上防崩护盾）",
+      "plainZh": "把可能炸雷的代码放进 try: 里，一旦报错立刻跳进 except: 做兜底，程序不会直接崩溃中断。",
+      "snippet": "try:\n    cmd = json.loads(raw)\n    apply_signal(cmd)\nexcept json.JSONDecodeError:\n    continue  # 安全跳过坏包"
+    },
+    "offlineHints": {
+      "lv1": "直接跑初始代码会在第 2 个包炸出 JSONDecodeError！把 json.loads(raw) 和 apply_signal(cmd) 包进 try: 里。",
+      "lv2": "在 try: 块下面接一个 except json.JSONDecodeError:，里面写 continue 或 say('跳过坏包') 让循环继续跑完。",
+      "lv3": "类比：安全解析列表里的文本：\nfor text in items:\n    try:\n        data = json.loads(text)\n    except json.JSONDecodeError:\n        continue"
+    },
+    "aiMappingCard": {
+      "title": "try/except json.loads = 大模型结构化输出必写护盾",
+      "gameCode": "try:\n    cmd = json.loads(raw)\nexcept json.JSONDecodeError:\n    continue",
+      "realAiCode": "try:\n    parsed = json.loads(llm_output)\nexcept json.JSONDecodeError:\n    parsed = fallback_parse(llm_output)",
+      "takeaway": "大模型哪怕加了 JSON 提示词偶尔也会多吐字符导致解析失败，try/except 是 AI 应用上线不翻车的第一道铁盾。"
+    },
+    "quickSnippets": ["try:", "except json.JSONDecodeError:", "cmd = json.loads(raw)", "apply_signal(cmd)"]
+  },
+  {
+    "id": "4-3",
+    "chapter": 4,
+    "chapterTitle": "技能与防爆",
+    "order": 12,
+    "title": "稳健重试器",
+    "story": "信标 B1 信号极不稳定（前 2 次都会超时，第 3 次才成功），信标 B2 已彻底离线（3 次全超时）。写一个带重试与兜底的函数上报两者状态！",
+    "topic": "json_try_except",
+    "concepts": ["异常重试循环", "兜底默认值", "TimeoutError"],
+    "grid": { "width": 5, "height": 3, "walls": [[2, 0], [2, 2]] },
+    "botStart": { "x": 1, "y": 1, "dir": "E", "energy": 100 },
+    "entities": {
+      "crystals": [],
+      "brokenNodes": [],
+      "chargers": [],
+      "beacons": [
+        { "id": "B1", "x": 2, "y": 1 },
+        { "id": "B2", "x": 3, "y": 1 }
+      ]
+    },
+    "scenarioData": {
+      "beacons": {
+        "B1": ["TIMEOUT", "TIMEOUT", "OK-99"],
+        "B2": ["TIMEOUT", "TIMEOUT", "TIMEOUT"]
+      }
+    },
+    "starterCode": "# 补全 safe_read(beacon_id, retries=3)：\n# 尝试调用 read_sensor(beacon_id)，如果 TimeoutError 就重试；全失败返回 \"OFFLINE\"\ndef safe_read(beacon_id, retries=3):\n    return read_sensor(beacon_id)\n\nfor bid in [\"B1\", \"B2\"]:\n    move()\n    val = safe_read(bid, retries=3)\n    report_sensor(bid, val)\n",
+    "referenceSolution": "def safe_read(beacon_id: str, retries: int = 3) -> str:\n    for _ in range(retries):\n        try:\n            return read_sensor(beacon_id)\n        except TimeoutError:\n            continue\n    return \"OFFLINE\"\n\nfor bid in [\"B1\", \"B2\"]:\n    move()\n    val = safe_read(bid, retries=3)\n    report_sensor(bid, val)\n",
+    "goals": [
+      { "id": "g1", "type": "sensor_reports", "expected": { "B1": "OK-99", "B2": "OFFLINE" }, "label": "正确上报 B1=OK-99 且 B2 兜底为 OFFLINE" }
+    ],
+    "starRule": { "requiredBadge": "has_try_except", "tip": "结合 for 重试 + try/except TimeoutError + 兜底返回值即可拿满 3 星！" },
+    "syntaxCard": {
+      "title": "重试循环 + 降级兜底模式",
+      "plainZh": "在 for _ in range(retries): 里用 try 调用不稳定接口，成功立刻 return，超时就 continue 重试；循环结束还没成功就返回安全默认值。",
+      "snippet": "for _ in range(3):\n    try:\n        return read_sensor(bid)\n    except TimeoutError:\n        continue\nreturn \"OFFLINE\""
+    },
+    "offlineHints": {
+      "lv1": "把 safe_read 里的单次调用改成 for _ in range(retries): 循环，在循环里用 try/except TimeoutError 包住。",
+      "lv2": "循环内成功时直接 return read_sensor(beacon_id)；如果 3 次都超时走出了循环，最后 return 'OFFLINE'。",
+      "lv3": "类比：最多试 3 次查天气：\ndef fetch(city):\n    for _ in range(3):\n        try:\n            return api(city)\n        except TimeoutError:\n            continue\n    return 'UNKNOWN'"
+    },
+    "aiMappingCard": {
+      "title": "Timeout 重试 + 降级 = 生产级 LLM 调用封装",
+      "gameCode": "for _ in range(retries):\n    try:\n        return read_sensor(bid)\n    except TimeoutError:\n        continue\nreturn \"OFFLINE\"",
+      "realAiCode": "for attempt in range(3):\n    try:\n        return await client.chat.completions.create(...)\n    except APITimeoutError:\n        continue\nreturn offline_demo_reply()",
+      "takeaway": "大模型接口偶发限流或超时是常态，写好「重试 + 降级兜底」是从玩具 Demo 迈向生产级 AI 应用的分水岭。"
+    },
+    "quickSnippets": ["for _ in range(retries):", "try:", "except TimeoutError:", "return \"OFFLINE\""]
+  },
+  {
+    "id": "5-1",
+    "chapter": 5,
+    "chapterTitle": "造一个智能体",
+    "order": 13,
+    "title": "打造 PyBot 类",
+    "story": "把零散动作升级成有记忆的智能体！定义一个 class WorkerBot，在 __init__ 里记录名字和完成数，用实例方法自动完成巡修并汇报。",
+    "topic": "oop_typing_stream",
+    "concepts": ["class 类定义", "__init__ 构造方法", "self 实例状态"],
+    "grid": { "width": 5, "height": 3, "walls": [[0, 2], [4, 0]] },
+    "botStart": { "x": 0, "y": 1, "dir": "E", "energy": 100 },
+    "entities": {
+      "crystals": [{ "id": "C-A", "x": 1, "y": 1, "energy": 50, "kind": "amber" }],
+      "brokenNodes": [{ "id": "N-A", "x": 3, "y": 1, "code": "SYNC" }],
+      "chargers": [],
+      "beacons": []
+    },
+    "scenarioData": {},
+    "starterCode": "# 补全 WorkerBot 类：在 step_and_work() 里前进 1 格并按脚下状态采集或修复，同时 self.done += 1\nclass WorkerBot:\n    def __init__(self, name):\n        self.name = name\n        self.done = 0\n\n    def step_and_work(self):\n        move()\n\nbot = WorkerBot(\"Star-01\")\nfor _ in range(3):\n    bot.step_and_work()\nsay(f\"{bot.name} 完成 {bot.done} 项\")\n",
+    "referenceSolution": "class WorkerBot:\n    def __init__(self, name: str):\n        self.name = name\n        self.done = 0\n\n    def step_and_work(self) -> None:\n        move()\n        here = scan()[\"here\"]\n        if here == \"crystal\":\n            collect()\n            self.done += 1\n        elif here == \"broken_node\":\n            repair()\n            self.done += 1\n\nbot = WorkerBot(\"Star-01\")\nfor _ in range(3):\n    bot.step_and_work()\nsay(f\"{bot.name} 完成 {bot.done} 项\")\n",
+    "goals": [
+      { "id": "g1", "type": "collect_all", "label": "采集晶石 C-A" },
+      { "id": "g2", "type": "repair_all", "label": "修复节点 N-A" },
+      { "id": "g3", "type": "say_contains", "substrings": ["Star-01", "2"], "label": "通过实例属性播报 Star-01 完成 2 项" }
+    ],
+    "starRule": { "requiredBadge": "has_class", "tip": "用 class + self 管理智能体状态即可拿满 3 星！" },
+    "syntaxCard": {
+      "title": "类（Class）与 self 状态记忆",
+      "plainZh": "类就像机器人蓝图：__init__ 在出生时给它装上记忆属性（self.done = 0），方法（def）就是它能执行的技能。",
+      "snippet": "class WorkerBot:\n    def __init__(self, name):\n        self.name = name\n        self.done = 0\n    def work(self):\n        self.done += 1"
+    },
+    "offlineHints": {
+      "lv1": "在 step_and_work(self) 里，move() 之后用 scan()['here'] 判断脚下是 'crystal' 还是 'broken_node'。",
+      "lv2": "采集或修复成功后，别忘了给自己的记忆计数器加一：self.done += 1。",
+      "lv3": "类比：在类方法里更新自身属性：\ndef handle(self):\n    if scan()['here'] == 'crystal':\n        collect()\n        self.done += 1"
+    },
+    "aiMappingCard": {
+      "title": "class + self = 读懂 LangChain / FastAPI / Agent 框架",
+      "gameCode": "class WorkerBot:\n    def __init__(self, name):\n        self.done = 0",
+      "realAiCode": "class SocraticMentorAgent:\n    def __init__(self, client, model: str):\n        self.client = client\n        self.history: list[dict] = []",
+      "takeaway": "AI 框架里的 Agent、Retriever、Tool 全是类（Class）：用 self 保存客户端连接和记忆上下文，用方法对外提供能力。"
+    },
+    "quickSnippets": ["here = scan()[\"here\"]", "if here == \"crystal\":", "elif here == \"broken_node\":", "self.done += 1"]
+  },
+  {
+    "id": "5-2",
+    "chapter": 5,
+    "chapterTitle": "造一个智能体",
+    "order": 14,
+    "title": "工单契约校验 Type Hints",
+    "story": "传送带送来 4 个工单箱，部分缺少字段或类型错乱！编写带类型注解的 validate_crate(crate: dict) -> bool，把合规箱放行、坏箱拦截。",
+    "topic": "oop_typing_stream",
+    "concepts": ["类型注解 Type Hints", "isinstance() 契约校验"],
+    "grid": { "width": 5, "height": 3, "walls": [[0, 0], [4, 2]] },
+    "botStart": { "x": 1, "y": 1, "dir": "E", "energy": 100 },
+    "entities": {
+      "crystals": [],
+      "brokenNodes": [],
+      "chargers": [],
+      "beacons": []
+    },
+    "scenarioData": {
+      "crates": [
+        { "id": "K1", "item": "gpu", "qty": 2 },
+        { "id": "K2", "item": "gpu", "qty": "two" },
+        { "id": "K3", "qty": 4 },
+        { "id": "K4", "item": "sensor", "qty": 1 }
+      ]
+    },
+    "starterCode": "# 规则：合规工单必须有字符串类型的 \"item\"，以及 > 0 的整数 \"qty\"\ndef validate_crate(crate: dict) -> bool:\n    return True\n\nfor c in get_crates():\n    ok = validate_crate(c)\n    route_crate(c[\"id\"], ok)\n",
+    "referenceSolution": "def validate_crate(crate: dict) -> bool:\n    item = crate.get(\"item\")\n    qty = crate.get(\"qty\")\n    return isinstance(item, str) and len(item) > 0 and isinstance(qty, int) and qty > 0\n\nfor c in get_crates():\n    ok = validate_crate(c)\n    route_crate(c[\"id\"], ok)\nmove()\n",
+    "goals": [
+      { "id": "g1", "type": "crates_routed", "expected": { "K1": true, "K2": false, "K3": false, "K4": true }, "label": "准确放行 K1/K4，拦截类型/字段错误的 K2/K3" }
+    ],
+    "starRule": { "requiredBadge": "has_type_hints", "tip": "保留并编写标准类型注解 (crate: dict) -> bool 即可拿满 3 星！" },
+    "syntaxCard": {
+      "title": "类型注解（Type Hints）与 isinstance",
+      "plainZh": "在参数后写 : dict、在括号后写 -> bool 标明输入输出类型；用 isinstance(x, int) 检查变量是不是合法整数。",
+      "snippet": "def check(data: dict) -> bool:\n    return isinstance(data.get(\"qty\"), int)"
+    },
+    "offlineHints": {
+      "lv1": "仔细看 4 个箱子：K2 的 qty 是字符串 'two'，K3 根本没有 'item' 字段，所以这两个都应该返回 False。",
+      "lv2": "用 crate.get('item') 检查 isinstance(item, str)，用 crate.get('qty') 检查 isinstance(qty, int) and qty > 0。",
+      "lv3": "类比：校验年龄字段是否是正整数：\ndef valid_user(u: dict) -> bool:\n    age = u.get('age')\n    return isinstance(age, int) and age > 0"
+    },
+    "aiMappingCard": {
+      "title": "Type Hints + 契约校验 = FastAPI & Pydantic 核心灵魂",
+      "gameCode": "def validate_crate(crate: dict) -> bool:\n    return isinstance(crate.get(\"qty\"), int)",
+      "realAiCode": "class ChatRequest(BaseModel):\n    query: str\n    top_k: int = Field(default=3, ge=1, le=10)",
+      "takeaway": "FastAPI 和 Pydantic 就是靠 Python 类型注解自动帮你挡掉非法请求和畸形模型输出，这关练的就是接口契约思维。"
+    },
+    "quickSnippets": ["isinstance(item, str)", "isinstance(qty, int)", "crate.get(\"item\")", "crate.get(\"qty\")"]
+  },
+  {
+    "id": "5-3",
+    "chapter": 5,
+    "chapterTitle": "造一个智能体",
+    "order": 15,
+    "title": "逐帧汇报流 yield",
+    "story": "中控台要实时看巡逻直播，不想等走完再一次性看日志！写一个带 yield 的生成器函数，每走一步立刻吐出一条位置事件流。",
+    "topic": "oop_typing_stream",
+    "concepts": ["yield 生成器", "流式事件产出"],
+    "grid": { "width": 6, "height": 3, "walls": [[0, 0], [5, 2]] },
+    "botStart": { "x": 1, "y": 1, "dir": "E", "energy": 100 },
+    "entities": {
+      "crystals": [{ "id": "C-END", "x": 4, "y": 1, "energy": 60, "kind": "teal" }],
+      "brokenNodes": [],
+      "chargers": [],
+      "beacons": []
+    },
+    "scenarioData": {},
+    "starterCode": "# 用 yield 写一个生成器函数：循环 3 次，每次 move() 后 yield 一个含位置和电量的字典\ndef patrol_stream(steps: int):\n    for i in range(steps):\n        pos = move()\n        # 在这里用 yield 产出一条流事件\n        pass\n\nstream_report(patrol_stream(3))\ncollect()\n",
+    "referenceSolution": "def patrol_stream(steps: int):\n    for i in range(steps):\n        pos = move()\n        yield {\"step\": i + 1, \"pos\": pos, \"energy\": get_energy()}\n\nstream_report(patrol_stream(3))\ncollect()\n",
+    "goals": [
+      { "id": "g1", "type": "stream_min_events", "count": 3, "label": "通过 yield 生成器逐帧推送至少 3 条实时事件" },
+      { "id": "g2", "type": "collect_all", "label": "抵达 (4,1) 采集终点晶石" }
+    ],
+    "starRule": { "requiredBadge": "has_yield", "tip": "用 yield 替代一次性 return 列表即可拿满 3 星！" },
+    "syntaxCard": {
+      "title": "yield 生成器（边生产边吐结果）",
+      "plainZh": "普通 return 会把结果全部算完才给出去；yield 像流水线传送带，每算好一条立刻吐一条，暂停等下次再继续。",
+      "snippet": "def gen(n):\n    for i in range(n):\n        yield {\"step\": i + 1}"
+    },
+    "offlineHints": {
+      "lv1": "把循环里的 pass 换成 yield {...}，让每走一步都能实时吐出一个事件字典给 stream_report()。",
+      "lv2": "例如写：yield {'step': i + 1, 'pos': pos, 'energy': get_energy()}，外层的 stream_report(patrol_stream(3)) 会逐帧接收它。",
+      "lv3": "类比：逐字吐出一段回复：\ndef token_stream(words):\n    for w in words:\n        yield {'delta': w}"
+    },
+    "aiMappingCard": {
+      "title": "yield 生成器 = ChatGPT / DeepSeek 打字机流式输出底层",
+      "gameCode": "for i in range(steps):\n    pos = move()\n    yield {\"step\": i + 1, \"pos\": pos}",
+      "realAiCode": "async def stream_answer(prompt: str):\n    async for chunk in llm_stream(prompt):\n        yield f\"data: {chunk}\\n\\n\"",
+      "takeaway": "大模型应用里最经典的 SSE 打字机流式推送（包括本项目自己的 AI 导师接口），底层靠的就是 Python 的 yield！"
+    },
+    "quickSnippets": ["yield {\"step\": i + 1, \"pos\": pos}", "get_energy()", "collect()"]
+  },
+  {
+    "id": "6-1",
+    "chapter": 6,
+    "chapterTitle": "AI 调度中心",
+    "order": 16,
+    "title": "迷你 Prompt 工程师",
+    "story": "进入 AI 调度中心！先扫描当前地图拿到故障节点编码，再按 OpenAI 标准组装 system + user 两条 messages，交给中控自动派发修复！",
+    "topic": "ai_pipeline",
+    "concepts": ["Prompt 模板组装", "messages 协议 (system/user)"],
+    "grid": { "width": 5, "height": 3, "walls": [[0, 2], [4, 0]] },
+    "botStart": { "x": 1, "y": 1, "dir": "E", "energy": 100 },
+    "entities": {
+      "crystals": [],
+      "brokenNodes": [{ "id": "N-AI1", "x": 3, "y": 1, "code": "ERR-709" }],
+      "chargers": [],
+      "beacons": []
+    },
+    "scenarioData": {
+      "promptSpec": {
+        "requiredTerms": ["星核维修专家", "ERR-709", "JSON"],
+        "autoDispatch": [
+          { "action": "move", "steps": 2 },
+          { "action": "repair" },
+          { "action": "say", "text": "AI按Prompt指令完成修复!" }
+        ]
+      }
+    },
+    "starterCode": "targets = scan_all()\ncode = targets[0][\"code\"]\n\n# 组装标准 messages 列表：\n# 1) system 消息需包含角色设定「星核维修专家」和输出要求「JSON」\n# 2) user 消息用 f-string 带入故障码 code\nmessages = [\n    {\"role\": \"system\", \"content\": \"\"},\n    {\"role\": \"user\", \"content\": \"\"}\n]\nsubmit_prompt(messages)\n",
+    "referenceSolution": "targets = scan_all()\ncode = targets[0][\"code\"]\nmessages = [\n    {\"role\": \"system\", \"content\": \"你是星核维修专家，请严格按 JSON 格式返回维修步骤。\"},\n    {\"role\": \"user\", \"content\": f\"检测到故障节点，故障码为 {code}，请立即生成修复计划。\"}\n]\nsubmit_prompt(messages)\n",
+    "goals": [
+      { "id": "g1", "type": "prompt_valid", "label": "组装包含角色、JSON 约束与动态故障码的标准 messages" },
+      { "id": "g2", "type": "repair_all", "label": "中控校验通过并自动驱动 PyBot 修复 N-AI1" }
+    ],
+    "starRule": { "requiredBadge": "has_fstring", "tip": "用 f-string 把扫描到的故障码动态注入 user Prompt 即可拿满 3 星！" },
+    "syntaxCard": {
+      "title": "大模型标准 messages 协议",
+      "plainZh": "调用几乎所有主流大模型（OpenAI/DeepSeek/Qwen）都传同一个列表：system 定角色与格式规则，user 放动态业务上下文。",
+      "snippet": "messages = [\n    {\"role\": \"system\", \"content\": \"你是星核维修专家，输出 JSON\"},\n    {\"role\": \"user\", \"content\": f\"故障码：{code}\"}\n]"
+    },
+    "offlineHints": {
+      "lv1": "把 system 的 content 填上角色「星核维修专家」和「JSON」格式要求，user 的 content 用 f-string 把变量 code 放进去。",
+      "lv2": "检查是否同时包含了三个关键词：星核维修专家、JSON、以及通过 {code} 动态带入的 ERR-709。",
+      "lv3": "类比：\nmessages = [\n    {'role': 'system', 'content': '你是客服助手，请用 JSON 回复'},\n    {'role': 'user', 'content': f'订单号：{order_id}'}\n]"
+    },
+    "aiMappingCard": {
+      "title": "这一关写的 messages，原封不动就能发给 DeepSeek / OpenAI",
+      "gameCode": "messages = [\n  {\"role\": \"system\", \"content\": \"你是星核维修专家...\"},\n  {\"role\": \"user\", \"content\": f\"故障码：{code}\"}\n]",
+      "realAiCode": "resp = client.chat.completions.create(\n    model=\"deepseek-chat\",\n    messages=messages,\n    response_format={\"type\": \"json_object\"}\n)",
+      "takeaway": "恭喜！你刚才写的代码结构已经和真实 AI 应用开发岗位里调用大模型的标准载荷 100% 一致了。"
+    },
+    "quickSnippets": ["\"你是星核维修专家，请输出 JSON 计划\"", "f\"故障码为 {code}，请修复\"", "submit_prompt(messages)"]
+  },
+  {
+    "id": "6-2",
+    "chapter": 6,
+    "chapterTitle": "AI 调度中心",
+    "order": 17,
+    "title": "迷你 RAG 维修手册",
+    "story": "未知故障码 THERMAL-9 无法盲修！从 get_manual_docs() 知识库中写一个迷你检索打分函数，找出匹配度最高的维修方案并执行 repair(action)！",
+    "topic": "ai_pipeline",
+    "concepts": ["迷你 RAG 关键词检索", "打分排序 Top-1"],
+    "grid": { "width": 5, "height": 3, "walls": [[1, 0], [3, 2]] },
+    "botStart": { "x": 1, "y": 1, "dir": "E", "energy": 100 },
+    "entities": {
+      "crystals": [],
+      "brokenNodes": [
+        { "id": "N-RAG", "x": 3, "y": 1, "code": "THERMAL-9", "requiredAction": "COOLANT_FLUSH" }
+      ],
+      "chargers": [],
+      "beacons": []
+    },
+    "scenarioData": {
+      "manualDocs": [
+        { "id": "DOC-1", "title": "电压波动排查", "keywords": ["VOLTAGE", "POWER", "SURGE"], "action": "VOLTAGE_CAL" },
+        { "id": "DOC-2", "title": "过热应急手册", "keywords": ["THERMAL", "HEAT", "THERMAL-9"], "action": "COOLANT_FLUSH" },
+        { "id": "DOC-3", "title": "网络重连规范", "keywords": ["NET", "PING", "TIMEOUT"], "action": "NET_RESET" }
+      ]
+    },
+    "starterCode": "move(2)\nfault_code = scan()[\"broken_code\"]\ndocs = get_manual_docs()\n\n# 写一个 retrieve_action(query, docs)：统计每个 doc['keywords'] 命中 query 的次数，返回得分最高的 action\ndef retrieve_action(query: str, docs: list) -> str:\n    best_action = \"\"\n    best_score = -1\n    for doc in docs:\n        score = 0\n        # 统计关键词命中分数...\n        if score > best_score:\n            best_score = score\n            best_action = doc[\"action\"]\n    return best_action\n\naction = retrieve_action(fault_code, docs)\nrepair(action)\n",
+    "referenceSolution": "move(2)\nfault_code = scan()[\"broken_code\"]\ndocs = get_manual_docs()\n\ndef retrieve_action(query: str, docs: list) -> str:\n    best_action = \"\"\n    best_score = -1\n    for doc in docs:\n        score = sum(1 for kw in doc[\"keywords\"] if kw in query)\n        if score > best_score:\n            best_score = score\n            best_action = doc[\"action\"]\n    return best_action\n\naction = retrieve_action(fault_code, docs)\nsay(f\"RAG命中方案:{action}\")\nrepair(action)\n",
+    "goals": [
+      { "id": "g1", "type": "repair_all", "label": "检索到正确维修方案 COOLANT_FLUSH 并成功修复节点" }
+    ],
+    "starRule": { "requiredBadge": "has_def", "tip": "封装 retrieve_action 检索函数按关键词打分选出 Top-1 即可拿满 3 星！" },
+    "syntaxCard": {
+      "title": "迷你 RAG（先检索知识库，再做决策）",
+      "plainZh": "RAG 的核心就两步：① 拿问题 query 去知识库 docs 里逐条算匹配分；② 把得分最高的 Top-K 依据拿出来用，杜绝瞎猜。",
+      "snippet": "score = sum(1 for kw in doc[\"keywords\"] if kw in query)\nif score > best_score:\n    best_score = score\n    best_action = doc[\"action\"]"
+    },
+    "offlineHints": {
+      "lv1": "fault_code 是 'THERMAL-9'。遍历 doc['keywords']，如果某个关键词 kw in query，就给当前文档的 score 加 1。",
+      "lv2": "把循环里计算分数的那行补全：for kw in doc['keywords']: if kw in query: score += 1，最后就能命中 DOC-2 的 COOLANT_FLUSH。",
+      "lv3": "类比：算文档命中了几个关键词：\nscore = 0\nfor kw in doc['keywords']:\n    if kw in query:\n        score += 1"
+    },
+    "aiMappingCard": {
+      "title": "打分检索 Top-1 = 真实企业 RAG 检索器的最小原型",
+      "gameCode": "score = sum(1 for kw in doc[\"keywords\"] if kw in query)\n# 取 best_score 最高的文档",
+      "realAiCode": "scores = bm25.get_scores(tokens) + vector_cosine(query_vec, doc_vecs)\ntop_docs = sorted(docs, key=lambda d: d.score, reverse=True)[:3]",
+      "takeaway": "高大上的 RAG（比如项目 2 明签里的 BM25+向量混合检索），本质就是把你刚写的关键词打分升级成了更准的打分函数！"
+    },
+    "quickSnippets": ["for kw in doc[\"keywords\"]:", "if kw in query:", "score += 1", "repair(action)"]
+  },
+  {
+    "id": "6-3",
+    "chapter": 6,
+    "chapterTitle": "AI 调度中心",
+    "order": 18,
+    "title": "迷你 Agent 工具调度器（毕业大关）",
+    "story": "终极毕业实战！AI 大脑返回了一段 JSON 工具调用计划，里面夹杂着一条危险越权指令 delete_base！解析 JSON、做工具白名单过滤、安全调度 PyBot 拿晶石修节点！",
+    "topic": "ai_pipeline",
+    "concepts": ["Agent Tool Calling", "白名单安全校验", "JSON + 异常综合"],
+    "grid": { "width": 6, "height": 3, "walls": [[0, 0], [5, 2]] },
+    "botStart": { "x": 1, "y": 1, "dir": "E", "energy": 100 },
+    "entities": {
+      "crystals": [{ "id": "C-FINAL", "x": 2, "y": 1, "energy": 100, "kind": "amber" }],
+      "brokenNodes": [{ "id": "N-FINAL", "x": 4, "y": 1, "code": "CORE-BOOT" }],
+      "chargers": [],
+      "beacons": []
+    },
+    "scenarioData": {
+      "toolPlanJson": "[{\"tool\": \"move\", \"args\": {\"steps\": 1}}, {\"tool\": \"collect\", \"args\": {}}, {\"tool\": \"delete_base\", \"args\": {}}, {\"tool\": \"move\", \"args\": {\"steps\": 2}}, {\"tool\": \"repair\", \"args\": {}}, {\"tool\": \"say\", \"args\": {\"text\": \"Agent 毕业通关!\"}}]"
+    },
+    "starterCode": "import json\n\nALLOWED = {\"move\", \"turn_left\", \"turn_right\", \"collect\", \"repair\", \"say\"}\nraw_plan = get_tool_plan_json()\n\n# 1. 用 try/except + json.loads(raw_plan) 解析出工具调用列表\n# 2. 用列表推导式过滤，只保留 call.get(\"tool\") in ALLOWED 的安全调用\n# 3. 把过滤后的 safe_plan 传给 execute_tool_plan(safe_plan)\n",
+    "referenceSolution": "import json\n\nALLOWED = {\"move\", \"turn_left\", \"turn_right\", \"collect\", \"repair\", \"say\"}\nraw_plan = get_tool_plan_json()\n\ntry:\n    raw_calls = json.loads(raw_plan)\nexcept json.JSONDecodeError:\n    raw_calls = []\n\nsafe_plan = [c for c in raw_calls if isinstance(c, dict) and c.get(\"tool\") in ALLOWED]\nexecute_tool_plan(safe_plan)\n",
+    "goals": [
+      { "id": "g1", "type": "collect_all", "label": "安全分派工具采集终极晶石 C-FINAL" },
+      { "id": "g2", "type": "repair_all", "label": "安全分派工具修复星核主控 N-FINAL" },
+      { "id": "g3", "type": "tools_executed_min", "count": 5, "label": "拦截越权工具并执行 5 条合法工具调用" }
+    ],
+    "starRule": { "requiredBadge": "has_try_except", "tip": "加上 try/except JSON 容错 + 白名单过滤，就是满星 AI Agent 工程师！" },
+    "syntaxCard": {
+      "title": "AI Agent 工具调用安全闭环",
+      "plainZh": "真实 Agent 执行流程：解析模型返回的 JSON 计划 → 用白名单过滤非法/危险工具 → 按序分派执行。",
+      "snippet": "raw_calls = json.loads(raw_plan)\nsafe_plan = [c for c in raw_calls if c.get(\"tool\") in ALLOWED]\nexecute_tool_plan(safe_plan)"
+    },
+    "offlineHints": {
+      "lv1": "把之前学过的三招合体：json.loads 解析 → 列表推导式按 ALLOWED 集合过滤 → execute_tool_plan(safe_plan) 执行。",
+      "lv2": "记得用 try/except json.JSONDecodeError 包住 json.loads(raw_plan)，过滤条件写 c.get('tool') in ALLOWED。",
+      "lv3": "类比：\ntry:\n    calls = json.loads(text)\nexcept json.JSONDecodeError:\n    calls = []\nvalid = [c for c in calls if c.get('tool') in ALLOWED]"
+    },
+    "aiMappingCard": {
+      "title": "毕业通关！你已经亲手写出了完整 AI Agent 执行核",
+      "gameCode": "safe_plan = [c for c in raw_calls if c.get(\"tool\") in ALLOWED]\nexecute_tool_plan(safe_plan)",
+      "realAiCode": "for tc in msg.tool_calls:\n    if tc.function.name in TOOL_REGISTRY:\n        args = json.loads(tc.function.arguments)\n        result = TOOL_REGISTRY[tc.function.name](**args)",
+      "takeaway": "从第 1 关的 move() 到现在的 Agent Tool Calling 调度器，你已经打通了 AI 应用开发工程师最核心的 Python 实战能力！"
+    },
+    "quickSnippets": ["json.loads(raw_plan)", "[c for c in raw_calls if c.get(\"tool\") in ALLOWED]", "execute_tool_plan(safe_plan)"]
+  }
+]

@@ -1009,6 +1009,7 @@ def run_level(
 
     user_globals: dict[str, Any] = {
         "__builtins__": _build_safe_builtins(_custom_print, _safe_import),
+        "__name__": "__main__",
         "_pybot_tick": _pybot_tick,
         # Core Bot APIs
         "move": move,
