@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import {
   Award,
-  BookOpen,
   CheckCircle2,
   ChevronDown,
-  ChevronUp,
   Circle,
   Cpu,
   Grid3X3,
@@ -40,6 +38,7 @@ import {
 import { PythonRunner, type EngineStatus } from "./engine/pythonRunner";
 import { PixelStage } from "./components/PixelStage";
 import { CodeEditor } from "./components/CodeEditor";
+import { GuidedWalkthrough } from "./components/GuidedWalkthrough";
 import { MentorDock } from "./components/MentorDock";
 import { WorkshopModal } from "./components/WorkshopModal";
 import { VictoryModal } from "./components/VictoryModal";
@@ -66,7 +65,7 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
 
   const [playback, dispatchPlayback] = useReducer(playbackReducer, initialPlaybackState);
   const [showCoords, setShowCoords] = useState(true);
-  const [showSyntaxCard, setShowSyntaxCard] = useState(false);
+  const [showWalkthrough, setShowWalkthrough] = useState(true);
   const [inspectorTab, setInspectorTab] = useState<"vars" | "console">("vars");
   const [mobileTab, setMobileTab] = useState<"code" | "inspect" | "mentor">("code");
 
@@ -166,7 +165,7 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
       setCode(progress.drafts[level.id] ?? level.starterCode);
       dispatchPlayback({ type: "RESET" });
       setVictoryOpen(false);
-      setShowSyntaxCard(false);
+      setShowWalkthrough(true);
     },
     [progress.drafts]
   );
@@ -224,6 +223,29 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
     handleCodeChange(activeLevel.starterCode);
     dispatchPlayback({ type: "RESET" });
   };
+
+  const handleInsertStepHint = useCallback(
+    (snippet: string, replacePattern?: string | null) => {
+      setCode((prev) => {
+        let next: string;
+        if (replacePattern) {
+          const re = new RegExp(replacePattern);
+          if (re.test(prev)) {
+            next = prev.replace(re, snippet);
+          } else {
+            const trimmedEnd = prev.replace(/\s+$/, "");
+            next = trimmedEnd ? `${trimmedEnd}\n${snippet}\n` : `${snippet}\n`;
+          }
+        } else {
+          const trimmedEnd = prev.replace(/\s+$/, "");
+          next = trimmedEnd ? `${trimmedEnd}\n${snippet}\n` : `${snippet}\n`;
+        }
+        setProgress((p) => saveDraftCode(p, activeLevel.id, next));
+        return next;
+      });
+    },
+    [activeLevel.id]
+  );
 
   const handleRetryEngine = () => {
     setEngineError(null);
@@ -585,48 +607,30 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
           ))}
         </div>
 
-        {/* RIGHT PANE: Mission + 30s Syntax Card + CodeMirror 6 + Socratic AI Mentor */}
+        {/* RIGHT PANE: Mission + Live Guided Walkthrough + CodeMirror 6 + Socratic AI Mentor */}
         <section className="lg:col-span-6 space-y-3 min-w-0 flex flex-col">
           {/* Mission & Goals Card */}
           <div className="pixel-card p-3.5 space-y-2.5">
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <h1 className="text-base font-black leading-snug">
-                  {activeLevel.title}
-                </h1>
-                <p className="text-xs text-[#3C444F] mt-1 leading-relaxed">
-                  {activeLevel.story}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowSyntaxCard((v) => !v)}
-                className="pixel-btn shrink-0 px-2.5 py-1 bg-[#FDECC8] text-xs font-bold flex items-center gap-1 cursor-pointer"
-              >
-                <BookOpen className="w-3.5 h-3.5" />
-                30 秒语法速查卡
-                {showSyntaxCard ? (
-                  <ChevronUp className="w-3.5 h-3.5" />
-                ) : (
-                  <ChevronDown className="w-3.5 h-3.5" />
-                )}
-              </button>
+            <div>
+              <h1 className="text-base font-black leading-snug">
+                {activeLevel.title}
+              </h1>
+              <p className="text-xs text-[#3C444F] mt-1 leading-relaxed">
+                {activeLevel.story}
+              </p>
             </div>
 
-            {/* Collapsible 30-Second Syntax Card */}
-            {showSyntaxCard && (
-              <div className="rounded-lg border-2 border-[#E89B2D] bg-[#FBF7EE] p-3 space-y-2">
-                <div className="font-extrabold text-xs text-[#1E242B]">
-                  📖 {activeLevel.syntaxCard.title}
-                </div>
-                <p className="text-xs text-[#3C444F] leading-relaxed">
-                  {activeLevel.syntaxCard.plainZh}
-                </p>
-                <pre className="rounded-md bg-[#232A36] text-[#F4EFE6] p-2.5 text-xs font-mono overflow-x-auto">
-                  {activeLevel.syntaxCard.snippet}
-                </pre>
-              </div>
-            )}
+            {/* Interactive Step-by-Step Guide (OPEN by default for 0-base learners!) */}
+            <GuidedWalkthrough
+              level={activeLevel}
+              code={code}
+              hasPassedRun={Boolean(playback.result?.passed)}
+              expanded={showWalkthrough}
+              onToggleExpand={() => setShowWalkthrough((v) => !v)}
+              onInsertHint={handleInsertStepHint}
+              onRunNow={() => void handleRun()}
+              canRun={!isRunning && engineStatus === "ready"}
+            />
 
             {/* Goal Checklist */}
             <div className="space-y-1">
@@ -679,6 +683,7 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
               activeLine={activeExecLine}
               onRunShortcut={() => void handleRun()}
               quickSnippets={activeLevel.quickSnippets}
+              commandCards={activeLevel.commandCards}
             />
           </div>
 

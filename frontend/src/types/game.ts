@@ -44,6 +44,19 @@ export interface LevelGoal {
   [key: string]: unknown;
 }
 
+export interface WalkthroughStep {
+  title: string;
+  instruction: string;
+  checkRegex: string | null;
+  insertHint: string | null;
+  replacePattern?: string | null;
+}
+
+export interface CommandCard {
+  code: string;
+  zh: string;
+}
+
 export interface LevelSpec {
   id: string;
   chapter: number;
@@ -83,6 +96,8 @@ export interface LevelSpec {
     plainZh: string;
     snippet: string;
   };
+  walkthrough?: WalkthroughStep[];
+  commandCards?: CommandCard[];
   offlineHints: {
     lv1: string;
     lv2: string;

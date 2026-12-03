@@ -67,12 +67,15 @@ const workshopTheme = EditorView.theme(
   { dark: true }
 );
 
+import type { CommandCard } from "../types/game";
+
 interface CodeEditorProps {
   value: string;
   onChange: (next: string) => void;
   activeLine: number | null;
   onRunShortcut: () => void;
   quickSnippets: string[];
+  commandCards?: CommandCard[];
 }
 
 export function CodeEditor({
@@ -81,6 +84,7 @@ export function CodeEditor({
   activeLine,
   onRunShortcut,
   quickSnippets,
+  commandCards,
 }: CodeEditorProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const viewRef = useRef<EditorView | null>(null);
@@ -177,26 +181,38 @@ export function CodeEditor({
         className="flex-1 min-h-[210px] rounded-lg overflow-hidden border-2 border-[#1E242B] bg-[#232A36]"
       />
 
-      {/* Quick insert chips (desktop beginner boost + mobile thumb bar) */}
-      <div className="mt-2 flex flex-wrap items-center gap-1.5">
-        <span className="text-[11px] font-semibold text-[#645C4D] mr-0.5">快捷插入:</span>
-        {quickSnippets.map((snip) => (
+      {/* Bilingual Command Chips (Python syntax + plain Chinese meaning) */}
+      <div className="mt-2.5 space-y-1">
+        <div className="text-[11px] font-bold text-[#645C4D]">
+          本关可用指令（点击直接插入代码，不用死记拼写）：
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5">
+          {(commandCards && commandCards.length > 0
+            ? commandCards
+            : quickSnippets.map((s) => ({ code: s, zh: "" }))
+          ).map((item) => (
+            <button
+              key={item.code}
+              type="button"
+              onClick={() => insertSnippet(item.code)}
+              className="px-2 py-1 text-xs bg-[#FFFDF8] hover:bg-[#FDECC8] border border-[#1E242B] rounded-md cursor-pointer transition-colors flex items-center gap-1.5"
+            >
+              <span className="font-mono font-bold text-[#1E242B]">{item.code}</span>
+              {item.zh && (
+                <span className="text-[11px] text-[#555E6B] border-l border-[#1E242B]/20 pl-1.5">
+                  {item.zh}
+                </span>
+              )}
+            </button>
+          ))}
           <button
-            key={snip}
             type="button"
-            onClick={() => insertSnippet(snip)}
-            className="px-2 py-0.5 text-xs font-mono bg-[#FFFDF8] hover:bg-[#FDECC8] border border-[#1E242B] rounded-md cursor-pointer transition-colors"
+            onClick={() => insertSnippet("    ")}
+            className="px-2 py-1 text-xs font-mono bg-[#EAE1CE] hover:bg-[#DFD2B8] border border-[#1E242B]/50 rounded-md cursor-pointer sm:hidden"
           >
-            {snip}
+            ⇥ 缩进 4 格
           </button>
-        ))}
-        <button
-          type="button"
-          onClick={() => insertSnippet("    ")}
-          className="px-2 py-0.5 text-xs font-mono bg-[#EAE1CE] hover:bg-[#DFD2B8] border border-[#1E242B]/50 rounded-md cursor-pointer sm:hidden"
-        >
-          ⇥ 缩进
-        </button>
+        </div>
       </div>
     </div>
   );
