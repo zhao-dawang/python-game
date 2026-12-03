@@ -36,6 +36,14 @@ describe("PyBot Quest App Workbench", () => {
     expect(screen.getByText("输出一句文字")).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: /运行 \(Alt\+A\)/ }).length).toBeGreaterThanOrEqual(1);
 
+    // Collapsible unified stage/results panel can collapse & expand cleanly
+    const stageToggle = screen.getByRole("button", { name: /工坊舞台与运行结果/ });
+    expect(screen.getByText("收起舞台")).toBeInTheDocument();
+    fireEvent.click(stageToggle);
+    expect(screen.getByText("展开舞台")).toBeInTheDocument();
+    fireEvent.click(stageToggle);
+    expect(screen.getByText("收起舞台")).toBeInTheDocument();
+
     // Clicking "填入本步" on step 1 inserts print("Hello, PyBot!") and auto-completes step 1
     const fillBtns = screen.getAllByRole("button", { name: /填入本步/ });
     fireEvent.click(fillBtns[0]);
