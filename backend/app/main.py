@@ -8,7 +8,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, StreamingResponse
@@ -107,14 +107,20 @@ if FRONTEND_DIST.exists():
     if assets_dir.exists():
         app.mount("/assets", CachedStaticFiles(directory=str(assets_dir)), name="assets")
 
-    @app.get("/{full_path:path}", include_in_schema=False)
-    async def serve_spa(full_path: str) -> FileResponse:
-        dist_root = FRONTEND_DIST.resolve()
-        if full_path:
-            try:
-                candidate = (dist_root / full_path).resolve()
-                if candidate.is_relative_to(dist_root) and candidate.is_file():
-                    return FileResponse(str(candidate))
-            except (ValueError, OSError):
-                pass
-        return FileResponse(str(dist_root / "index.html"))
+
+@app.get("/{full_path:path}", include_in_schema=False)
+async def serve_spa(full_path: str) -> FileResponse:
+    if full_path == "api" or full_path.startswith("api/"):
+        raise HTTPException(status_code=404, detail="API endpoint not found")
+    dist_root = FRONTEND_DIST.resolve()
+    index_file = dist_root / "index.html"
+    if not index_file.is_file():
+        raise HTTPException(status_code=404, detail="Frontend bundle not built")
+    if full_path:
+        try:
+            candidate = (dist_root / full_path).resolve()
+            if candidate.is_relative_to(dist_root) and candidate.is_file():
+                return FileResponse(str(candidate))
+        except (ValueError, OSError):
+            pass
+    return FileResponse(str(index_file))
