@@ -96,7 +96,7 @@
       },
       {
         "title": "第 3 步：点击「运行」看效果！",
-        "instruction": "点左侧黄色「运行 (Ctrl+Enter)」按钮，观察代码逐行高亮、小机器人前进并收走晶石！",
+        "instruction": "点左侧黄色「运行 (Alt+A)」按钮（或直接按 Alt+A），观察代码逐行高亮、小机器人前进并收走晶石！",
         "checkRegex": null,
         "insertHint": null
       }

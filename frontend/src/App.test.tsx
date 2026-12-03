@@ -35,6 +35,7 @@ describe("PyBot Quest App Workbench", () => {
     expect(screen.getByText(/函数就像遥控器按钮/)).toBeInTheDocument();
     expect(screen.getByText(/第 1 步：再往前走 1 格/)).toBeInTheDocument();
     expect(screen.getByText("往前走 1 格")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /运行 \(Alt\+A\)/ })).toBeInTheDocument();
 
     // Clicking "填入本步" on step 1 inserts move() and auto-completes step 1!
     const fillBtns = screen.getAllByRole("button", { name: /填入本步/ });

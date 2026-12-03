@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { EditorState, StateEffect, StateField } from "@codemirror/state";
+import { EditorState, Prec, StateEffect, StateField } from "@codemirror/state";
 import { Decoration, type DecorationSet, EditorView, keymap, lineNumbers } from "@codemirror/view";
 import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
 import { python } from "@codemirror/lang-python";
@@ -107,14 +107,18 @@ export function CodeEditor({
         syntaxHighlighting(workshopHighlight),
         workshopTheme,
         activeLineField,
-        keymap.of([
-          {
-            key: "Mod-Enter",
-            run: () => {
-              onRunRef.current();
-              return true;
+        Prec.highest(
+          keymap.of([
+            {
+              key: "Alt-a",
+              run: () => {
+                onRunRef.current();
+                return true;
+              },
             },
-          },
+          ])
+        ),
+        keymap.of([
           indentWithTab,
           ...defaultKeymap,
           ...historyKeymap,

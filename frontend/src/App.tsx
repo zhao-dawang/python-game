@@ -252,6 +252,25 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
     void runnerRef.current?.init().catch(() => {});
   };
 
+  // Global Alt+A run shortcut (works inside & outside editor, safe under Windows Chinese IME)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (
+        e.altKey &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        (e.code === "KeyA" || e.key.toLowerCase() === "a")
+      ) {
+        if (levelModalOpen || workshopOpen || skillTreeOpen || victoryOpen) return;
+        e.preventDefault();
+        e.stopPropagation();
+        void handleRun();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, [handleRun, levelModalOpen, workshopOpen, skillTreeOpen, victoryOpen]);
+
   const currentIdxInCurriculum = CURRICULUM_LEVELS.findIndex((l) => l.id === activeLevel.id);
   const nextCurriculumLevel =
     currentIdxInCurriculum >= 0 && currentIdxInCurriculum < CURRICULUM_LEVELS.length - 1
@@ -403,7 +422,7 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
                   className="pixel-btn px-3.5 py-1.5 bg-[#E89B2D] text-[#1E242B] text-xs font-black flex items-center gap-1.5 cursor-pointer"
                 >
                   <Play className="w-3.5 h-3.5 fill-current" />
-                  {isRunning ? "执行中..." : "运行 (Ctrl+Enter)"}
+                  {isRunning ? "执行中..." : "运行 (Alt+A)"}
                 </button>
                 <button
                   type="button"
