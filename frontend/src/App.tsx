@@ -338,30 +338,25 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
             <div className="w-8 h-8 rounded-lg border-2 border-[#1E242B] bg-[#1F9D8B] flex items-center justify-center shadow-[2px_2px_0_#1E242B] shrink-0">
               <Cpu className="w-4 h-4 text-[#FFFDF8]" />
             </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <span className="font-black text-sm tracking-tight truncate">
-                  星核工坊 · PyBot Quest
-                </span>
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="font-black text-sm tracking-tight truncate">
+                星核工坊 · PyBot Quest
+              </span>
+              {engineStatus === "ready" ? (
                 <span
-                  className={`hidden sm:inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded border border-[#1E242B]/30 ${
-                    engineStatus === "ready"
-                      ? "bg-[#D9F5EC] text-[#146E61]"
-                      : engineStatus === "error"
-                        ? "bg-[#DC5342]/15 text-[#DC5342]"
-                        : "bg-[#FDECC8] text-[#7D4E09]"
-                  }`}
-                >
-                  {engineStatus === "ready"
-                    ? "● Python 沙箱就绪"
-                    : engineStatus === "error"
-                      ? "● 沙箱加载异常"
-                      : "◌ 正在预热真 Python..."}
+                  title="Python 沙箱已就绪"
+                  aria-label="Python 沙箱已就绪"
+                  className="w-2 h-2 rounded-full bg-[#1F9D8B] shrink-0"
+                />
+              ) : engineStatus === "error" ? (
+                <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-[#DC5342]/15 text-[#DC5342] shrink-0">
+                  沙箱异常
                 </span>
-              </div>
-              <div className="text-[11px] text-[#555E6B] truncate">
-                浏览器内真 Python · 零基础直通 AI 应用开发
-              </div>
+              ) : (
+                <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-[#FDECC8] text-[#7D4E09] shrink-0">
+                  预热中...
+                </span>
+              )}
             </div>
           </div>
 
@@ -460,21 +455,11 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
             }`}
           >
             <div className="flex flex-wrap items-start justify-between gap-2 pb-2 border-b border-[#1E242B]/15">
-              <div className="min-w-0">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <h1 className="text-lg font-black leading-snug text-[#1E242B]">
-                    {customSource ? "AI 加练" : activeLevel.id} · {activeLevel.title}
-                  </h1>
-                  {activeLevel.concepts.map((c) => (
-                    <span
-                      key={c}
-                      className="text-xs font-bold px-2 py-0.5 rounded-md bg-[#EAE1CE] border border-[#1E242B]/25"
-                    >
-                      {c}
-                    </span>
-                  ))}
-                </div>
-                <p className="text-sm text-[#3C444F] mt-1 leading-relaxed">
+              <div className="min-w-0 flex-1">
+                <h1 className="text-lg font-black leading-snug text-[#1E242B]">
+                  {customSource ? "AI 加练" : activeLevel.id} · {activeLevel.title}
+                </h1>
+                <p className="text-sm text-[#3C444F] mt-0.5 leading-relaxed">
                   {activeLevel.story}
                 </p>
               </div>
@@ -482,9 +467,10 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
                 <button
                   type="button"
                   onClick={handleResetCode}
+                  title="恢复本关初始代码"
                   className="text-xs px-2.5 py-1.5 rounded-lg border border-[#1E242B]/30 text-[#555E6B] hover:text-[#DC5342] hover:border-[#DC5342] font-bold cursor-pointer"
                 >
-                  恢复初始代码
+                  重置
                 </button>
                 <button
                   type="button"
@@ -542,8 +528,8 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
               {/* Goals */}
               <div className="md:col-span-5 space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-black text-[#1E242B]">📋 本关通关目标</span>
-                  <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-[#EAE1CE] text-[#1E242B]">
+                  <span className="text-xs font-black text-[#1E242B]">通关目标</span>
+                  <span className="text-[11px] font-mono font-bold text-[#555E6B]">
                     {playback.result?.checks.filter((c) => c.passed).length ?? 0}/
                     {activeLevel.goals.length}
                   </span>
@@ -573,8 +559,13 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
 
               {/* Variable Boxes */}
               <div className="md:col-span-3 space-y-1.5">
-                <div className="text-xs font-black text-[#1E242B]">
-                  📦 变量盒子（{Object.keys(currentFrame?.locals ?? {}).length}）
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-black text-[#1E242B]">变量</span>
+                  {Object.keys(currentFrame?.locals ?? {}).length > 0 && (
+                    <span className="text-[11px] font-mono font-bold text-[#555E6B]">
+                      {Object.keys(currentFrame?.locals ?? {}).length}
+                    </span>
+                  )}
                 </div>
                 {Object.keys(currentFrame?.locals ?? {}).length > 0 ? (
                   <div className="space-y-1.5 max-h-40 overflow-y-auto">
@@ -592,20 +583,20 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
                     ))}
                   </div>
                 ) : (
-                  <div className="rounded-lg border border-dashed border-[#1E242B]/30 bg-[#FBF7EE] px-2.5 py-2.5 min-h-[104px] flex items-center text-xs text-[#645C4D]">
-                    运行后，变量的值会像小盒子一样实时显示在这里
+                  <div className="rounded-lg border border-dashed border-[#1E242B]/25 bg-[#FBF7EE]/60 px-2.5 py-2.5 min-h-[104px] flex items-center justify-center text-xs text-[#8C8270]">
+                    暂无变量
                   </div>
                 )}
               </div>
 
               {/* Print Output Terminal */}
               <div className="md:col-span-4 space-y-1.5">
-                <div className="text-xs font-black text-[#1E242B]">💻 print() 终端输出</div>
+                <div className="text-xs font-black text-[#1E242B]">输出</div>
                 <div className="rounded-lg bg-[#232A36] text-[#7CE5C5] font-mono text-xs p-2.5 min-h-[104px] max-h-40 overflow-y-auto space-y-1 leading-relaxed">
                   {playback.result && playback.result.stdout.length > 0 ? (
                     playback.result.stdout.map((line, i) => <div key={i}>{line}</div>)
                   ) : (
-                    <div className="text-[#8291A6]"># print() 输出会打印在这里</div>
+                    <div className="text-[#5B687A]">&gt; _</div>
                   )}
                 </div>
               </div>
@@ -631,27 +622,27 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
               className="w-full flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 bg-[#EAE1CE] hover:bg-[#E1D5BC] border-b-2 border-[#1E242B]/15 text-left cursor-pointer"
             >
               <div className="flex items-center gap-2 min-w-0">
-                <span className="font-black text-sm text-[#1E242B]">🤖 星核小机器人舞台</span>
-                <span
-                  className={`text-[11px] font-bold px-2 py-0.5 rounded border border-[#1E242B]/25 ${
-                    robotMood === "happy"
-                      ? "bg-[#D9F5EC] text-[#146E61]"
+                <span className="font-black text-sm text-[#1E242B]">星核舞台</span>
+                {(robotMood !== "idle" || frames.length > 1) && (
+                  <span
+                    className={`text-[11px] font-bold px-2 py-0.5 rounded border border-[#1E242B]/25 ${
+                      robotMood === "happy"
+                        ? "bg-[#D9F5EC] text-[#146E61]"
+                        : robotMood === "confused"
+                          ? "bg-[#FDECC8] text-[#9A5708]"
+                          : "bg-[#FFFDF8] text-[#3C444F]"
+                    }`}
+                  >
+                    {robotMood === "happy"
+                      ? "✨ 答对了"
                       : robotMood === "confused"
-                        ? "bg-[#FDECC8] text-[#9A5708]"
-                        : "bg-[#FFFDF8] text-[#3C444F]"
-                  }`}
-                >
-                  {robotMood === "happy"
-                    ? "✨ 开心点赞"
-                    : robotMood === "confused"
-                      ? "🤔 歪头疑惑"
-                      : frames.length > 1
-                        ? `帧 ${playback.currentIndex}/${frames.length - 1}`
-                        : "待命陪练"}
-                </span>
+                        ? "🤔 再想想"
+                        : `帧 ${playback.currentIndex}/${frames.length - 1}`}
+                  </span>
+                )}
               </div>
-              <span className="text-xs font-extrabold text-[#3C444F] flex items-center gap-1 shrink-0">
-                {stagePanelOpen ? "收起舞台" : "展开舞台"}
+              <span className="text-xs font-bold text-[#555E6B] flex items-center gap-1 shrink-0">
+                {stagePanelOpen ? "收起" : "展开"}
                 {stagePanelOpen ? (
                   <ChevronUp className="w-4 h-4" />
                 ) : (

@@ -257,22 +257,18 @@ export function ThreeBeatPanel({
         {/* BEAT 3: Independent Coding Reference & On-Demand Hints (NO spoilers!) */}
         {activeBeat === 3 && (
           <div className="space-y-4">
-            {/* Concise one-liner concept recap */}
             <div className="rounded-lg bg-[#FBF7EE] border-2 border-[#1E242B]/20 p-3 space-y-1">
               <div className="text-xs font-extrabold text-[#146E61]">
-                本关要点 · {level.syntaxCard.title}
+                {level.syntaxCard.title}
               </div>
               <p className="text-sm text-[#1E242B] leading-relaxed">
                 {level.syntaxCard.plainZh}
               </p>
             </div>
 
-            {/* Read-only Command Reference Dictionary (no auto-paste spoilers!) */}
             {level.commandCards && level.commandCards.length > 0 && (
               <div className="space-y-1.5">
-                <div className="text-xs font-extrabold text-[#555E6B]">
-                  本关可用指令（参考格式，请在左边亲手敲写）：
-                </div>
+                <div className="text-xs font-extrabold text-[#555E6B]">可用指令</div>
                 <div className="space-y-1.5">
                   {level.commandCards.map((c) => (
                     <div
@@ -287,18 +283,17 @@ export function ThreeBeatPanel({
               </div>
             )}
 
-            {/* On-demand Progressive Hints (collapsed until clicked!) */}
             <div className="space-y-2 pt-2 border-t border-[#1E242B]/15">
               <div className="text-xs font-extrabold text-[#555E6B] flex items-center gap-1">
                 <Lightbulb className="w-3.5 h-3.5 text-[#E89B2D]" />
-                <span>想不起来？按需点开提示：</span>
+                <span>分级提示</span>
               </div>
               <div className="flex flex-wrap gap-2">
                 {(
                   [
-                    { tier: 1 as const, label: "提示 1 · 思路" },
-                    { tier: 2 as const, label: "提示 2 · 避坑" },
-                    { tier: 3 as const, label: "提示 3 · 相似例子" },
+                    { tier: 1 as const, label: "思路" },
+                    { tier: 2 as const, label: "避坑" },
+                    { tier: 3 as const, label: "示例" },
                   ] as const
                 ).map((h) => (
                   <button

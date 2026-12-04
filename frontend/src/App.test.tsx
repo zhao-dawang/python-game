@@ -35,7 +35,7 @@ describe("PyBot Quest App Workbench", () => {
     expect(screen.getByText(/猜一猜：运行下面这行代码/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Hello" }));
     expect(screen.getByText(/引号只是告诉 Python 这是文字/)).toBeInTheDocument();
-    expect(screen.getByText(/开心点赞/)).toBeInTheDocument();
+    expect(screen.getByText(/答对了/)).toBeInTheDocument();
 
     // Move to Beat 2: Spot-the-Bug Drill
     fireEvent.click(screen.getByRole("button", { name: /下一拍：找个茬/ }));
@@ -45,18 +45,18 @@ describe("PyBot Quest App Workbench", () => {
 
     // Move to Beat 3: Independent Coding + On-Demand Hint
     fireEvent.click(screen.getByRole("button", { name: /排雷完成！去左边自己写/ }));
-    expect(screen.getByText(/按需点开提示/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /提示 1 · 思路/ }));
+    expect(screen.getByText("分级提示")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "思路" }));
     expect(screen.getByText(/只需要写 1 行/)).toBeInTheDocument();
 
     // Collapsible top-right robot stage panel
-    const stageToggle = screen.getByRole("button", { name: /星核小机器人舞台/ });
-    expect(screen.getByText("收起舞台")).toBeInTheDocument();
+    const stageToggle = screen.getByRole("button", { name: /星核舞台/ });
+    expect(screen.getByText("收起")).toBeInTheDocument();
     fireEvent.click(stageToggle);
-    expect(screen.getByText("展开舞台")).toBeInTheDocument();
+    expect(screen.getByText("展开")).toBeInTheDocument();
 
     // Expand collapsed Socratic AI Mentor dock and trigger Lv.1 SSE hint
-    fireEvent.click(screen.getByRole("button", { name: /小星 · 苏格拉底 AI 导师/ }));
+    fireEvent.click(screen.getByRole("button", { name: /小星 AI 导师/ }));
     fireEvent.click(screen.getByRole("button", { name: /Lv\.1 给思路/ }));
     expect(await screen.findByText(/先数一数离晶石有几格/)).toBeInTheDocument();
   });
@@ -65,9 +65,9 @@ describe("PyBot Quest App Workbench", () => {
     const { unmount } = render(<App disableAutoInitRunner />);
     // Open LevelSelector and test Escape closes it
     fireEvent.click(screen.getByRole("button", { name: /第1章 1-1/ }));
-    expect(screen.getByText(/10 章 50 关完整渐进路线/)).toBeInTheDocument();
+    expect(screen.getByText(/10 章 50 关路线/)).toBeInTheDocument();
     fireEvent.keyDown(window, { key: "Escape" });
-    expect(screen.queryByText(/10 章 50 关完整渐进路线/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/10 章 50 关路线/)).not.toBeInTheDocument();
 
     // Re-open LevelSelector and jump to 2-3
     fireEvent.click(screen.getByRole("button", { name: /第1章 1-1/ }));

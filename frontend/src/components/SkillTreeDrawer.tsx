@@ -138,7 +138,7 @@ export function SkillTreeDrawer({
 
         {/* Local backup/restore */}
         <div className="pt-2 border-t border-[#1E242B]/15 space-y-2">
-          <div className="text-xs font-bold">本地进度备份（纯浏览器存储，0 账号负担）</div>
+          <div className="text-xs font-bold">进度备份</div>
           <div className="flex gap-2">
             <button
               type="button"

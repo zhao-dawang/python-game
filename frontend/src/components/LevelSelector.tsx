@@ -40,15 +40,10 @@ export function LevelSelector({
       <div className="pixel-card w-full max-w-4xl max-h-[88vh] flex flex-col overflow-hidden">
         {/* Sticky non-scrolling header */}
         <div className="shrink-0 p-4 pb-3 border-b-2 border-[#1E242B]/15 bg-[#FFFDF8] space-y-2.5">
-          <div className="flex items-start justify-between gap-2">
-            <div>
-              <h2 className="text-lg font-black text-[#1E242B]">
-                星核工坊 · {CHAPTER_SUMMARIES.length} 章 {CURRICULUM_LEVELS.length} 关完整渐进路线
-              </h2>
-              <p className="text-xs text-[#555E6B] mt-0.5">
-                第 1~4 章零基础稳扎稳打，第 5~8 章数据结构与工程容错，第 9~10 章面向对象、流式与 AI Agent 实战；全部关卡自由直达！
-              </p>
-            </div>
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-lg font-black text-[#1E242B]">
+              {CHAPTER_SUMMARIES.length} 章 {CURRICULUM_LEVELS.length} 关路线
+            </h2>
             <button
               type="button"
               onClick={onClose}
@@ -112,8 +107,8 @@ export function LevelSelector({
                       {chap.tier}
                     </span>
                   </div>
-                  <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-[#1F9D8B]/15 text-[#146E61] shrink-0">
-                    AI 映射：{chap.aiTag}
+                  <span className="text-[11px] font-semibold text-[#146E61] shrink-0">
+                    {chap.aiTag}
                   </span>
                 </div>
                 <div className="text-xs text-[#555E6B]">{chap.subtitle}</div>

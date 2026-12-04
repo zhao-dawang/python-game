@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { CheckCircle2, Loader2, Sparkles, Wand2, X } from "lucide-react";
+import { CheckCircle2, Loader2, Wand2, X } from "lucide-react";
 import type { LevelSpec, WorkshopGenerateResponse, WorkshopTopic } from "../types/game";
 import { WORKSHOP_TOPIC_META } from "../lib/levels";
 import { generateWorkshopLevel } from "../lib/api";
@@ -72,13 +72,9 @@ export function WorkshopModal({
       <div className="pixel-card w-full max-w-xl max-h-[90vh] overflow-y-auto p-5 space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <div className="inline-flex items-center gap-1.5 text-xs font-bold px-2 py-0.5 rounded bg-[#1F9D8B]/15 text-[#146E61] mb-1">
-              <Sparkles className="w-3.5 h-3.5" />
-              沙箱验算 100% 可通关门禁
-            </div>
-            <h2 className="text-lg font-extrabold">AI 动态加练工坊</h2>
+            <h2 className="text-lg font-extrabold">AI 加练工坊</h2>
             <p className="text-xs text-[#555E6B] mt-0.5">
-              针对你的薄弱语法现场出新图，后端会在 Python 沙箱里先跑通参考解，确认无死图才交给你玩。
+              按薄弱项现场出新图，自动验算可通关后下发。
             </p>
           </div>
           <button

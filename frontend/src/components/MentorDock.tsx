@@ -94,12 +94,12 @@ export function MentorDock({
       >
         <div className="flex items-center gap-2">
           <Bot className="w-4 h-4 text-[#1F9D8B]" />
-          <span className="font-bold text-sm">小星 · 苏格拉底 AI 导师</span>
-          <span className="text-xs px-2 py-0.5 rounded bg-[#FFFDF8] border border-[#1E242B]/30 text-[#4B5460]">
-            {replyMode === "online" ? "在线模型" : "离线规则"} · 不直接剧透答案
-          </span>
+          <span className="font-bold text-sm">小星 AI 导师</span>
         </div>
-        {open ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
+        <div className="flex items-center gap-2 text-xs text-[#555E6B]">
+          <span>{replyMode === "online" ? "在线" : "离线"}</span>
+          {open ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
+        </div>
       </button>
 
       {open && (
@@ -145,7 +145,7 @@ export function MentorDock({
               type="text"
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
-              placeholder="卡壳了？直接问小星（如：变量为什么要加引号？报错啥意思？）"
+              placeholder="卡壳了？直接问小星..."
               className="flex-1 min-w-0 px-3 py-2 text-sm rounded-lg border-2 border-[#1E242B]/60 bg-white focus:outline-none focus:border-[#1F9D8B]"
             />
             <button
