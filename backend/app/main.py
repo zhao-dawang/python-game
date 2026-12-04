@@ -8,13 +8,14 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.config import DATA_DIR, ROOT_DIR, get_settings
+from app.config import DATA_DIR, ROOT_DIR, Settings, get_settings
+from app.rate_limit import SlidingWindowRateLimiter, extract_client_ip
 from app.schemas import (
     HealthResponse,
     MentorHintRequest,
@@ -65,9 +66,30 @@ async def list_levels() -> dict[str, Any]:
     return {"levels": _load_levels()}
 
 
+rate_limiter = SlidingWindowRateLimiter(
+    limit_per_hour=get_settings().rate_limit_per_hour
+)
+
+
+def _enforce_online_rate_limit(request: Request, settings: Settings) -> None:
+    """Apply per-IP quota only when real online LLM calls are enabled."""
+    if settings.ai_mode != "online":
+        return
+    allowed, retry_after = rate_limiter.check_and_record(extract_client_ip(request))
+    if not allowed:
+        wait_mins = max(1, (retry_after + 59) // 60)
+        raise HTTPException(
+            status_code=429,
+            detail=f"当前在线 AI 请求次数已达每小时上限，请约 {wait_mins} 分钟后再试（右侧关卡内置 3 级提示仍可随时离线使用）。",
+            headers={"Retry-After": str(retry_after)},
+        )
+
+
 @app.post("/api/mentor/hint")
-async def mentor_hint(req: MentorHintRequest) -> StreamingResponse:
-    service = MentorService(get_settings())
+async def mentor_hint(req: MentorHintRequest, request: Request) -> StreamingResponse:
+    settings = get_settings()
+    _enforce_online_rate_limit(request, settings)
+    service = MentorService(settings)
     return StreamingResponse(
         service.stream_hint(req),
         media_type="text/event-stream",
@@ -79,8 +101,12 @@ async def mentor_hint(req: MentorHintRequest) -> StreamingResponse:
 
 
 @app.post("/api/workshop/generate", response_model=WorkshopGenerateResponse)
-async def workshop_generate(req: WorkshopGenerateRequest) -> WorkshopGenerateResponse:
-    service = WorkshopService(get_settings())
+async def workshop_generate(
+    req: WorkshopGenerateRequest, request: Request
+) -> WorkshopGenerateResponse:
+    settings = get_settings()
+    _enforce_online_rate_limit(request, settings)
+    service = WorkshopService(settings)
     return await service.generate_level(req)
 
 

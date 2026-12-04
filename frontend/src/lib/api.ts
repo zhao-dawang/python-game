@@ -55,7 +55,14 @@ export async function streamMentorHint(
   });
 
   if (!resp.ok || !resp.body) {
-    throw new Error(`导师接口暂不可用 (${resp.status})`);
+    let detail = "";
+    try {
+      const errBody = (await resp.json()) as { detail?: string };
+      if (typeof errBody.detail === "string") detail = errBody.detail;
+    } catch {
+      // ignore non-JSON error body
+    }
+    throw new Error(detail || `导师接口暂不可用 (${resp.status})`);
   }
 
   const reader = resp.body.getReader();
@@ -108,7 +115,14 @@ export async function generateWorkshopLevel(
     }),
   });
   if (!resp.ok) {
-    throw new Error(`生成加练关失败 (${resp.status})`);
+    let detail = "";
+    try {
+      const errBody = (await resp.json()) as { detail?: string };
+      if (typeof errBody.detail === "string") detail = errBody.detail;
+    } catch {
+      // ignore non-JSON error body
+    }
+    throw new Error(detail || `生成加练关失败 (${resp.status})`);
   }
   return (await resp.json()) as WorkshopGenerateResponse;
 }

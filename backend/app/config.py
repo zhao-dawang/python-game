@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     ai_base_url: str = "https://api.deepseek.com/v1"
     ai_model: str = "deepseek-chat"
     port: int = 7860
+    rate_limit_per_hour: int = 30
 
     model_config = SettingsConfigDict(
         env_file=str(ROOT_DIR / ".env"),
