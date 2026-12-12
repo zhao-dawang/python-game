@@ -76,6 +76,7 @@ export function MentorDock({
       if (abortRef.current === ctrl) setReplyMode(mode);
     } catch (err) {
       if ((err as Error).name !== "AbortError" && abortRef.current === ctrl) {
+        setReplyMode("offline");
         setReply(
           `（网络开小差了，先看本关离线提示）\n\n${level.offlineHints[`lv${hintLevel}`]}`
         );
