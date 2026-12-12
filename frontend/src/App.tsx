@@ -454,8 +454,8 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
               mobileTab === "code" ? "flex flex-col" : "hidden lg:flex lg:flex-col"
             }`}
           >
-            <div className="flex flex-wrap items-start justify-between gap-2 pb-2 border-b border-[#1E242B]/15">
-              <div className="min-w-0 flex-1">
+            <div className="flex flex-col items-stretch gap-2 pb-2 border-b border-[#1E242B]/15 sm:flex-row sm:items-start">
+              <div className="min-w-0 sm:flex-1">
                 <h1 className="text-lg font-black leading-snug text-[#1E242B]">
                   {customSource ? "AI 加练" : activeLevel.id} · {activeLevel.title}
                 </h1>
@@ -463,7 +463,7 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
                   {activeLevel.story}
                 </p>
               </div>
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex items-center justify-end gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={handleResetCode}
