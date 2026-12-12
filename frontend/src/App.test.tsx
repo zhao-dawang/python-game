@@ -1,6 +1,8 @@
 import { render, screen, fireEvent } from "@testing-library/react";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import App from "./App";
+import { MentorDock } from "./components/MentorDock";
+import { CURRICULUM_LEVELS } from "./lib/levels";
 
 // Mock canvas getContext in jsdom cleanly
 beforeEach(() => {
@@ -26,6 +28,23 @@ beforeEach(() => {
 });
 
 describe("PyBot Quest App Workbench", () => {
+  it("replaces an interrupted mentor reply with the level's offline hint", async () => {
+    const body = 'data: {"type":"delta","content":"未完成的在线回复"}\n\n';
+    vi.stubGlobal("fetch", vi.fn(async () =>
+      new Response(body, { headers: { "Content-Type": "text/event-stream" } }),
+    ));
+    render(
+      <MentorDock level={CURRICULUM_LEVELS[0]} userCode="" lastResult={null} aiMode="online" />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /小星 AI 导师/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Lv\.1 给思路/ }));
+
+    const reply = await screen.findByText(/先看本关离线提示/);
+    expect(reply).toHaveTextContent(CURRICULUM_LEVELS[0].offlineHints.lv1.trim());
+    expect(reply).not.toHaveTextContent("未完成的在线回复");
+    expect(screen.getByRole("button", { name: /小星 AI 导师 离线/ })).toBeInTheDocument();
+  });
+
   it("renders Approach A interactive robot stage, 3-beat quiz reactions, and collapsible stage", async () => {
     render(<App disableAutoInitRunner />);
     expect(screen.getByText("星核工坊 · PyBot Quest")).toBeInTheDocument();
