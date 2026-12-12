@@ -94,7 +94,7 @@ async def mentor_hint(req: MentorHintRequest, request: Request) -> StreamingResp
         service.stream_hint(req),
         media_type="text/event-stream",
         headers={
-            "Cache-Control": "no-cache",
+            "Cache-Control": "no-store",
             "X-Accel-Buffering": "no",
         },
     )
