@@ -68,7 +68,7 @@ export async function streamMentorHint(
   const reader = resp.body.getReader();
   const decoder = new TextDecoder("utf-8");
   let buffer = "";
-  let mode = "offline";
+  let mode: string | undefined;
 
   while (true) {
     const { done, value } = await reader.read();
@@ -89,13 +89,16 @@ export async function streamMentorHint(
         };
         if (evt.type === "delta" && evt.content) {
           onDelta(evt.content);
-        } else if (evt.type === "done" && evt.mode) {
+        } else if (evt.type === "done" && typeof evt.mode === "string" && evt.mode) {
           mode = evt.mode;
         }
       } catch {
         // Ignore partial chunk JSON lines safely
       }
     }
+  }
+  if (!mode) {
+    throw new Error("导师回复提前中断");
   }
   return { mode };
 }
