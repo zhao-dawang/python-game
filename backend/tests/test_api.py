@@ -38,6 +38,7 @@ def test_mentor_hint_sse_stream_endpoint():
     )
     assert resp.status_code == 200
     assert "text/event-stream" in resp.headers["content-type"]
+    assert resp.headers["cache-control"] == "no-store"
     assert '"type": "delta"' in resp.text
     assert '"type": "done"' in resp.text
 
