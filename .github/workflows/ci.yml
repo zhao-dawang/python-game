@@ -1,6 +1,7 @@
 name: CI
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
   pull_request:
@@ -41,3 +42,35 @@ jobs:
       - run: pnpm build
       - name: Verify self-hosted Pyodide WASM artifact
         run: test -f dist/pyodide/pyodide.asm.wasm
+      - name: Build static site
+        run: pnpm exec vite build --mode pages --base /python-game/
+      - run: test -s dist/pyodide/pyodide.asm.wasm
+      - uses: actions/upload-pages-artifact@v5
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: frontend/dist
+          retention-days: 1
+
+  deploy-pages:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [backend-test, frontend-check]
+    runs-on: ubuntu-latest
+    concurrency: github-pages
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check that this is still the latest main commit
+        id: revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          current=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          echo "current=$current" >> "$GITHUB_OUTPUT"
+      - uses: actions/deploy-pages@v5
+        id: deployment
+        if: steps.revision.outputs.current == github.sha

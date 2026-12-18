@@ -93,3 +93,9 @@ pnpm build
 docker build -t pybot-quest .
 docker run -p 7860:7860 -e AI_API_KEY=your_key_optional pybot-quest
 ```
+
+## GitHub Pages 静态版
+
+公开入口 https://zhao-dawang.github.io/python-game/ 。推送到 main 后，GitHub Actions 运行测试并构建完整版与静态版，通过后发布静态产物。也可在 Actions 中选择 main 手动重跑。旧 static-frontend 和 gh-pages 分支仅保留历史版本。
+
+静态构建从 frontend 运行 pnpm exec vite build --mode pages --base /python-game/，产物 dist 包含 Pyodide、关卡与离线提示。在线功能跳转魔搭原站。

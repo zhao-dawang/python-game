@@ -16,7 +16,7 @@ let pyodidePromise: Promise<PyodideRuntime> | null = null;
 async function ensurePyodide(): Promise<PyodideRuntime> {
   if (!pyodidePromise) {
     pyodidePromise = (async () => {
-      const origin = self.location.origin;
+      const origin = self.location.origin + import.meta.env.BASE_URL.slice(0, -1);
       const pyodideUrl = `${origin}/pyodide/pyodide.mjs`;
       const mod = (await import(/* @vite-ignore */ pyodideUrl)) as {
         loadPyodide: LoadPyodideFn;

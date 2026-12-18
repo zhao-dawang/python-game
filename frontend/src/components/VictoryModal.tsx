@@ -1,3 +1,4 @@
+import { isPages } from "../lib/pages";
 import { ArrowRight, Briefcase, RefreshCw, Sparkles, Star, Wand2 } from "lucide-react";
 import type { LevelSpec, RunResult } from "../types/game";
 
@@ -101,7 +102,7 @@ export function VictoryModal({
             className="pixel-btn px-3 py-2 bg-[#FDECC8] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
           >
             <Wand2 className="w-3.5 h-3.5" />
-            AI 生成强化加练关
+            {isPages ? "前往魔搭生成加练关 ↗" : "AI 生成强化加练关"}
           </button>
           {hasNextLevel && (
             <button

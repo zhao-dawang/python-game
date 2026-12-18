@@ -1,3 +1,4 @@
+import { isPages, studioUrl } from "../lib/pages";
 import { useEffect, useRef, useState } from "react";
 import { Bot, ChevronDown, ChevronUp, Send, Sparkles } from "lucide-react";
 import type { LevelSpec, RunResult } from "../types/game";
@@ -47,6 +48,10 @@ export function MentorDock({
 
     setOpen(true);
     setActiveTier(hintLevel);
+    if (isPages) {
+      setReply(level.offlineHints[`lv${hintLevel}`]);
+      return;
+    }
     setLoading(true);
     setReply("");
 
@@ -132,7 +137,9 @@ export function MentorDock({
           </div>
 
           {/* Free question input */}
-          <form
+          {isPages ? (
+            <a href={studioUrl} target="_blank" rel="noopener noreferrer" className="text-sm font-bold underline">前往魔搭向 AI 导师提问 ↗</a>
+          ) : <form
             onSubmit={(e) => {
               e.preventDefault();
               if (!question.trim() || loading) return;
@@ -157,7 +164,7 @@ export function MentorDock({
               <Send className="w-3.5 h-3.5" />
               提问
             </button>
-          </form>
+          </form>}
 
           {/* Mentor response well */}
           {(reply || loading) && (

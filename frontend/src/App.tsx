@@ -36,6 +36,7 @@ import {
   setSoundPreference,
 } from "./lib/storage";
 import { playSfx } from "./lib/sound";
+import { isPages, openStudio } from "./lib/pages";
 import { fetchHealth } from "./lib/api";
 import {
   getFrameDelayMs,
@@ -103,6 +104,7 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
   const victoryShownForResultRef = useRef<RunResult | null>(null);
 
   useEffect(() => {
+    if (isPages) return;
     void fetchHealth()
       .then(setHealth)
       .catch(() => {});
@@ -253,6 +255,11 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
     }
   }, [activeLevel, code, customSource, engineStatus, isRunning, progress.soundEnabled]);
 
+  const openWorkshop = () => {
+    if (isPages) return openStudio();
+    setWorkshopOpen(true);
+  };
+
   const handleResetCode = () => {
     runSeqRef.current += 1;
     victoryShownForResultRef.current = null;
@@ -378,11 +385,11 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
           <div className="flex items-center gap-1.5">
             <button
               type="button"
-              onClick={() => setWorkshopOpen(true)}
+              onClick={openWorkshop}
               className="pixel-btn px-2.5 py-1 bg-[#1F9D8B] text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
             >
               <Wand2 className="w-3.5 h-3.5" />
-              <span>AI 加练工坊</span>
+              <span>{isPages ? "魔搭加练 ↗" : "AI 加练工坊"}</span>
             </button>
             <button
               type="button"
@@ -820,7 +827,7 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
         onStayOptimize={() => setVictoryOpen(false)}
         onOpenWorkshop={() => {
           setVictoryOpen(false);
-          setWorkshopOpen(true);
+          openWorkshop();
         }}
       />
 
