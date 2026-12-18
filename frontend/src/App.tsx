@@ -27,7 +27,6 @@ import type {
 } from "./types/game";
 import { CURRICULUM_LEVELS } from "./lib/levels";
 import {
-  getRecommendedWeakTopic,
   loadProgress,
   recordMistakeTopic,
   saveDraftCode,
@@ -36,7 +35,9 @@ import {
   setSoundPreference,
 } from "./lib/storage";
 import { playSfx } from "./lib/sound";
-import { fetchHealth } from "./lib/api";
+function openStudio() {
+  window.open("https://www.modelscope.cn/studios/zyynoah/Python-Game", "_blank", "noopener,noreferrer");
+}
 import {
   getFrameDelayMs,
   initialPlaybackState,
@@ -48,7 +49,6 @@ import { PixelStage } from "./components/PixelStage";
 import { CodeEditor } from "./components/CodeEditor";
 import { ThreeBeatPanel } from "./components/ThreeBeatPanel";
 import { MentorDock } from "./components/MentorDock";
-import { WorkshopModal } from "./components/WorkshopModal";
 import { VictoryModal } from "./components/VictoryModal";
 import { LevelSelector } from "./components/LevelSelector";
 import { SkillTreeDrawer } from "./components/SkillTreeDrawer";
@@ -87,11 +87,10 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
   const [mobileTab, setMobileTab] = useState<"code" | "guide" | "stage" | "mentor">("code");
 
   const [levelModalOpen, setLevelModalOpen] = useState(false);
-  const [workshopOpen, setWorkshopOpen] = useState(false);
   const [skillTreeOpen, setSkillTreeOpen] = useState(false);
   const [victoryOpen, setVictoryOpen] = useState(false);
 
-  const [health, setHealth] = useState<HealthInfo>({
+  const [health] = useState<HealthInfo>({
     status: "ok",
     ai_mode: "offline",
     model: "offline-socratic-v1",
@@ -102,11 +101,7 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
   const runSeqRef = useRef(0);
   const victoryShownForResultRef = useRef<RunResult | null>(null);
 
-  useEffect(() => {
-    void fetchHealth()
-      .then(setHealth)
-      .catch(() => {});
-  }, []);
+
 
   useEffect(() => {
     if (disableAutoInitRunner) return;
@@ -269,7 +264,7 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
   };
 
   // Blur editor when any modal/drawer opens so typing/Alt+A never leaks behind the backdrop
-  const anyModalOpen = levelModalOpen || workshopOpen || skillTreeOpen || victoryOpen;
+  const anyModalOpen = levelModalOpen || skillTreeOpen || victoryOpen;
   useEffect(() => {
     if (anyModalOpen && document.activeElement instanceof HTMLElement) {
       document.activeElement.blur();
@@ -283,11 +278,6 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
         if (levelModalOpen) {
           e.preventDefault();
           setLevelModalOpen(false);
-          return;
-        }
-        if (workshopOpen) {
-          e.preventDefault();
-          setWorkshopOpen(false);
           return;
         }
         if (skillTreeOpen) {
@@ -315,7 +305,7 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
     };
     window.addEventListener("keydown", onKeyDown, true);
     return () => window.removeEventListener("keydown", onKeyDown, true);
-  }, [anyModalOpen, handleRun, levelModalOpen, workshopOpen, skillTreeOpen, victoryOpen]);
+  }, [anyModalOpen, handleRun, levelModalOpen, skillTreeOpen, victoryOpen]);
 
   const currentIdxInCurriculum = CURRICULUM_LEVELS.findIndex((l) => l.id === activeLevel.id);
   const nextCurriculumLevel =
@@ -324,7 +314,6 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
       : null;
 
   const totalStars = Object.values(progress.completed).reduce((sum, r) => sum + r.stars, 0);
-  const recommendedWeakTopic = getRecommendedWeakTopic(progress);
   const frames = playback.result?.frames ?? [];
   const activeExecLine =
     playback.result && currentFrame && playback.currentIndex > 0 ? currentFrame.line : null;
@@ -378,11 +367,11 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
           <div className="flex items-center gap-1.5">
             <button
               type="button"
-              onClick={() => setWorkshopOpen(true)}
+              onClick={openStudio}
               className="pixel-btn px-2.5 py-1 bg-[#1F9D8B] text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
             >
               <Wand2 className="w-3.5 h-3.5" />
-              <span>AI 加练工坊</span>
+              <span>魔搭加练 ↗</span>
             </button>
             <button
               type="button"
@@ -800,14 +789,6 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
         onClose={() => setLevelModalOpen(false)}
       />
 
-      <WorkshopModal
-        open={workshopOpen}
-        recommendedTopic={recommendedWeakTopic}
-        mistakesByTopic={progress.mistakesByTopic}
-        onClose={() => setWorkshopOpen(false)}
-        onLoadCustomLevel={(lv, source) => selectLevel(lv, source)}
-      />
-
       <VictoryModal
         open={victoryOpen}
         level={activeLevel}
@@ -820,7 +801,7 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
         onStayOptimize={() => setVictoryOpen(false)}
         onOpenWorkshop={() => {
           setVictoryOpen(false);
-          setWorkshopOpen(true);
+          openStudio();
         }}
       />
 

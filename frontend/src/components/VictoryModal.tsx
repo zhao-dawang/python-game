@@ -101,7 +101,7 @@ export function VictoryModal({
             className="pixel-btn px-3 py-2 bg-[#FDECC8] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
           >
             <Wand2 className="w-3.5 h-3.5" />
-            AI 生成强化加练关
+            前往魔搭生成加练关 ↗
           </button>
           {hasNextLevel && (
             <button

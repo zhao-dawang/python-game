@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from "react";
-import { Bot, ChevronDown, ChevronUp, Send, Sparkles } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Bot, ChevronDown, ChevronUp, Sparkles } from "lucide-react";
 import type { LevelSpec, RunResult } from "../types/game";
-import { streamMentorHint } from "../lib/api";
 
 interface MentorDockProps {
   level: LevelSpec;
@@ -12,79 +11,15 @@ interface MentorDockProps {
 
 export function MentorDock({
   level,
-  userCode,
-  lastResult,
-  aiMode,
 }: MentorDockProps) {
   const [open, setOpen] = useState(false);
   const [reply, setReply] = useState("");
-  const [loading, setLoading] = useState(false);
   const [activeTier, setActiveTier] = useState<1 | 2 | 3>(1);
-  const [question, setQuestion] = useState("");
-  const [replyMode, setReplyMode] = useState<string>(aiMode);
-  const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    if (!reply) setReplyMode(aiMode);
-  }, [aiMode, reply]);
-
-  useEffect(() => {
-    abortRef.current?.abort();
-    abortRef.current = null;
     setReply("");
-    setLoading(false);
-    setQuestion("");
-    setReplyMode(aiMode);
-    return () => {
-      abortRef.current?.abort();
-    };
-  }, [level.id, aiMode]);
-
-  const askMentor = async (hintLevel: 1 | 2 | 3, customQuestion?: string) => {
-    abortRef.current?.abort();
-    const ctrl = new AbortController();
-    abortRef.current = ctrl;
-
-    setOpen(true);
-    setActiveTier(hintLevel);
-    setLoading(true);
-    setReply("");
-
-    const traceSummary = lastResult
-      ? lastResult.passed
-        ? `已通过（${lastResult.stars}星）`
-        : `执行 ${lastResult.frames.length} 帧，停在 (${lastResult.final_state.x},${lastResult.final_state.y})，电量 ${lastResult.final_state.energy}%`
-      : "尚未运行代码";
-
-    try {
-      const { mode } = await streamMentorHint(
-        {
-          level,
-          userCode,
-          errorType: lastResult?.error?.type,
-          errorMessage: lastResult?.error?.raw_message,
-          errorLine: lastResult?.error?.lineno,
-          traceSummary,
-          hintLevel,
-          question: customQuestion,
-        },
-        (chunk) => {
-          if (abortRef.current === ctrl) setReply((prev) => prev + chunk);
-        },
-        ctrl.signal
-      );
-      if (abortRef.current === ctrl) setReplyMode(mode);
-    } catch (err) {
-      if ((err as Error).name !== "AbortError" && abortRef.current === ctrl) {
-        setReplyMode("offline");
-        setReply(
-          `（网络开小差了，先看本关离线提示）\n\n${level.offlineHints[`lv${hintLevel}`]}`
-        );
-      }
-    } finally {
-      if (abortRef.current === ctrl) setLoading(false);
-    }
-  };
+    setActiveTier(1);
+  }, [level.id]);
 
   return (
     <div className="pixel-card-sm overflow-hidden">
@@ -98,7 +33,7 @@ export function MentorDock({
           <span className="font-bold text-sm">小星 AI 导师</span>
         </div>
         <div className="flex items-center gap-2 text-xs text-[#555E6B]">
-          <span>{replyMode === "online" ? "在线" : "离线"}</span>
+          <span>离线</span>
           {open ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
         </div>
       </button>
@@ -117,8 +52,11 @@ export function MentorDock({
               <button
                 key={btn.lv}
                 type="button"
-                disabled={loading}
-                onClick={() => void askMentor(btn.lv)}
+                
+                onClick={() => {
+                  setActiveTier(btn.lv);
+                  setReply(level.offlineHints[`lv${btn.lv}`]);
+                }}
                 className={`pixel-btn px-3 py-1.5 text-xs font-bold cursor-pointer flex items-center gap-1 ${
                   activeTier === btn.lv && reply
                     ? "bg-[#E89B2D] text-[#1E242B]"
@@ -131,38 +69,12 @@ export function MentorDock({
             ))}
           </div>
 
-          {/* Free question input */}
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (!question.trim() || loading) return;
-              const q = question.trim();
-              setQuestion("");
-              void askMentor(activeTier, q);
-            }}
-            className="flex gap-2"
-          >
-            <input
-              type="text"
-              value={question}
-              onChange={(e) => setQuestion(e.target.value)}
-              placeholder="卡壳了？直接问小星..."
-              className="flex-1 min-w-0 px-3 py-2 text-sm rounded-lg border-2 border-[#1E242B]/60 bg-white focus:outline-none focus:border-[#1F9D8B]"
-            />
-            <button
-              type="submit"
-              disabled={loading || !question.trim()}
-              className="pixel-btn px-3.5 py-2 bg-[#1F9D8B] text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
-            >
-              <Send className="w-3.5 h-3.5" />
-              提问
-            </button>
-          </form>
+          <a href="https://www.modelscope.cn/studios/zyynoah/Python-Game" target="_blank" rel="noopener noreferrer" className="text-sm font-bold underline">前往魔搭向 AI 导师提问 ↗</a>
 
           {/* Mentor response well */}
-          {(reply || loading) && (
+          {reply && (
             <div className="rounded-lg border-2 border-[#1E242B]/20 bg-[#FBF7EE] p-3 text-sm leading-relaxed whitespace-pre-wrap text-[#232A36] max-h-48 overflow-y-auto">
-              {reply || "小星正在结合你的代码和报错思考引导思路..."}
+              {reply}
             </div>
           )}
         </div>

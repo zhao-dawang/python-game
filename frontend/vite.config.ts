@@ -33,6 +33,7 @@ function devPyodideStaticPlugin(): Plugin {
 }
 
 export default defineConfig({
+  base: "/python-game/",
   plugins: [
     react(),
     tailwindcss(),
