@@ -11,6 +11,32 @@ const dummyLevel = {
 } as unknown as LevelSpec;
 
 describe("PythonRunner timeout & respawn safety", () => {
+  it("settles cancelled runs and accepts a new run after restarting", async () => {
+    let workerCount = 0;
+    class WorkerStub {
+      onmessage: ((event: MessageEvent) => void) | null = null;
+      terminate() {}
+      postMessage(msg: { type: string; requestId: string }) {
+        if (msg.type === "init") {
+          queueMicrotask(() => this.onmessage?.(new MessageEvent("message", { data: { type: "ready" } })));
+        } else if (workerCount > 1) {
+          const data = { type: "result", requestId: msg.requestId, resultJson: '{"passed":true}' };
+          this.onmessage?.(new MessageEvent("message", { data }));
+        }
+      }
+    }
+    const runner = new PythonRunner(() => {
+      workerCount++;
+      return new WorkerStub() as unknown as Worker;
+    });
+    await runner.init();
+    const first = runner.run(dummyLevel, "print(1)");
+    runner.cancelRun();
+    expect((await first).error?.type).toBe("PyBotCancelledError");
+    expect((await runner.run(dummyLevel, "print(2)")).passed).toBe(true);
+    runner.dispose();
+  });
+
   it("terminates a hung worker after timeoutMs and returns friendly timeout error", async () => {
     const terminated = vi.fn();
     let createdCount = 0;

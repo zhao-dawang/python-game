@@ -2612,11 +2612,8 @@
     "goals": [
       {
         "id": "g1",
-        "type": "stdout_contains",
-        "substrings": [
-          "85",
-          "60"
-        ],
+        "type": "stdout_json",
+        "expected": [85, 60],
         "label": "筛选并打印高能列表 [85, 60]"
       },
       {
@@ -2858,8 +2855,8 @@
     "goals": [
       {
         "id": "g1",
-        "type": "stdout_contains",
-        "substring": "[95, 88]",
+        "type": "stdout_json",
+        "expected": [95, 88],
         "label": "降序切片输出 Top-2：[95, 88]"
       },
       {
@@ -2981,8 +2978,8 @@
     "goals": [
       {
         "id": "g1",
-        "type": "stdout_contains",
-        "substring": "[72, 91, 60]",
+        "type": "stdout_json",
+        "expected": [72, 91, 60],
         "label": "推导式筛出并输出 [72, 91, 60]"
       },
       {
@@ -4678,9 +4675,9 @@
       },
       {
         "id": "g2",
-        "type": "stdout_contains",
-        "substring": "\"ok\": true",
-        "label": "输出标准 JSON（含 \"ok\": true）"
+        "type": "stdout_json",
+        "expected": {"bot": "PyBot", "ok": true, "count": 1},
+        "label": "输出 JSON 回执（bot 为 PyBot、ok 为 true、count 为 1）"
       }
     ],
     "starRule": {

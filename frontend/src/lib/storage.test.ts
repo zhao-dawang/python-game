@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   STORAGE_KEY,
   exportProgressJson,
@@ -59,5 +59,20 @@ describe("storage persistence and weak-topic tracker", () => {
     expect(() => importProgressJson('{"version": 1, "completed": null}')).toThrow();
     const prog = loadProgress();
     expect(prog.completed).toEqual({});
+  });
+
+  it("keeps the live save when an import is incomplete or cannot be written", () => {
+    const saved = saveDraftCode(loadProgress(), "1-1", "print('hello')");
+    expect(() => importProgressJson('{"version":1}')).toThrow();
+    expect(() => importProgressJson('{"version":1,"completed":{},"drafts":{"1-1":5}}')).toThrow();
+    const spy = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("Full", "QuotaExceededError");
+    });
+    try {
+      expect(() => importProgressJson(JSON.stringify({ ...saved, drafts: {} }))).toThrow(/恢复失败/);
+    } finally {
+      spy.mockRestore();
+    }
+    expect(loadProgress()).toEqual(saved);
   });
 });

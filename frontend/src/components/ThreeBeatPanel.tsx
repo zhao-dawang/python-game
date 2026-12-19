@@ -17,23 +17,21 @@ export function ThreeBeatPanel({
 }: ThreeBeatPanelProps) {
   const hasInteractiveBeats = Boolean(level.beat1Quiz && level.beat2Debug);
   const [activeBeat, setActiveBeat] = useState<BeatId>(hasInteractiveBeats ? 1 : 3);
-  const [beat1Solved, setBeat1Solved] = useState(false);
   const [beat1Picked, setBeat1Picked] = useState<number | null>(null);
-  const [beat2Solved, setBeat2Solved] = useState(false);
   const [beat2Picked, setBeat2Picked] = useState<number | null>(null);
   const [openHintTier, setOpenHintTier] = useState<1 | 2 | 3 | null>(null);
 
   useEffect(() => {
     setActiveBeat(level.beat1Quiz && level.beat2Debug ? 1 : 3);
-    setBeat1Solved(false);
     setBeat1Picked(null);
-    setBeat2Solved(false);
     setBeat2Picked(null);
     setOpenHintTier(null);
   }, [level.id, level.beat1Quiz, level.beat2Debug]);
 
   const quiz1 = level.beat1Quiz;
   const drill2 = level.beat2Debug;
+  const beat1Solved = beat1Picked === quiz1?.answerIndex;
+  const beat2Solved = beat2Picked === drill2?.answerIndex;
 
   return (
     <div className="pixel-card overflow-hidden">
@@ -129,7 +127,6 @@ export function ThreeBeatPanel({
                     onClick={() => {
                       setBeat1Picked(idx);
                       if (idx === quiz1.answerIndex) {
-                        setBeat1Solved(true);
                         onQuizReaction?.("happy", "赞！猜对了！");
                       } else {
                         onQuizReaction?.("confused", "唔…再看一眼？");
@@ -203,7 +200,6 @@ export function ThreeBeatPanel({
                     onClick={() => {
                       setBeat2Picked(idx);
                       if (idx === drill2.answerIndex) {
-                        setBeat2Solved(true);
                         onQuizReaction?.("happy", "火眼金睛！排雷成功！");
                       } else {
                         onQuizReaction?.("confused", "坑不在这，再找找！");

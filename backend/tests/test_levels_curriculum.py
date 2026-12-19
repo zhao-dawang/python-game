@@ -40,8 +40,29 @@ def test_hello_accepts_any_case_without_changing_output_or_uppercase_exercises()
         assert result["passed"] and result["stars"] == 3
         assert result["stdout"] == [word]
     assert not run_level(levels["1-1"], 'print("helo")')["passed"]
+    assert not run_level(levels["1-1"], 'print("shelloooo")')["passed"]
+    assert run_level(levels["1-1"], 'print("Hello, world!")')["passed"]
+    assert not run_level(levels["2-1"], 'say("Hi")')["passed"]
     cleaning = levels["2-3"]
     assert not run_level(cleaning, cleaning["referenceSolution"].replace(".upper()", ""))["passed"]
+
+
+def test_output_checks_compare_numbers_lists_and_json_by_value():
+    levels = {lv["id"]: lv for lv in json.loads(LEVELS_PATH.read_text(encoding="utf-8"))}
+
+    def passes(level_id, output, steps=2):
+        code = f"move({steps})\ncollect()\nprint({output!r})"
+        return run_level(levels[level_id], code)["passed"]
+
+    assert passes("1-3", "结果为 3", 3)
+    for wrong in ("30", "13", "-3", "3.5", "0.3", "3e5"):
+        assert not passes("1-3", wrong, 3)
+    assert not passes("4-2", "150", 3)
+    assert not passes("5-2", "[20, 85, 60, 15]")
+    assert passes("5-2", "[85,60]")
+    assert passes("8-3", '{"ok":true,"count":1,"bot":"PyBot"}')
+    assert not passes("8-3", 'not JSON "ok": true')
+    assert not passes("8-3", '{"ok":1,"count":1,"bot":"PyBot"}')
 
 
 def test_every_reference_solution_earns_3_stars_and_starter_does_not_pass():

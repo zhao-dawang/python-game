@@ -635,6 +635,29 @@ def _build_safe_builtins(custom_print: Any, safe_import: Any) -> dict[str, Any]:
     }
 
 
+def _contains_output(text: str, target: str) -> bool:
+    # Match a complete English token, while allowing surrounding Chinese text.
+    if re.fullmatch(r"[A-Za-z_]+", target):
+        return re.search(r"\b" + re.escape(target) + r"\b", text, re.ASCII) is not None
+    if target and target[-1].isdigit():
+        start = r"(?<![\d.+-])" if target[0].isdigit() else ""
+        return re.search(start + re.escape(target) + r"(?!\d|\.\d|[Ee][+-]?\d)", text) is not None
+    return target in text
+
+
+def _matches_json_output(lines: list[str], expected: Any) -> bool:
+    # Compare parsed values independent of indentation and key order. Keep true distinct from 1.
+    expected_json = json.dumps(expected, sort_keys=True)
+    for value in [*lines, "\n".join(lines)]:
+        try:
+            actual = json.loads(value)
+            if json.dumps(actual, sort_keys=True) == expected_json:
+                return True
+        except (ValueError, RecursionError):
+            continue
+    return False
+
+
 def _evaluate_goals(
     goals: list[dict[str, Any]], state: dict[str, Any]
 ) -> list[dict[str, Any]]:
@@ -670,11 +693,13 @@ def _evaluate_goals(
             substrings = goal.get("substrings")
             if substrings is None:
                 substrings = [goal.get("substring", "")]
-            all_out = "\n".join(state["stdout"])
+            all_out = "\n".join(state["printed"])
             if goal.get("ignoreCase") is True:
                 all_out = all_out.casefold()
                 substrings = [str(s).casefold() for s in substrings]
-            passed = all(str(s) in all_out for s in substrings)
+            passed = all(_contains_output(all_out, str(s)) for s in substrings)
+        elif gtype == "stdout_json":
+            passed = _matches_json_output(state["printed"], goal["expected"])
         elif gtype == "say_exact":
             passed = str(goal.get("text", "")) in state["speeches"]
         elif gtype == "energy_min":
@@ -754,6 +779,7 @@ def run_level(
         "repaired": [],
         "speeches": [],
         "stdout": [],
+        "printed": [],  # Exclude the [PyBot] speech prefix from print exercises.
         "stdout_chars": 0,
         "stock": copy.deepcopy(scenario.get("stock") or {}),
         "delivered": {},
@@ -1177,6 +1203,7 @@ def run_level(
         line = sep.join(str(a)[:300] for a in args)[:500]
         if len(state["stdout"]) < 200 and state["stdout_chars"] < 16000:
             state["stdout"].append(line)
+            state["printed"].append(line)
             state["stdout_chars"] += len(line)
         _push_frame("print", stdout_line=line, speech=line[:32])
 

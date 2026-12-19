@@ -32,6 +32,7 @@ import {
   recordMistakeTopic,
   saveDraftCode,
   saveLastLevelId,
+  SAVE_STATUS_EVENT,
   saveLevelResult,
   setSoundPreference,
 } from "./lib/storage";
@@ -68,6 +69,12 @@ function resolveInitialLevel(progress: PlayerProgress): LevelSpec {
 
 export default function App({ disableAutoInitRunner = false }: AppProps) {
   const [progress, setProgress] = useState<PlayerProgress>(() => loadProgress());
+  const [saveFailed, setSaveFailed] = useState(false);
+  useEffect(() => {
+    const onSaveStatus = (event: Event) => setSaveFailed((event as CustomEvent<boolean>).detail);
+    window.addEventListener(SAVE_STATUS_EVENT, onSaveStatus);
+    return () => window.removeEventListener(SAVE_STATUS_EVENT, onSaveStatus);
+  }, []);
   const [activeLevel, setActiveLevel] = useState<LevelSpec>(() => resolveInitialLevel(progress));
   const [customSource, setCustomSource] = useState<string | null>(null);
   const [code, setCode] = useState<string>(
@@ -174,31 +181,37 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
     return () => window.clearTimeout(timer);
   }, [playback.isPlaying, playback.currentIndex, playback.result, playback.speed, progress.soundEnabled]);
 
+  const resetRun = useCallback(() => {
+    runSeqRef.current += 1;
+    runnerRef.current?.cancelRun();
+    victoryShownForResultRef.current = null;
+    setIsRunning(false);
+    setRobotMood("idle");
+    setRobotSpeech(null);
+    dispatchPlayback({ type: "RESET" });
+    setVictoryOpen(false);
+  }, []);
+
   const selectLevel = useCallback(
     (level: LevelSpec, customTag: string | null = null) => {
-      runSeqRef.current += 1;
-      victoryShownForResultRef.current = null;
-      setIsRunning(false);
+      resetRun();
       setActiveLevel(level);
       setCustomSource(customTag);
-      setCode(progress.drafts[level.id] ?? level.starterCode);
-      setRobotMood("idle");
-      setRobotSpeech(null);
-      dispatchPlayback({ type: "RESET" });
-      setVictoryOpen(false);
+      setCode(customTag === null ? progress.drafts[level.id] ?? level.starterCode : level.starterCode);
       if (customTag === null) {
         setProgress((prev) => saveLastLevelId(prev, level.id));
       }
     },
-    [progress.drafts]
+    [progress.drafts, resetRun]
   );
 
   const handleCodeChange = useCallback(
     (next: string) => {
+      resetRun();
       setCode(next);
       setProgress((prev) => saveDraftCode(prev, activeLevel.id, next, customSource !== null));
     },
-    [activeLevel.id, customSource]
+    [activeLevel.id, customSource, resetRun]
   );
 
   const handleQuizReaction = useCallback(
@@ -213,14 +226,12 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
 
   const handleRun = useCallback(async () => {
     if (isRunning || engineStatus !== "ready" || !runnerRef.current) return;
-    const seq = ++runSeqRef.current;
+    resetRun();
+    const seq = runSeqRef.current;
     const targetLevel = activeLevel;
     const targetIsCustom = customSource !== null;
     setIsRunning(true);
-    setVictoryOpen(false);
     setStagePanelOpen(true);
-    setRobotMood("idle");
-    setRobotSpeech(null);
     try {
       const res: RunResult = await runnerRef.current.run(targetLevel, code, 4000);
       if (seq !== runSeqRef.current) return;
@@ -253,7 +264,7 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
         setIsRunning(false);
       }
     }
-  }, [activeLevel, code, customSource, engineStatus, isRunning, progress.soundEnabled]);
+  }, [activeLevel, code, customSource, engineStatus, isRunning, progress.soundEnabled, resetRun]);
 
   const openWorkshop = () => {
     if (isPages) return openStudio();
@@ -261,13 +272,7 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
   };
 
   const handleResetCode = () => {
-    runSeqRef.current += 1;
-    victoryShownForResultRef.current = null;
-    setIsRunning(false);
-    setRobotMood("idle");
-    setRobotSpeech(null);
     handleCodeChange(activeLevel.starterCode);
-    dispatchPlayback({ type: "RESET" });
   };
 
   const handleRetryEngine = () => {
@@ -331,7 +336,9 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
       ? CURRICULUM_LEVELS[currentIdxInCurriculum + 1]
       : null;
 
-  const totalStars = Object.values(progress.completed).reduce((sum, r) => sum + r.stars, 0);
+  const totalStars = CURRICULUM_LEVELS.reduce(
+    (sum, level) => sum + (progress.completed[level.id]?.stars ?? 0), 0
+  );
   const recommendedWeakTopic = getRecommendedWeakTopic(progress);
   const frames = playback.result?.frames ?? [];
   const activeExecLine =
@@ -421,6 +428,15 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
           </div>
         </div>
       </header>
+
+      {saveFailed && (
+        <div role="alert" className="bg-[#FDECC8] p-3 text-center text-sm">
+          浏览器未能保存进度，刷新前请先
+          <button className="font-bold underline" onClick={() => setSkillTreeOpen(true)}>
+            打开能力图谱导出 JSON
+          </button>。
+        </div>
+      )}
 
       {/* Approach A Symmetric Layout: Left & Right columns stretch to exact matching height on desktop */}
       <main className="flex-1 max-w-[1440px] w-full mx-auto p-3.5 grid grid-cols-1 lg:grid-cols-12 gap-4 content-start lg:content-normal items-start lg:items-stretch">
@@ -809,13 +825,14 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
         onClose={() => setLevelModalOpen(false)}
       />
 
-      <WorkshopModal
-        open={workshopOpen}
-        recommendedTopic={recommendedWeakTopic}
-        mistakesByTopic={progress.mistakesByTopic}
-        onClose={() => setWorkshopOpen(false)}
-        onLoadCustomLevel={(lv, source) => selectLevel(lv, source)}
-      />
+      {workshopOpen && (
+        <WorkshopModal
+          recommendedTopic={recommendedWeakTopic}
+          mistakesByTopic={progress.mistakesByTopic}
+          onClose={() => setWorkshopOpen(false)}
+          onLoadCustomLevel={(lv, source) => selectLevel(lv, source)}
+        />
+      )}
 
       <VictoryModal
         open={victoryOpen}
@@ -837,12 +854,7 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
         open={skillTreeOpen}
         progress={progress}
         onImportProgress={(next) => {
-          runSeqRef.current += 1;
-          victoryShownForResultRef.current = null;
-          setIsRunning(false);
-          setRobotMood("idle");
-          setRobotSpeech(null);
-          setVictoryOpen(false);
+          resetRun();
           setProgress(next);
           const target =
             (next.lastLevelId
@@ -852,7 +864,6 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
           setActiveLevel(target);
           setCustomSource(null);
           setCode(next.drafts[target.id] ?? target.starterCode);
-          dispatchPlayback({ type: "RESET" });
         }}
         onClose={() => setSkillTreeOpen(false)}
       />

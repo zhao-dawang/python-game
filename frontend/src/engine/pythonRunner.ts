@@ -53,6 +53,7 @@ export class PythonRunner {
 
     this.readyPromise = new Promise<void>((resolve, reject) => {
       w.onmessage = (event: MessageEvent) => {
+        if (w !== this.worker) return;
         const data = event.data as
           | { type: "loading" }
           | { type: "ready" }
@@ -98,6 +99,7 @@ export class PythonRunner {
       };
 
       w.onerror = (err: ErrorEvent) => {
+        if (w !== this.worker) return;
         const msg = err.message || "Python Web Worker 发生异常";
         this.setStatus("error", msg);
         if (this.pendingRun) {
@@ -126,7 +128,10 @@ export class PythonRunner {
     code: string,
     timeoutMs = 4000
   ): Promise<RunResult> {
-    await this.init();
+    if (this.status !== "ready") await this.init();
+    if (this.pendingRun) {
+      return this.makeSystemErrorResult("PyBotBusyError", "上次运行尚未结束，请稍后重试");
+    }
     if (!this.worker) {
       return this.makeSystemErrorResult("PyBotWorkerError", "Python 引擎未就绪");
     }
@@ -176,6 +181,12 @@ export class PythonRunner {
         error_topic: "loops",
       },
     };
+  }
+
+  public cancelRun(): void {
+    if (!this.pendingRun) return;
+    this.dispose();
+    void this.init().catch(() => {});
   }
 
   public dispose(): void {

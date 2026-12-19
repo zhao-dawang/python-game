@@ -19,6 +19,7 @@ export function SkillTreeDrawer({
 }: SkillTreeDrawerProps) {
   const [notice, setNotice] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
+  const importSequence = useRef(0);
 
   if (!open) return null;
 
@@ -43,12 +44,16 @@ export function SkillTreeDrawer({
   };
 
   const handleImportFile = async (file: File) => {
+    const sequence = ++importSequence.current;
+    const input = fileRef.current;
     try {
       const text = await file.text();
+      if (sequence !== importSequence.current || input !== fileRef.current) return;
       const restored = importProgressJson(text);
       onImportProgress(restored);
       setNotice("进度恢复成功！");
     } catch (err) {
+      if (sequence !== importSequence.current || input !== fileRef.current) return;
       setNotice(err instanceof Error ? err.message : "导入失败");
     }
   };
@@ -168,7 +173,7 @@ export function SkillTreeDrawer({
               }}
             />
           </div>
-          {notice && <p className="text-xs text-[#146E61] font-semibold">{notice}</p>}
+          {notice && <p role="status" className="text-xs text-[#232A36] font-semibold">{notice}</p>}
         </div>
       </div>
     </div>

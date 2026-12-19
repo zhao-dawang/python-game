@@ -5,7 +5,6 @@ import { WORKSHOP_TOPIC_META } from "../lib/levels";
 import { generateWorkshopLevel } from "../lib/api";
 
 interface WorkshopModalProps {
-  open: boolean;
   recommendedTopic: WorkshopTopic;
   mistakesByTopic: Record<string, number>;
   onClose: () => void;
@@ -22,7 +21,6 @@ const TOPICS: WorkshopTopic[] = [
 ];
 
 export function WorkshopModal({
-  open,
   recommendedTopic,
   mistakesByTopic,
   onClose,
@@ -36,14 +34,9 @@ export function WorkshopModal({
   const [generated, setGenerated] = useState<WorkshopGenerateResponse | null>(null);
 
   useEffect(() => {
-    if (open) {
-      setTopic(recommendedTopic);
-      setError(null);
-      setGenerated(null);
-    }
-  }, [open, recommendedTopic]);
-
-  if (!open) return null;
+    setGenerated(null);
+    setError(null);
+  }, [topic, difficulty, themeHint]);
 
   const handleGenerate = async () => {
     setLoading(true);
@@ -88,7 +81,7 @@ export function WorkshopModal({
         </div>
 
         {/* Topic grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <fieldset disabled={loading} className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           {TOPICS.map((t) => {
             const meta = WORKSHOP_TOPIC_META[t];
             const mistakes = mistakesByTopic[t] ?? 0;
@@ -117,10 +110,10 @@ export function WorkshopModal({
               </button>
             );
           })}
-        </div>
+        </fieldset>
 
         {/* Difficulty + optional theme */}
-        <div className="flex flex-wrap items-center gap-3">
+        <fieldset disabled={loading} className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-1.5 text-xs font-bold">
             <span>难度：</span>
             {(["easy", "normal"] as const).map((d) => (
@@ -145,7 +138,7 @@ export function WorkshopModal({
             placeholder="可选剧情彩蛋（如：火星维修站）"
             className="flex-1 min-w-[160px] px-2.5 py-1.5 text-xs rounded-md border-2 border-[#1E242B]/40 bg-white"
           />
-        </div>
+        </fieldset>
 
         <button
           type="button"

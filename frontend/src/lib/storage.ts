@@ -103,12 +103,21 @@ export function loadProgress(): PlayerProgress {
   }
 }
 
-export function persistProgress(progress: PlayerProgress): void {
+export const SAVE_STATUS_EVENT = "pybot-save-status";
+let lastSaveFailed = false;
+
+export function persistProgress(progress: PlayerProgress): boolean {
+  let failed = false;
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
   } catch {
-    // Ignore quota/private-mode storage errors cleanly
+    failed = true;
   }
+  if (lastSaveFailed !== failed && typeof window !== "undefined") {
+    lastSaveFailed = failed;
+    queueMicrotask(() => window.dispatchEvent(new CustomEvent(SAVE_STATUS_EVENT, { detail: failed })));
+  }
+  return !failed;
 }
 
 export function saveLastLevelId(
@@ -214,14 +223,29 @@ export function exportProgressJson(progress: PlayerProgress): string {
 }
 
 export function importProgressJson(raw: string): PlayerProgress {
-  const parsed = JSON.parse(raw) as Record<string, unknown>;
+  let parsed: Record<string, unknown>;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    throw new Error("无法读取备份，请选择从能力图谱导出的 JSON 文件。");
+  }
   if (!parsed || typeof parsed !== "object" || parsed.version !== 1) {
     throw new Error("备份文件格式不正确（需要 PyBot Quest v1 JSON）");
   }
   const sanitized = sanitizeProgress(parsed);
-  if (!sanitized) {
-    throw new Error("备份文件字段已损坏（completed 必须为合法对象）");
+  if (
+    !sanitized ||
+    !parsed.completed ||
+    !parsed.drafts ||
+    typeof parsed.drafts !== "object" ||
+    Array.isArray(parsed.drafts) ||
+    Object.keys(parsed.completed).length !== Object.keys(sanitized.completed).length ||
+    Object.keys(parsed.drafts).length !== Object.keys(sanitized.drafts).length
+  ) {
+    throw new Error("备份中的通关记录或草稿不完整，请选择完整备份。原进度已保留。");
   }
-  persistProgress(sanitized);
+  if (!persistProgress(sanitized)) {
+    throw new Error("恢复失败，请检查浏览器存储权限或释放空间后重试。原进度已保留。");
+  }
   return sanitized;
 }

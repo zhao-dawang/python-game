@@ -72,12 +72,18 @@ describe("PyBot Quest App Workbench", () => {
     fireEvent.click(screen.getByRole("button", { name: "Hello" }));
     expect(screen.getByText(/引号只是告诉 Python 这是文字/)).toBeInTheDocument();
     expect(screen.getByText(/答对了/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "什么都不输出" }));
+    expect(screen.queryByText(/下一拍：找个茬/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Hello" }));
 
     // Move to Beat 2: Spot-the-Bug Drill
     fireEvent.click(screen.getByRole("button", { name: /下一拍：找个茬/ }));
     expect(screen.getByText(/找个茬：下面这行代码会报错/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /忘了加英文引号/ }));
     expect(screen.getByText(/排雷完成！去左边自己写/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "少了冒号 :" }));
+    expect(screen.queryByText(/排雷完成！去左边自己写/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /忘了加英文引号/ }));
 
     // Move to Beat 3: Independent Coding + On-Demand Hint
     fireEvent.click(screen.getByRole("button", { name: /排雷完成！去左边自己写/ }));
