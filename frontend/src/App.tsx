@@ -352,6 +352,9 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
   );
   const recommendedTopic = getMostFrequentErrorTopic(progress);
   const frames = playback.result?.frames ?? [];
+  const firstUnmetGoal = playback.result?.ok && !playback.result.passed
+    ? playback.result.checks.find((check) => !check.passed && check.feedback)
+    : undefined;
   const activeExecLine =
     playback.result && currentFrame && playback.currentIndex > 0 ? currentFrame.line : null;
 
@@ -563,7 +566,7 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
 
             <div className="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-start">
               {/* Goals */}
-              <div className="md:col-span-5 space-y-1.5">
+              <div className="md:col-span-5 min-w-0 space-y-1.5">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-black text-[#1E242B]">通关目标</span>
                   <span className="text-[11px] font-mono font-bold text-[#555E6B]">
@@ -592,6 +595,14 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
                     </div>
                   );
                 })}
+                <div role="status" aria-label="通关反馈">
+                  {firstUnmetGoal && (
+                    <p className="rounded-lg border border-[#E89B2D] bg-[#FDECC8]/50 px-2.5 py-2 text-xs leading-relaxed [overflow-wrap:anywhere]">
+                      <span className="font-bold">未达标：{firstUnmetGoal.label}。</span>
+                      {" "}{firstUnmetGoal.feedback}
+                    </p>
+                  )}
+                </div>
               </div>
 
               {/* Variable Boxes */}
@@ -627,9 +638,9 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
               </div>
 
               {/* Print Output Terminal */}
-              <div className="md:col-span-4 space-y-1.5">
+              <div className="md:col-span-4 min-w-0 space-y-1.5">
                 <div className="text-xs font-black text-[#1E242B]">输出</div>
-                <div className="rounded-lg bg-[#232A36] text-[#7CE5C5] font-mono text-xs p-2.5 min-h-[104px] max-h-40 overflow-y-auto space-y-1 leading-relaxed">
+                <div className="rounded-lg bg-[#232A36] text-[#7CE5C5] font-mono text-xs p-2.5 min-h-[104px] max-h-40 overflow-y-auto space-y-1 leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]">
                   {playback.result && playback.result.stdout.length > 0 ? (
                     playback.result.stdout.map((line, i) => <div key={i}>{line}</div>)
                   ) : (

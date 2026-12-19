@@ -670,8 +670,58 @@ def _matches_json_output(lines: list[str], expected: Any) -> bool:
     return False
 
 
+def _goal_feedback(gtype: str, state: dict[str, Any]) -> str | None:
+    """Explain observed results without regrading or exposing expected answers."""
+    if gtype in {"stdout_contains", "stdout_json"}:
+        lines = state["printed"]
+        if not lines:
+            return "没有 print() 输出。检查打印语句是否执行了。"
+        last = lines[-1]
+        shown = json.dumps(last[:64] + ("…" if len(last) > 64 else ""), ensure_ascii=False)
+        check = "检查 JSON 格式以及实际打印的值。" if gtype == "stdout_json" else "核对 print() 输出的内容。"
+        return f"最后一条输出：{shown}。{check}"
+    if gtype == "collect_all":
+        count = len(state["collected"])
+        total = count + len(state["crystals"])
+        if total:
+            on_crystal = any(
+                (c["x"], c["y"]) == (state["bot"]["x"], state["bot"]["y"])
+                for c in state["crystals"]
+            )
+            action = "已站在晶石上，试试 collect()。" if on_crystal else "到晶石所在格后再调用 collect()。"
+            return f"已采集 {count}/{total} 颗晶石。{action}"
+    if gtype == "repair_all":
+        done, remaining = len(state["repaired"]), len(state["brokenNodes"])
+        if done + remaining:
+            return f"已修复 {done}/{done + remaining} 处故障。检查是否在故障节点所在格执行了修复。"
+    if gtype == "reach":
+        bot = state["bot"]
+        return f"机器人停在 ({bot['x']}, {bot['y']})。对照目标坐标检查转向和步数。"
+    if gtype == "energy_min":
+        return f"结束电量 {state['bot']['energy']}%。检查停下前是否执行了充电。"
+    if gtype == "signals_applied_min":
+        return f"已执行 {state['signals_applied']} 条指令。检查合法指令是否都进入了执行分支。"
+    if gtype == "stream_min_events":
+        return f"实际发出 {len(state['stream_events'])} 条事件。检查哪些数据没有被 yield 送出。"
+    if gtype == "tools_executed_min":
+        return f"实际执行 {state['tools_executed']} 次工具调用。检查合法调用是否被漏掉。"
+    if gtype == "delivered":
+        return f"已交付 {sum(state['delivered'].values())} 件物料。核对配货的种类和数量。"
+    if gtype == "submitted_orders_ids":
+        return f"已提交 {len(state['submitted_orders_ids'])} 条工单。核对筛选结果和提交顺序。"
+    if gtype == "sensor_reports":
+        return f"已上报 {len(state['sensor_reports'])} 个传感器。核对读数和异常时的兜底值。"
+    if gtype == "crates_routed":
+        return f"已分流 {len(state['routed_crates'])} 个货箱。核对每个货箱的放行结果。"
+    if gtype == "prompt_valid":
+        return "没有通过校验的消息。检查是否调用了 submit_prompt()，以及是否包含 system 和 user 两种角色。"
+    if gtype in {"say_contains", "say_exact"}:
+        return "没有检测到目标里的消息。检查消息发出的位置和内容。"
+    return None
+
+
 def _evaluate_goals(
-    goals: list[dict[str, Any]], state: dict[str, Any]
+    goals: list[dict[str, Any]], state: dict[str, Any], *, include_feedback: bool = False
 ) -> list[dict[str, Any]]:
     results: list[dict[str, Any]] = []
     for goal in goals:
@@ -745,13 +795,16 @@ def _evaluate_goals(
         elif gtype == "tools_executed_min":
             passed = state["tools_executed"] >= int(goal.get("count", 1))
 
-        results.append(
-            {
-                "id": goal.get("id", gtype),
-                "label": goal.get("label", gtype),
-                "passed": bool(passed),
-            }
-        )
+        result = {
+            "id": goal.get("id", gtype),
+            "label": goal.get("label", gtype),
+            "passed": bool(passed),
+        }
+        if include_feedback and not passed:
+            feedback = _goal_feedback(gtype, state)
+            if feedback:
+                result["feedback"] = feedback
+        results.append(result)
     return results
 
 
@@ -1305,7 +1358,7 @@ def run_level(
     finally:
         sys.settrace(prev_trace)
 
-    checks = _evaluate_goals(goals, state)
+    checks = _evaluate_goals(goals, state, include_feedback=error_info is None)
     all_passed = error_info is None and len(checks) > 0 and all(c["passed"] for c in checks)
 
     stars = 0

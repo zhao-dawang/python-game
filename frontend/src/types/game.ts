@@ -148,6 +148,7 @@ export interface GoalCheckResult {
   id: string;
   label: string;
   passed: boolean;
+  feedback?: string;
 }
 
 export interface RunErrorInfo {
