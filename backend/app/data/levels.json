@@ -1558,11 +1558,11 @@
     "chapterTitle": "布尔与条件分支",
     "order": 14,
     "title": "多路分支：if / elif / else",
-    "story": "前方被挡板封死了！用 if / else 走备用路线绕开挡板，修好故障节点。",
+    "story": "直路畅通就走直路；遇到挡板就从右边绕；遇到其他情况就停下求援。用 if / elif / else 选路线，修好故障节点。",
     "topic": "conditionals",
     "concepts": [
-      "if / else",
-      "条件绕障"
+      "if / elif / else",
+      "按传感器选路线"
     ],
     "grid": {
       "width": 5,
@@ -1598,8 +1598,8 @@
       "beacons": []
     },
     "scenarioData": {},
-    "starterCode": "# 用 if front_is_clear(): 直走，else: 右转走 1 格 → 左转走 2 格 → repair()\n",
-    "referenceSolution": "if front_is_clear():\n    move()\nelse:\n    turn_right()\n    move(1)\n    turn_left()\n    move(2)\n    repair()\n",
+    "starterCode": "# 用 if front_is_clear() 检查直路，再用 elif scan()[\"front\"] == \"wall\" 判断挡板\n",
+    "referenceSolution": "if front_is_clear():\n    move(2)\n    turn_right()\n    move()\n    repair()\nelif scan()[\"front\"] == \"wall\":\n    turn_right()\n    move()\n    turn_left()\n    move(2)\n    repair()\nelse:\n    say(\"等待支援\")\n",
     "goals": [
       {
         "id": "g1",
@@ -1608,13 +1608,13 @@
       }
     ],
     "starRule": {
-      "requiredBadge": "has_if",
-      "tip": "用 if / else 绕障即满星！"
+      "requiredBadge": "has_elif_else",
+      "tip": "路线走通了！把直走、绕障和等待支援写成一组 if / elif / else，可点亮满星。"
     },
     "syntaxCard": {
-      "title": "if / else（走不通就切 B 计划）",
-      "plainZh": "条件成立走 if 块，不成立自动走 else 块。",
-      "snippet": "if front_is_clear():\n    move()\nelse:\n    turn_right()"
+      "title": "if / elif / else（按顺序选一条路线）",
+      "plainZh": "先判断 if；不成立才判断 elif；都不成立才走 else。只执行第一个命中的分支。",
+      "snippet": "if front_is_clear():\n    move()\nelif scan()[\"front\"] == \"wall\":\n    turn_right()\nelse:\n    say(\"等待支援\")"
     },
     "beat1Quiz": {
       "prompt": "猜一猜：x = 75 时，下面会打印哪一个等级？",
@@ -1628,43 +1628,48 @@
       "explain": "if/elif/else 只会命中第一个成立的分支，命中「良」后直接结束！"
     },
     "beat2Debug": {
-      "prompt": "找个茬：下面代码报 IndentationError（缩进错），错在哪？",
-      "buggyCode": "if front_is_clear():\n    move()\nelse:\nturn_right()",
+      "prompt": "找个茬：下面的 elif 为什么会报 SyntaxError（语法错误）？",
+      "buggyCode": "if front_is_clear():\n    move()\nelse:\n    say(\"等待支援\")\nelif scan()[\"front\"] == \"wall\":\n    turn_right()",
       "options": [
-        "else 下面的 turn_right() 漏了 4 格缩进",
-        "else 后面不该写冒号",
-        "move 错了"
+        "elif 必须放在 else 前面",
+        "elif 后面不该写冒号",
+        "turn_right() 少传了一个参数"
       ],
       "answerIndex": 0,
-      "explain": "else: 下面的代码必须统一缩进 4 格！"
+      "explain": "if 在前，可接一个或多个 elif，最后才是可选的 else。"
     },
     "commandCards": [
       {
-        "code": "if 条件: / else:",
-        "zh": "二选一分支"
+        "code": "front_is_clear()",
+        "zh": "检查正前方是否能走"
+      },
+      {
+        "code": "scan()[\"front\"]",
+        "zh": "读取前方格子类型；挡板是 wall"
       },
       {
         "code": "turn_right() / turn_left()",
-        "zh": "右转 / 左转"
+        "zh": "原地右转 / 左转"
       },
       {
         "code": "repair()",
-        "zh": "修复故障节点"
+        "zh": "站在故障节点上修复"
       }
     ],
     "offlineHints": {
-      "lv1": "else 里面依次缩进写：turn_right() / move(1) / turn_left() / move(2) / repair()。",
-      "lv2": "检查 else 后面有没有英文冒号，里面 5 行缩进是否全部对齐。",
-      "lv3": "类比：有路就走，else 就右转绕行。"
+      "lv1": "先用 front_is_clear() 判断能否直走，再用 elif 检查前方是不是挡板；其余情况走 else。",
+      "lv2": "直路：东走 2 格、右转走 1 格。挡板：右转走 1 格、左转走 2 格。两条路线都在节点格上 repair()。",
+      "lv3": "if 检查直路，elif scan()[\"front\"] == \"wall\": 处理挡板，最后 else: 里用 say(\"等待支援\")。三个关键字竖直对齐，分支内缩进 4 格。"
     },
     "aiMappingCard": {
       "title": "if / elif / else = 模型路由与离线兜底",
-      "gameCode": "if front_is_clear(): ...\nelse: ...",
+      "gameCode": "if front_is_clear(): ...\nelif scan()[\"front\"] == \"wall\": ...\nelse: ...",
       "realAiCode": "if mode == 'fast': use_flash()\nelif api_key: use_pro()\nelse: offline_demo()",
       "takeaway": "极速/深度模式切换、无 Key 降级离线，全靠清晰多路分支。"
     },
     "quickSnippets": [
       "if front_is_clear():",
+      "elif scan()[\"front\"] == \"wall\":",
       "else:",
       "repair()"
     ]

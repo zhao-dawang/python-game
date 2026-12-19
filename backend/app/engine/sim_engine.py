@@ -173,6 +173,7 @@ class _SafetyAndBadgeVisitor(ast.NodeVisitor):
             "has_for": False,
             "has_while": False,
             "has_if": False,
+            "has_elif_else": False,
             "has_fstring": False,
             "has_listcomp": False,
             "has_def": False,
@@ -234,6 +235,17 @@ class _SafetyAndBadgeVisitor(ast.NodeVisitor):
 
     def visit_If(self, node: ast.If) -> None:
         self.badges["has_if"] = True
+        branch = node
+        # CPython represents an elif as an If inside orelse at the same
+        # indentation. A separate nested if inside else has a larger offset.
+        while (
+            len(branch.orelse) == 1
+            and isinstance(child := branch.orelse[0], ast.If)
+            and child.col_offset == node.col_offset
+        ):
+            branch = child
+        if branch is not node and branch.orelse:
+            self.badges["has_elif_else"] = True
         self.generic_visit(node)
 
     def visit_JoinedStr(self, node: ast.JoinedStr) -> None:

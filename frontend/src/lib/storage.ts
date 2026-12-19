@@ -206,8 +206,8 @@ export function setSoundPreference(
   return next;
 }
 
-export function getRecommendedWeakTopic(progress: PlayerProgress): WorkshopTopic {
-  let best: WorkshopTopic = "loops";
+export function getMostFrequentErrorTopic(progress: PlayerProgress): WorkshopTopic | null {
+  let best: WorkshopTopic | null = null;
   let highest = 0;
   for (const [topic, count] of Object.entries(progress.mistakesByTopic)) {
     if (VALID_WORKSHOP_TOPICS.has(topic as WorkshopTopic) && count > highest) {

@@ -1,4 +1,4 @@
-import { isPages, studioUrl } from "../lib/pages";
+import { getStudioTutorUrl, isPages } from "../lib/pages";
 import { useEffect, useRef, useState } from "react";
 import { Bot, ChevronDown, ChevronUp, Send, Sparkles } from "lucide-react";
 import type { LevelSpec, RunResult } from "../types/game";
@@ -9,6 +9,8 @@ interface MentorDockProps {
   userCode: string;
   lastResult: RunResult | null;
   aiMode: "online" | "offline";
+  initiallyOpen?: boolean;
+  onReturnToCurrentLevel?: () => void;
 }
 
 export function MentorDock({
@@ -16,14 +18,24 @@ export function MentorDock({
   userCode,
   lastResult,
   aiMode,
+  initiallyOpen = false,
+  onReturnToCurrentLevel,
 }: MentorDockProps) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(initiallyOpen);
+  const toggleRef = useRef<HTMLButtonElement>(null);
   const [reply, setReply] = useState("");
   const [loading, setLoading] = useState(false);
   const [activeTier, setActiveTier] = useState<1 | 2 | 3>(1);
   const [question, setQuestion] = useState("");
   const [replyMode, setReplyMode] = useState<string>(aiMode);
   const abortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    if (!initiallyOpen) return;
+    const toggle = toggleRef.current;
+    toggle?.focus({ preventScroll: true });
+    toggle?.scrollIntoView?.({ block: "nearest" });
+  }, [initiallyOpen]);
 
   useEffect(() => {
     if (!reply) setReplyMode(aiMode);
@@ -95,6 +107,8 @@ export function MentorDock({
     <div className="pixel-card-sm overflow-hidden">
       <button
         type="button"
+        ref={toggleRef}
+        aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
         className="w-full flex items-center justify-between px-4 py-2.5 bg-[#F2EBD9] hover:bg-[#EAE1CE] border-b border-[#1E242B]/15 text-left cursor-pointer"
       >
@@ -110,6 +124,14 @@ export function MentorDock({
 
       {open && (
         <div className="p-3.5 space-y-3 bg-[#FFFDF8]">
+          {onReturnToCurrentLevel && (
+            <div className="flex flex-wrap justify-between gap-1 text-xs">
+              <p className="font-bold">正在查看 {level.id} 关 · {level.title}</p>
+              <button type="button" onClick={onReturnToCurrentLevel} className="underline cursor-pointer">
+                返回当前关卡
+              </button>
+            </div>
+          )}
           {/* 3-level progressive hint buttons */}
           <div className="flex flex-wrap gap-2">
             {(
@@ -138,7 +160,12 @@ export function MentorDock({
 
           {/* Free question input */}
           {isPages ? (
-            <a href={studioUrl} target="_blank" rel="noopener noreferrer" className="text-sm font-bold underline">前往魔搭向 AI 导师提问 ↗</a>
+            <div className="space-y-1">
+              <a href={getStudioTutorUrl(level.id)} target="_blank" rel="noopener noreferrer" className="text-sm font-bold underline">
+                在魔搭打开本关导师 ↗
+              </a>
+              <p className="text-xs text-[#555E6B]">新开标签页，只带关卡编号，不同步代码或进度。</p>
+            </div>
           ) : <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -153,6 +180,7 @@ export function MentorDock({
               type="text"
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
+              aria-label="给小星的问题"
               placeholder="卡壳了？直接问小星..."
               className="flex-1 min-w-0 px-3 py-2 text-sm rounded-lg border-2 border-[#1E242B]/60 bg-white focus:outline-none focus:border-[#1F9D8B]"
             />

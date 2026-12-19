@@ -5,7 +5,7 @@ import { WORKSHOP_TOPIC_META } from "../lib/levels";
 import { generateWorkshopLevel } from "../lib/api";
 
 interface WorkshopModalProps {
-  recommendedTopic: WorkshopTopic;
+  recommendedTopic: WorkshopTopic | null;
   mistakesByTopic: Record<string, number>;
   onClose: () => void;
   onLoadCustomLevel: (level: LevelSpec, source: string) => void;
@@ -26,7 +26,7 @@ export function WorkshopModal({
   onClose,
   onLoadCustomLevel,
 }: WorkshopModalProps) {
-  const [topic, setTopic] = useState<WorkshopTopic>(recommendedTopic);
+  const [topic, setTopic] = useState<WorkshopTopic>(recommendedTopic ?? TOPICS[0]);
   const [difficulty, setDifficulty] = useState<"easy" | "normal">("easy");
   const [themeHint, setThemeHint] = useState("");
   const [loading, setLoading] = useState(false);
@@ -67,7 +67,7 @@ export function WorkshopModal({
           <div>
             <h2 className="text-lg font-extrabold">AI 加练工坊</h2>
             <p className="text-xs text-[#555E6B] mt-0.5">
-              按薄弱项现场出新图，自动验算可通关后下发。
+              选一个主题，生成并自动验算可通关的练习。
             </p>
           </div>
           <button
@@ -102,7 +102,7 @@ export function WorkshopModal({
                   <span className="font-bold text-xs">{meta.label}</span>
                   {isRec && (
                     <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#DC5342] text-white">
-                      {mistakes > 0 ? `错 ${mistakes} 次 · 推荐` : "推荐加练"}
+                      {`本机报错 ${mistakes} 次`}
                     </span>
                   )}
                 </div>

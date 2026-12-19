@@ -1,3 +1,4 @@
+from copy import deepcopy
 import json
 from pathlib import Path
 
@@ -75,3 +76,39 @@ def test_every_reference_solution_earns_3_stars_and_starter_does_not_pass():
 
         starter = run_level(lv, lv["starterCode"])
         assert starter["passed"] is False, f"{lv['id']} starterCode unexpectedly passed!"
+
+
+def test_level_3_4_rewards_a_complete_elif_chain_and_preserves_two_star_routes():
+    level = next(
+        level for level in json.loads(LEVELS_PATH.read_text(encoding="utf-8"))
+        if level["id"] == "3-4"
+    )
+    reference = level["referenceSolution"]
+    detour = run_level(level, reference)
+    assert detour["passed"] and detour["stars"] == 3
+    assert next(f for f in detour["frames"] if f["action"] in {"move", "turn_right"})["action"] == "turn_right"
+
+    clear_path = deepcopy(level)
+    clear_path["grid"]["walls"].remove([2, 1])
+    straight = run_level(clear_path, reference)
+    assert straight["passed"] and straight["stars"] == 3
+    assert next(f for f in straight["frames"] if f["action"] in {"move", "turn_right"})["action"] == "move"
+
+    boundary = deepcopy(level)
+    boundary["botStart"]["x"] = 4
+    stopped = run_level(boundary, reference)
+    assert stopped["ok"] and not stopped["passed"]
+    assert any("等待支援" in message for message in stopped["stdout"])
+
+    legacy = "if front_is_clear():\n    move()\nelse:\n    turn_right()\n    move(1)\n    turn_left()\n    move(2)\n    repair()\n"
+    result = run_level(level, legacy)
+    assert result["passed"] and result["stars"] == 2 and result["syntax_badges"]["has_if"]
+    assert not result["syntax_badges"]["has_elif_else"]
+    assert run_level(level, reference.split("else:")[0])["stars"] == 2
+    nested = (
+        "if front_is_clear():\n    move()\nelse:\n"
+        "    if scan()[\"front\"] == \"wall\":\n"
+        "        turn_right()\n        move()\n        turn_left()\n        move(2)\n        repair()\n"
+        "    else:\n        say(\"等待支援\")\n"
+    )
+    assert run_level(level, nested)["stars"] == 2

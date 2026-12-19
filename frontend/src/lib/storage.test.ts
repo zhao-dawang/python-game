@@ -2,7 +2,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   STORAGE_KEY,
   exportProgressJson,
-  getRecommendedWeakTopic,
+  defaultProgress,
+  getMostFrequentErrorTopic,
   importProgressJson,
   loadProgress,
   recordMistakeTopic,
@@ -34,13 +35,13 @@ describe("storage persistence and weak-topic tracker", () => {
     p = recordMistakeTopic(p, "json_try_except");
     p = recordMistakeTopic(p, "json_try_except");
     p = recordMistakeTopic(p, "loops");
-    expect(getRecommendedWeakTopic(p)).toBe("json_try_except");
+    expect(getMostFrequentErrorTopic(p)).toBe("json_try_except");
 
     const exported = exportProgressJson(p);
     window.localStorage.clear();
     const restored = importProgressJson(exported);
     expect(restored.completed["1-1"].stars).toBe(3);
-    expect(getRecommendedWeakTopic(restored)).toBe("json_try_except");
+    expect(getMostFrequentErrorTopic(restored)).toBe("json_try_except");
   });
 
   it("persists and restores lastLevelId across reloads and backups", () => {
@@ -74,5 +75,21 @@ describe("storage persistence and weak-topic tracker", () => {
       spy.mockRestore();
     }
     expect(loadProgress()).toEqual(saved);
+  });
+
+  it("does not infer a weakness from no errors, unknown topics or zero counts", () => {
+    const progress = defaultProgress();
+    expect(getMostFrequentErrorTopic(progress)).toBeNull();
+    expect(getMostFrequentErrorTopic({
+      ...progress,
+      mistakesByTopic: { loops: 0, unexpected: 200 },
+    })).toBeNull();
+  });
+
+  it("preserves previously earned 3-4 stars and XP when replaying an older solution", () => {
+    const previous = saveLevelResult(defaultProgress(), "3-4", 3, 8, false);
+    const replayed = saveLevelResult(loadProgress(), "3-4", 2, 8, false);
+    expect(replayed.completed["3-4"].stars).toBe(3);
+    expect(replayed.xp).toBe(previous.xp);
   });
 });

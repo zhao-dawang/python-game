@@ -163,6 +163,7 @@ export function CodeEditor({
         <span>Python 3</span>
         <button
           type="button"
+          title="全选编辑器内的代码；Ctrl+A 在工作台用于运行"
           className="cursor-pointer underline underline-offset-4 hover:text-white"
           onClick={() => {
             const view = viewRef.current;

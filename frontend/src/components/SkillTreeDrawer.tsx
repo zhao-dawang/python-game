@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { Award, Download, Upload, X } from "lucide-react";
 import type { PlayerProgress } from "../types/game";
 import { CHAPTER_SUMMARIES, CURRICULUM_LEVELS, WORKSHOP_TOPIC_META } from "../lib/levels";
-import { exportProgressJson, getRecommendedWeakTopic, importProgressJson } from "../lib/storage";
+import { exportProgressJson, getMostFrequentErrorTopic, importProgressJson } from "../lib/storage";
 
 interface SkillTreeDrawerProps {
   open: boolean;
@@ -29,7 +29,7 @@ export function SkillTreeDrawer({
   const validEntries = Object.entries(progress.completed).filter(([id]) => validIds.has(id));
   const totalCleared = validEntries.length;
   const totalStars = validEntries.reduce((acc, [, v]) => acc + v.stars, 0);
-  const weakTopic = getRecommendedWeakTopic(progress);
+  const errorTopic = getMostFrequentErrorTopic(progress);
 
   const handleExport = () => {
     const json = exportProgressJson(progress);
@@ -130,11 +130,12 @@ export function SkillTreeDrawer({
           })}
         </div>
 
-        {/* Weak point diagnostic */}
         <div className="rounded-lg border-2 border-[#E89B2D] bg-[#FDECC8]/50 p-3 text-xs space-y-1">
-          <div className="font-extrabold">当前推荐加练薄弱项</div>
+          <div className="font-extrabold">加练建议</div>
           <div className="text-[#232A36]">
-            {WORKSHOP_TOPIC_META[weakTopic].label} — {WORKSHOP_TOPIC_META[weakTopic].desc}
+            {errorTopic
+              ? <>本机累计报错最多：{WORKSHOP_TOPIC_META[errorTopic].label}（{progress.mistakesByTopic[errorTopic]} 次）</>
+              : "没有本机报错记录，可按兴趣选题巩固。"}
           </div>
           <div className="text-[11px] text-[#555E6B]">
             已通关 AI 加练关：{progress.customCleared} 关

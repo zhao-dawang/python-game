@@ -27,7 +27,7 @@ import type {
 } from "./types/game";
 import { CURRICULUM_LEVELS } from "./lib/levels";
 import {
-  getRecommendedWeakTopic,
+  getMostFrequentErrorTopic,
   loadProgress,
   recordMistakeTopic,
   saveDraftCode,
@@ -37,7 +37,7 @@ import {
   setSoundPreference,
 } from "./lib/storage";
 import { playSfx } from "./lib/sound";
-import { isPages, openStudio } from "./lib/pages";
+import { clearStudioTutorLocation, getStudioTutorLevel, isPages, openStudio } from "./lib/pages";
 import { fetchHealth } from "./lib/api";
 import {
   getFrameDelayMs,
@@ -76,6 +76,9 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
     return () => window.removeEventListener(SAVE_STATUS_EVENT, onSaveStatus);
   }, []);
   const [activeLevel, setActiveLevel] = useState<LevelSpec>(() => resolveInitialLevel(progress));
+  const [tutorPreview, setTutorPreview] = useState<LevelSpec | null>(
+    () => isPages ? null : getStudioTutorLevel(window.location.search)
+  );
   const [customSource, setCustomSource] = useState<string | null>(null);
   const [code, setCode] = useState<string>(
     () => progress.drafts[activeLevel.id] ?? activeLevel.starterCode
@@ -92,7 +95,9 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
   const [stagePanelOpen, setStagePanelOpen] = useState(true);
   const [robotMood, setRobotMood] = useState<RobotMood>("idle");
   const [robotSpeech, setRobotSpeech] = useState<string | null>(null);
-  const [mobileTab, setMobileTab] = useState<"code" | "guide" | "stage" | "mentor">("code");
+  const [mobileTab, setMobileTab] = useState<"code" | "guide" | "stage" | "mentor">(
+    tutorPreview ? "mentor" : "code"
+  );
 
   const [levelModalOpen, setLevelModalOpen] = useState(false);
   const [workshopOpen, setWorkshopOpen] = useState(false);
@@ -192,9 +197,15 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
     setVictoryOpen(false);
   }, []);
 
+  const closeTutorPreview = useCallback(() => {
+    if (tutorPreview) clearStudioTutorLocation();
+    setTutorPreview(null);
+  }, [tutorPreview]);
+
   const selectLevel = useCallback(
     (level: LevelSpec, customTag: string | null = null) => {
       resetRun();
+      closeTutorPreview();
       setActiveLevel(level);
       setCustomSource(customTag);
       setCode(customTag === null ? progress.drafts[level.id] ?? level.starterCode : level.starterCode);
@@ -202,7 +213,7 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
         setProgress((prev) => saveLastLevelId(prev, level.id));
       }
     },
-    [progress.drafts, resetRun]
+    [closeTutorPreview, progress.drafts, resetRun]
   );
 
   const handleCodeChange = useCallback(
@@ -339,7 +350,7 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
   const totalStars = CURRICULUM_LEVELS.reduce(
     (sum, level) => sum + (progress.completed[level.id]?.stars ?? 0), 0
   );
-  const recommendedWeakTopic = getRecommendedWeakTopic(progress);
+  const recommendedTopic = getMostFrequentErrorTopic(progress);
   const frames = playback.result?.frames ?? [];
   const activeExecLine =
     playback.result && currentFrame && playback.currentIndex > 0 ? currentFrame.line : null;
@@ -453,6 +464,7 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
             <button
               key={t.id}
               type="button"
+              aria-pressed={mobileTab === t.id}
               onClick={() => {
                 setMobileTab(t.id);
                 if (t.id === "stage") setStagePanelOpen(true);
@@ -500,7 +512,7 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
                   type="button"
                   disabled={isRunning || engineStatus !== "ready"}
                   aria-keyshortcuts="Control+A Alt+A"
-                  title="运行代码（Ctrl+A 或 Alt+A）"
+                  title="运行代码（Ctrl+A 或 Alt+A）；请用「全选代码」选择整段"
                   onClick={() => void handleRun()}
                   className="launch pixel-btn px-4 py-1.5 bg-[#E89B2D] text-[#1E242B] text-sm font-black flex items-center gap-1.5 cursor-pointer"
                 >
@@ -807,10 +819,12 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
 
           <div className={mobileTab === "mentor" ? "block" : "hidden lg:block"}>
             <MentorDock
-              level={activeLevel}
-              userCode={code}
-              lastResult={playback.result}
+              level={tutorPreview ?? activeLevel}
+              userCode={tutorPreview ? progress.drafts[tutorPreview.id] ?? "" : code}
+              lastResult={tutorPreview ? null : playback.result}
               aiMode={health.ai_mode}
+              initiallyOpen={Boolean(tutorPreview)}
+              onReturnToCurrentLevel={tutorPreview ? closeTutorPreview : undefined}
             />
           </div>
         </section>
@@ -827,7 +841,7 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
 
       {workshopOpen && (
         <WorkshopModal
-          recommendedTopic={recommendedWeakTopic}
+          recommendedTopic={recommendedTopic}
           mistakesByTopic={progress.mistakesByTopic}
           onClose={() => setWorkshopOpen(false)}
           onLoadCustomLevel={(lv, source) => selectLevel(lv, source)}
@@ -855,6 +869,7 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
         progress={progress}
         onImportProgress={(next) => {
           resetRun();
+          closeTutorPreview();
           setProgress(next);
           const target =
             (next.lastLevelId
