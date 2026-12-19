@@ -33,6 +33,17 @@ def test_all_50_levels_exist_and_have_3_beat_pedagogy_metadata():
         assert 0 <= q2["answerIndex"] < 3
 
 
+def test_hello_accepts_any_case_without_changing_output_or_uppercase_exercises():
+    levels = {lv["id"]: lv for lv in json.loads(LEVELS_PATH.read_text(encoding="utf-8"))}
+    for word in ("Hello", "hello", "HELLO", "hElLo"):
+        result = run_level(levels["1-1"], f'print("{word}")')
+        assert result["passed"] and result["stars"] == 3
+        assert result["stdout"] == [word]
+    assert not run_level(levels["1-1"], 'print("helo")')["passed"]
+    cleaning = levels["2-3"]
+    assert not run_level(cleaning, cleaning["referenceSolution"].replace(".upper()", ""))["passed"]
+
+
 def test_every_reference_solution_earns_3_stars_and_starter_does_not_pass():
     levels = json.loads(LEVELS_PATH.read_text(encoding="utf-8"))
     for lv in levels:

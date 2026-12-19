@@ -1,4 +1,4 @@
-import { render, screen, fireEvent } from "@testing-library/react";
+import { act, render, screen, fireEvent } from "@testing-library/react";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import App from "./App";
 import { MentorDock } from "./components/MentorDock";
@@ -28,6 +28,23 @@ beforeEach(() => {
 });
 
 describe("PyBot Quest App Workbench", () => {
+  it("reserves Ctrl+A and Alt+A for running code without intercepting inputs or dialogs", async () => {
+    await act(async () => {
+      render(<App disableAutoInitRunner />);
+    });
+    const editor = document.querySelector<HTMLElement>(".cm-content")!;
+    const pressA = (target: HTMLElement, keys: KeyboardEventInit) =>
+      fireEvent.keyDown(target, { key: "a", code: "KeyA", cancelable: true, ...keys });
+
+    expect(pressA(editor, { ctrlKey: true })).toBe(false);
+    expect(pressA(editor, { altKey: true })).toBe(false);
+    expect(pressA(editor, { ctrlKey: true, altKey: true })).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: /小星 AI 导师/ }));
+    expect(pressA(screen.getByPlaceholderText(/卡壳了/), { ctrlKey: true })).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: /第1章 1-1/ }));
+    expect(pressA(document.body, { ctrlKey: true })).toBe(true);
+  });
+
   it("replaces an interrupted mentor reply with the level's offline hint", async () => {
     const body = 'data: {"type":"delta","content":"未完成的在线回复"}\n\n';
     vi.stubGlobal("fetch", vi.fn(async () =>

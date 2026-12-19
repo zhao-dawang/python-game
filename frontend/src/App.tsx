@@ -275,7 +275,7 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
     void runnerRef.current?.init().catch(() => {});
   };
 
-  // Blur editor when any modal/drawer opens so typing/Alt+A never leaks behind the backdrop
+  // Remove editor focus when opening a modal or drawer.
   const anyModalOpen = levelModalOpen || workshopOpen || skillTreeOpen || victoryOpen;
   useEffect(() => {
     if (anyModalOpen && document.activeElement instanceof HTMLElement) {
@@ -283,7 +283,7 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
     }
   }, [anyModalOpen]);
 
-  // Global keyboard shortcuts: Alt+A runs code; Escape closes any open modal/drawer
+  // Handle run shortcuts once, before CodeMirror handles select-all.
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -308,17 +308,18 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
           return;
         }
       }
+      if (anyModalOpen || e.isComposing || e.metaKey || e.shiftKey) return;
+      const runKey = e.code === "KeyA" || e.key.toLowerCase() === "a";
+      if (!runKey || e.altKey === e.ctrlKey) return;
+      const target = e.target;
       if (
-        e.altKey &&
-        !e.ctrlKey &&
-        !e.metaKey &&
-        (e.code === "KeyA" || e.key.toLowerCase() === "a")
-      ) {
-        e.preventDefault();
-        e.stopPropagation();
-        if (anyModalOpen) return;
-        void handleRun();
-      }
+        target instanceof HTMLElement &&
+        !target.closest(".cm-editor") &&
+        (target.isContentEditable || target.closest("input, textarea, select"))
+      ) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (!e.repeat) void handleRun();
     };
     window.addEventListener("keydown", onKeyDown, true);
     return () => window.removeEventListener("keydown", onKeyDown, true);
@@ -482,11 +483,13 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
                 <button
                   type="button"
                   disabled={isRunning || engineStatus !== "ready"}
+                  aria-keyshortcuts="Control+A Alt+A"
+                  title="运行代码（Ctrl+A 或 Alt+A）"
                   onClick={() => void handleRun()}
                   className="launch pixel-btn px-4 py-1.5 bg-[#E89B2D] text-[#1E242B] text-sm font-black flex items-center gap-1.5 cursor-pointer"
                 >
                   <Play className="w-4 h-4 fill-current" />
-                  {isRunning ? "执行中..." : "运行 (Alt+A)"}
+                  {isRunning ? "执行中..." : "运行 (Ctrl+A)"}
                 </button>
               </div>
             </div>
@@ -496,7 +499,6 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
               value={code}
               onChange={handleCodeChange}
               activeLine={activeExecLine}
-              onRunShortcut={() => void handleRun()}
             />
           </div>
 

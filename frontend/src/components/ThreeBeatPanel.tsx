@@ -242,7 +242,7 @@ export function ThreeBeatPanel({
                   type="button"
                   onClick={() => {
                     setActiveBeat(3);
-                    onQuizReaction?.("happy", "去左边写完按 Alt+A！");
+                    onQuizReaction?.("happy", "写完按 Ctrl+A 运行！");
                   }}
                   className="pixel-btn px-4 py-2 bg-[#E89B2D] text-[#1E242B] text-sm font-black flex items-center gap-1.5 cursor-pointer"
                 >

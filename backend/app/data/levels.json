@@ -44,7 +44,8 @@
         "id": "g1",
         "type": "stdout_contains",
         "substring": "Hello",
-        "label": "输出文字 Hello"
+        "ignoreCase": true,
+        "label": "输出文字 Hello（本关不区分大小写）"
       }
     ],
     "starRule": {

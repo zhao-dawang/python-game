@@ -671,6 +671,9 @@ def _evaluate_goals(
             if substrings is None:
                 substrings = [goal.get("substring", "")]
             all_out = "\n".join(state["stdout"])
+            if goal.get("ignoreCase") is True:
+                all_out = all_out.casefold()
+                substrings = [str(s).casefold() for s in substrings]
             passed = all(str(s) in all_out for s in substrings)
         elif gtype == "say_exact":
             passed = str(goal.get("text", "")) in state["speeches"]

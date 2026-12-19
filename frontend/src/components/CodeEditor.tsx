@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
-import { EditorState, Prec, StateEffect, StateField } from "@codemirror/state";
+import { EditorState, StateEffect, StateField } from "@codemirror/state";
 import { Decoration, type DecorationSet, EditorView, keymap, lineNumbers } from "@codemirror/view";
-import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
+import { defaultKeymap, history, historyKeymap, indentWithTab, selectAll } from "@codemirror/commands";
 import { python } from "@codemirror/lang-python";
 import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
 import { tags } from "@lezer/highlight";
@@ -71,22 +71,18 @@ interface CodeEditorProps {
   value: string;
   onChange: (next: string) => void;
   activeLine: number | null;
-  onRunShortcut: () => void;
 }
 
 export function CodeEditor({
   value,
   onChange,
   activeLine,
-  onRunShortcut,
 }: CodeEditorProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const viewRef = useRef<EditorView | null>(null);
   const onChangeRef = useRef(onChange);
-  const onRunRef = useRef(onRunShortcut);
 
   onChangeRef.current = onChange;
-  onRunRef.current = onRunShortcut;
 
   useEffect(() => {
     const parent = containerRef.current;
@@ -101,17 +97,6 @@ export function CodeEditor({
         syntaxHighlighting(workshopHighlight),
         workshopTheme,
         activeLineField,
-        Prec.highest(
-          keymap.of([
-            {
-              key: "Alt-a",
-              run: () => {
-                onRunRef.current();
-                return true;
-              },
-            },
-          ])
-        ),
         keymap.of([
           indentWithTab,
           ...defaultKeymap,
@@ -176,6 +161,18 @@ export function CodeEditor({
     <div className="flex flex-col flex-1 min-h-0">
       <div className="editor-strip">
         <span>Python 3</span>
+        <button
+          type="button"
+          className="cursor-pointer underline underline-offset-4 hover:text-white"
+          onClick={() => {
+            const view = viewRef.current;
+            if (!view) return;
+            view.focus();
+            selectAll(view);
+          }}
+        >
+          全选代码
+        </button>
         <span>{activeLine ? `正在执行第 ${activeLine} 行` : `共 ${value.split("\n").length} 行`}</span>
       </div>
       <div
