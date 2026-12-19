@@ -1,3 +1,4 @@
+import { Orbit } from "./Orbit";
 import { useEffect, useRef } from "react";
 import type { Direction, LevelSpec, RobotMood, TraceFrame } from "../types/game";
 
@@ -77,8 +78,8 @@ export function PixelStage({
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.imageSmoothingEnabled = false;
 
-    // Warm sunlit chassis backdrop
-    ctx.fillStyle = "#EAE1CE";
+    // Brushed metal bezel
+    ctx.fillStyle = "#95a4cc";
     ctx.fillRect(0, 0, logicalW, logicalH);
 
     // Outer pixel bezel around grid
@@ -108,18 +109,18 @@ export function PixelStage({
           ctx.fillRect(px + tile - 10, py + tile - 10, 4, 4);
         } else {
           // Checkerboard sunlit metal floor
-          ctx.fillStyle = (x + y) % 2 === 0 ? "#FBF7EE" : "#F2EBD9";
+          ctx.fillStyle = (x + y) % 2 === 0 ? "#ecf6ff" : "#d7e6fa";
           ctx.fillRect(px, py, tile, tile);
-          ctx.strokeStyle = "#DED4BE";
+          ctx.strokeStyle = "#b2c5e2";
           ctx.lineWidth = 1;
           ctx.strokeRect(px + 0.5, py + 0.5, tile - 1, tile - 1);
           // Tiny corner bolt
-          ctx.fillStyle = "#D4C7AD";
+          ctx.fillStyle = "#98abc9";
           ctx.fillRect(px + 4, py + 4, 2, 2);
           ctx.fillRect(px + tile - 6, py + tile - 6, 2, 2);
 
           if (showCoords) {
-            ctx.fillStyle = "#8C8270";
+            ctx.fillStyle = "#586b91";
             ctx.font = "10px monospace";
             ctx.fillText(`${x},${y}`, px + 5, py + tile - 6);
           }
@@ -254,8 +255,14 @@ export function PixelStage({
     ctx.fillRect(cx - 13 + shakeX, cy - 12 + bounceY, 26, 21);
 
     // Visor screen
-    ctx.fillStyle = "#232A36";
+    ctx.fillStyle = "#122348";
     ctx.fillRect(cx - 10 + shakeX, cy - 8 + bounceY, 20, 12);
+
+    ctx.fillStyle = "#2dbdab";
+    ctx.fillRect(cx - 13 + shakeX, cy + 6 + bounceY, 26, 3);
+    ctx.fillStyle = "#ffab38";
+    ctx.fillRect(cx - 19 + shakeX, cy - 10 + bounceY, 4, 7);
+    ctx.fillRect(cx + 15 + shakeX, cy - 10 + bounceY, 4, 7);
 
     // Directional eyes / emotional expressions
     const eyeOffsetX = botDir === "E" ? 2 : botDir === "W" ? -2 : 0;
@@ -338,16 +345,17 @@ export function PixelStage({
 
   return (
     <div className="flex flex-col items-center gap-2">
-      <div className="w-full overflow-x-auto flex justify-center py-1">
+      <div className="starfield w-full flex items-center justify-center">
+        <Orbit />
         <canvas
           ref={canvasRef}
           aria-label="PyBot 像素工坊舞台"
-          className="rounded-lg border-2 border-[#1E242B] shadow-[3px_3px_0_#1E242B] w-full h-auto block"
+          className="board relative rounded-lg border-2 border-[#1E242B] shadow-[3px_3px_0_#1E242B] w-full h-auto block"
         />
       </div>
 
       {/* Live telemetry strip */}
-      <div className="w-full flex flex-wrap items-center justify-between gap-2 text-sm font-mono px-1">
+      <div className="w-full flex flex-wrap items-center justify-between gap-2 text-xs font-mono px-3">
         <div className="flex flex-wrap items-center gap-2">
           <span className="px-2.5 py-1 rounded-md bg-[#EAE1CE] border border-[#1E242B]/30 font-semibold">
             坐标 ({botX}, {botY}) · 朝向 {botDir}
@@ -360,6 +368,7 @@ export function PixelStage({
             }`}
           >
             ⚡ 电量 {botEnergy}%
+            <span className="energy-meter" aria-hidden="true"><i style={{ width: `${Math.min(100, Math.max(0, botEnergy))}%` }} /></span>
           </span>
         </div>
         {crates.length > 0 && (

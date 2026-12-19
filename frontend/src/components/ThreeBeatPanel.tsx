@@ -135,7 +135,7 @@ export function ThreeBeatPanel({
                         onQuizReaction?.("confused", "唔…再看一眼？");
                       }
                     }}
-                    className={`w-full text-left px-3.5 py-2.5 rounded-lg border-2 text-sm cursor-pointer transition-colors ${cls}`}
+                    className={`answer-key w-full text-left px-3.5 py-2.5 rounded-lg border-2 text-sm cursor-pointer transition-colors ${cls}`}
                   >
                     {opt}
                   </button>
@@ -209,7 +209,7 @@ export function ThreeBeatPanel({
                         onQuizReaction?.("confused", "坑不在这，再找找！");
                       }
                     }}
-                    className={`w-full text-left px-3.5 py-2.5 rounded-lg border-2 text-sm cursor-pointer transition-colors ${cls}`}
+                    className={`answer-key w-full text-left px-3.5 py-2.5 rounded-lg border-2 text-sm cursor-pointer transition-colors ${cls}`}
                   >
                     {opt}
                   </button>

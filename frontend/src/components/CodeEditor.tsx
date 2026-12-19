@@ -43,7 +43,7 @@ const workshopHighlight = HighlightStyle.define([
 const workshopTheme = EditorView.theme(
   {
     "&": {
-      backgroundColor: "#232A36",
+      backgroundColor: "#151e37",
       color: "#F4EFE6",
       height: "100%",
     },
@@ -52,7 +52,7 @@ const workshopTheme = EditorView.theme(
       padding: "10px 0",
     },
     ".cm-gutters": {
-      backgroundColor: "#1B212B",
+      backgroundColor: "#101831",
       color: "#7E8B9E",
       borderRight: "1px solid #323C4D",
     },
@@ -174,9 +174,14 @@ export function CodeEditor({
 
   return (
     <div className="flex flex-col flex-1 min-h-0">
+      <div className="editor-strip">
+        <span>Python 3</span>
+        <span>{activeLine ? `正在执行第 ${activeLine} 行` : `共 ${value.split("\n").length} 行`}</span>
+      </div>
       <div
         ref={containerRef}
-        className="flex-1 min-h-[290px] sm:min-h-[320px] rounded-lg overflow-hidden border-2 border-[#1E242B] bg-[#232A36]"
+        data-idle={value.trim().startsWith("#") && !value.trim().includes("\n")}
+        className="editor-frame flex-1 min-h-[290px] sm:min-h-[320px] rounded-b-lg overflow-hidden border-2 border-[#1E242B] bg-[#232A36]"
       />
 
       {/* Mobile-only symbol keys (desktop users type freely with zero spoiler chips) */}

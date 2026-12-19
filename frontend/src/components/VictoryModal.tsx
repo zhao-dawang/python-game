@@ -34,7 +34,7 @@ export function VictoryModal({
     >
       <div className="pixel-card w-full max-w-2xl max-h-[90vh] overflow-y-auto p-5 space-y-4">
         {/* Celebration Header */}
-        <div className="text-center space-y-2">
+        <div className="victory-banner text-center space-y-2">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1F9D8B]/15 text-[#146E61] text-xs font-extrabold">
             <Sparkles className="w-3.5 h-3.5" />
             {isCustomLevel ? "AI 加练关挑战成功！" : `关卡 ${level.id} 通关成功！`}
@@ -44,6 +44,7 @@ export function VictoryModal({
             {[1, 2, 3].map((n) => (
               <Star
                 key={n}
+                style={n <= result.stars ? { animationDelay: `${n * 130}ms` } : undefined}
                 className={`w-8 h-8 ${
                   n <= result.stars
                     ? "fill-[#E89B2D] text-[#1E242B]"

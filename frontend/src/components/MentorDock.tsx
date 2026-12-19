@@ -99,7 +99,7 @@ export function MentorDock({
         className="w-full flex items-center justify-between px-4 py-2.5 bg-[#F2EBD9] hover:bg-[#EAE1CE] border-b border-[#1E242B]/15 text-left cursor-pointer"
       >
         <div className="flex items-center gap-2">
-          <Bot className="w-4 h-4 text-[#1F9D8B]" />
+          <Bot className="mentor-bot w-7 h-7 p-1" />
           <span className="font-bold text-sm">小星 AI 导师</span>
         </div>
         <div className="flex items-center gap-2 text-xs text-[#555E6B]">

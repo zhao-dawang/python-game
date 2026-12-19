@@ -113,19 +113,21 @@ export function LevelSelector({
                 </div>
                 <div className="text-xs text-[#555E6B]">{chap.subtitle}</div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                <div className="chapter-route grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                   {levels.map((lv) => {
                     const rec = progress.completed[lv.id];
                     const active = lv.id === currentLevelId;
                     return (
                       <button
                         key={lv.id}
+                        aria-current={active ? "step" : undefined}
+                        data-cleared={Boolean(rec)}
                         type="button"
                         onClick={() => {
                           onSelect(lv);
                           onClose();
                         }}
-                        className={`text-left p-2.5 rounded-lg border-2 cursor-pointer transition-colors flex flex-col justify-between gap-1 ${
+                        className={`level-tile min-w-0 text-left p-2.5 rounded-lg border-2 cursor-pointer transition-colors flex flex-col justify-between gap-1 ${
                           active
                             ? "border-[#1E242B] bg-[#FDECC8] shadow-[2px_2px_0_#1E242B]"
                             : "border-[#1E242B]/25 bg-white hover:border-[#1E242B]"
@@ -158,7 +160,7 @@ export function LevelSelector({
                           )}
                           <span className="line-clamp-2">{lv.title}</span>
                         </div>
-                        <div className="text-[11px] text-[#555E6B] truncate">
+                        <div className="max-w-full text-[11px] text-[#555E6B] truncate">
                           {lv.concepts.join(" · ")}
                         </div>
                       </button>

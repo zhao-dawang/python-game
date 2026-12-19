@@ -5,7 +5,7 @@ import {
   ChevronDown,
   ChevronUp,
   Circle,
-  Cpu,
+  Orbit,
   Grid3X3,
   ListChecks,
   Pause,
@@ -339,14 +339,14 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
   return (
     <div className="min-h-screen flex flex-col">
       {/* Compact Retro HUD Top Bar */}
-      <header className="sticky top-0 z-30 bg-[#FFFDF8]/95 backdrop-blur border-b-2 border-[#1E242B] px-3 py-2">
+      <header className="cockpit sticky top-0 z-30 bg-[#FFFDF8]/95 backdrop-blur border-b-2 border-[#1E242B] px-3 py-2">
         <div className="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-8 h-8 rounded-lg border-2 border-[#1E242B] bg-[#1F9D8B] flex items-center justify-center shadow-[2px_2px_0_#1E242B] shrink-0">
-              <Cpu className="w-4 h-4 text-[#FFFDF8]" />
+              <Orbit className="w-5 h-5 text-[#FFFDF8]" />
             </div>
             <div className="flex items-center gap-2 min-w-0">
-              <span className="font-black text-sm tracking-tight truncate">
+              <span className="game-brand font-black text-base tracking-tight truncate text-white">
                 星核工坊 · PyBot Quest
               </span>
               {engineStatus === "ready" ? (
@@ -371,7 +371,7 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
           <button
             type="button"
             onClick={() => setLevelModalOpen(true)}
-            className="pixel-btn px-3 py-1 bg-[#FDECC8] text-xs font-extrabold flex items-center gap-1.5 cursor-pointer"
+            className="mission-select pixel-btn px-3 py-1 bg-[#FDECC8] text-xs font-extrabold flex items-center gap-1.5 cursor-pointer"
           >
             <ListChecks className="w-3.5 h-3.5 text-[#1E242B]" />
             <span>
@@ -382,7 +382,7 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
           </button>
 
           {/* Right Action Controls */}
-          <div className="flex items-center gap-1.5">
+          <div className="cockpit-actions flex items-center gap-1.5">
             <button
               type="button"
               onClick={openWorkshop}
@@ -400,7 +400,7 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
               <span className="hidden md:inline">能力图谱</span>
               <span className="inline-flex items-center gap-0.5 text-[#B86F0A]">
                 <Star className="w-3 h-3 fill-[#E89B2D] text-[#1E242B]" />
-                {totalStars}
+                <span key={totalStars} className="star-total">{totalStars}</span>
               </span>
             </button>
             <button
@@ -457,7 +457,7 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
         >
           {/* TOP: Big Python 3 Code Editor Card (stretches on desktop to align cleanly with right pane) */}
           <div
-            className={`pixel-card p-4 space-y-3 lg:flex-1 ${
+            className={`mission-panel pixel-card p-4 space-y-3 lg:flex-1 ${
               mobileTab === "code" ? "flex flex-col" : "hidden lg:flex lg:flex-col"
             }`}
           >
@@ -483,7 +483,7 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
                   type="button"
                   disabled={isRunning || engineStatus !== "ready"}
                   onClick={() => void handleRun()}
-                  className="pixel-btn px-4 py-1.5 bg-[#E89B2D] text-[#1E242B] text-sm font-black flex items-center gap-1.5 cursor-pointer"
+                  className="launch pixel-btn px-4 py-1.5 bg-[#E89B2D] text-[#1E242B] text-sm font-black flex items-center gap-1.5 cursor-pointer"
                 >
                   <Play className="w-4 h-4 fill-current" />
                   {isRunning ? "执行中..." : "运行 (Alt+A)"}
@@ -619,7 +619,7 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
         >
           {/* TOP OF RIGHT PANE: Interactive Pixel Robot Companion Stage */}
           <div
-            className={`pixel-card overflow-hidden ${
+            className={`stage-panel pixel-card overflow-hidden ${
               mobileTab === "stage" ? "block" : "hidden lg:block"
             }`}
           >
@@ -629,7 +629,7 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
               className="w-full flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 bg-[#EAE1CE] hover:bg-[#E1D5BC] border-b-2 border-[#1E242B]/15 text-left cursor-pointer"
             >
               <div className="flex items-center gap-2 min-w-0">
-                <span className="font-black text-sm text-[#1E242B]">星核舞台</span>
+                <span className="stage-title font-black text-sm">星核舞台</span>
                 {(robotMood !== "idle" || frames.length > 1) && (
                   <span
                     className={`text-[11px] font-bold px-2 py-0.5 rounded border border-[#1E242B]/25 ${
@@ -659,7 +659,7 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
             </button>
 
             {stagePanelOpen && (
-              <div className="p-3 space-y-2 bg-[#FFFDF8]">
+              <div className="stage-body space-y-2">
                 <PixelStage
                   level={activeLevel}
                   currentFrame={currentFrame}
@@ -677,7 +677,7 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
                 />
 
                 {/* Compact Playback + Coords Controls */}
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-[#1E242B]/15">
+                <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 border-t border-[#1E242B]/15">
                   <div className="flex items-center gap-1">
                     <button
                       type="button"

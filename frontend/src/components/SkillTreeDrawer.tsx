@@ -116,7 +116,7 @@ export function SkillTreeDrawer({
                 <div className="text-[11px] text-[#555E6B] mt-0.5">{c.aiTag}</div>
                 <div className="mt-1.5 h-2 rounded-full bg-[#EAE1CE] overflow-hidden border border-[#1E242B]/20">
                   <div
-                    className="h-full bg-[#1F9D8B] transition-all"
+                    className="skill-charge h-full bg-[#1F9D8B] transition-all"
                     style={{ width: `${pct}%` }}
                   />
                 </div>
