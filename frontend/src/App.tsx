@@ -230,6 +230,8 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
     (next: string) => {
       codeVersionRef.current += 1;
       setCode(next);
+      setRobotMood("idle");
+      setRobotSpeech(null);
       dispatchPlayback({ type: "MARK_STALE" });
       setProgress((prev) => saveDraftCode(prev, activeLevel.id, next, customSource !== null));
     },
@@ -570,6 +572,11 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
               mobileTab === "code" ? "block" : "hidden lg:block"
             }`}
           >
+            {playback.isStale && (
+              <p role="status" className="text-sm font-bold text-[#785317]">
+                代码已修改。下方是上次运行的结果，重新运行可检查新代码。
+              </p>
+            )}
             {/* Friendly Chinese Error Banner */}
             {(playback.result?.error || engineError) && (
               <div className="rounded-lg border-2 border-[#DC5342] bg-[#DC5342]/10 p-3 text-sm space-y-1">
@@ -601,13 +608,13 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-black text-[#1E242B]">通关目标</span>
                   <span className="text-[11px] font-mono font-bold text-[#555E6B]">
-                    {playback.result?.checks.filter((c) => c.passed).length ?? 0}/
-                    {activeLevel.goals.length}
+                    {playback.isStale ? "待运行" :
+                      `${playback.result?.checks.filter((c) => c.passed).length ?? 0}/${activeLevel.goals.length}`}
                   </span>
                 </div>
                 {activeLevel.goals.map((g) => {
                   const check = playback.result?.checks.find((c) => c.id === g.id);
-                  const passed = check?.passed ?? false;
+                  const passed = !playback.isStale && check?.passed;
                   return (
                     <div
                       key={g.id}
@@ -850,7 +857,7 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
           <div className={mobileTab === "guide" ? "block" : "hidden lg:block"}>
             <ThreeBeatPanel
               level={activeLevel}
-              hasPassedRun={Boolean(playback.result?.passed)}
+              hasPassedRun={Boolean(playback.result?.passed && !playback.isStale)}
               onQuizReaction={handleQuizReaction}
             />
           </div>

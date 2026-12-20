@@ -235,6 +235,8 @@ describe("PyBot Quest App Workbench", () => {
     expect(screen.getByText(/第 1 行：语法格式有小笔误/)).toBeInTheDocument();
     expect(screen.getByText("debug line")).toBeInTheDocument();
     expect(screen.getByText("score")).toBeInTheDocument();
+    expect(screen.getByText("待运行")).toBeInTheDocument();
+    expect(screen.getByText(/代码已修改/)).toBeInTheDocument();
     expect(screen.getByText("42")).toBeInTheDocument();
     expect(document.querySelector(".cm-active-exec-line")).toBeNull();
 
