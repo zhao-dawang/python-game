@@ -6,6 +6,7 @@ export interface PlaybackState {
   result: RunResult | null;
   currentIndex: number;
   isPlaying: boolean;
+  isStale: boolean;
   speed: PlaybackSpeed;
 }
 
@@ -17,12 +18,14 @@ export type PlaybackAction =
   | { type: "STEP_PREV" }
   | { type: "SEEK"; index: number }
   | { type: "SET_SPEED"; speed: PlaybackSpeed }
+  | { type: "MARK_STALE" }
   | { type: "RESET" };
 
 export const initialPlaybackState: PlaybackState = {
   result: null,
   currentIndex: 0,
   isPlaying: false,
+  isStale: false,
   speed: "1x",
 };
 
@@ -48,6 +51,7 @@ export function playbackReducer(
           result: action.result,
           currentIndex: nextLast,
           isPlaying: false,
+          isStale: false,
         };
       }
       return {
@@ -55,6 +59,7 @@ export function playbackReducer(
         result: action.result,
         currentIndex: 0,
         isPlaying: action.autoPlay && nextLast > 0,
+        isStale: false,
       };
     }
     case "PLAY": {
@@ -95,8 +100,17 @@ export function playbackReducer(
       }
       return { ...state, speed: action.speed };
     }
+    case "MARK_STALE": {
+      if (!state.result || (!state.isPlaying && state.isStale)) return state;
+      return {
+        ...state,
+        currentIndex: state.isPlaying ? lastIdx : state.currentIndex,
+        isPlaying: false,
+        isStale: true,
+      };
+    }
     case "RESET":
-      return { ...state, result: null, currentIndex: 0, isPlaying: false };
+      return { ...state, result: null, currentIndex: 0, isPlaying: false, isStale: false };
     default:
       return state;
   }

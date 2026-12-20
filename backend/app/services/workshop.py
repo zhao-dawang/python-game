@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 from openai import AsyncOpenAI
-from pydantic import BaseModel, Field, ValidationError, field_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
 from app.config import Settings
 from app.engine.sim_engine import run_level, validate_and_instrument_code
@@ -47,7 +47,14 @@ TOPIC_LABELS: dict[WorkshopTopic, str] = {
 _BACKEND_DIR = Path(__file__).resolve().parents[2]
 
 
+def _reject_bool_value(v: Any) -> Any:
+    if isinstance(v, bool):
+        raise ValueError("布尔值不能作为数值字段")
+    return v
+
+
 class _StrictGrid(BaseModel):
+    model_config = ConfigDict(extra="ignore")
     width: int = Field(..., ge=5, le=8)
     height: int = Field(..., ge=5, le=8)
     walls: list[list[int]] = Field(default_factory=list)
@@ -69,6 +76,7 @@ class _StrictGrid(BaseModel):
 
 
 class _StrictBotStart(BaseModel):
+    model_config = ConfigDict(extra="ignore")
     x: int = Field(..., ge=0, le=7)
     y: int = Field(..., ge=0, le=7)
     dir: Literal["N", "E", "S", "W"] = "E"
@@ -77,18 +85,90 @@ class _StrictBotStart(BaseModel):
     @field_validator("x", "y", "energy", mode="before")
     @classmethod
     def _reject_bool(cls, v: Any) -> Any:
-        if isinstance(v, bool):
-            raise ValueError("布尔值不能作为数值字段")
-        return v
+        return _reject_bool_value(v)
+
+
+class _StrictCrystal(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(..., min_length=1)
+    x: int = Field(..., ge=0, le=7)
+    y: int = Field(..., ge=0, le=7)
+    energy: int = Field(default=50, ge=0, le=500)
+    kind: Literal["amber", "teal"] = "amber"
+
+    @field_validator("x", "y", "energy", mode="before")
+    @classmethod
+    def _reject_bool(cls, v: Any) -> Any:
+        return _reject_bool_value(v)
+
+
+class _StrictBrokenNode(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(..., min_length=1)
+    x: int = Field(..., ge=0, le=7)
+    y: int = Field(..., ge=0, le=7)
+    code: str = Field(default="ERR")
+    requiredAction: str | None = None
+
+    @field_validator("x", "y", mode="before")
+    @classmethod
+    def _reject_bool(cls, v: Any) -> Any:
+        return _reject_bool_value(v)
+
+
+class _StrictCharger(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    x: int = Field(..., ge=0, le=7)
+    y: int = Field(..., ge=0, le=7)
+
+    @field_validator("x", "y", mode="before")
+    @classmethod
+    def _reject_bool(cls, v: Any) -> Any:
+        return _reject_bool_value(v)
+
+
+class _StrictBeacon(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(..., min_length=1)
+    x: int = Field(..., ge=0, le=7)
+    y: int = Field(..., ge=0, le=7)
+
+    @field_validator("x", "y", mode="before")
+    @classmethod
+    def _reject_bool(cls, v: Any) -> Any:
+        return _reject_bool_value(v)
+
+
+class _StrictEntities(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    crystals: list[_StrictCrystal] = Field(default_factory=list)
+    brokenNodes: list[_StrictBrokenNode] = Field(default_factory=list)
+    chargers: list[_StrictCharger] = Field(default_factory=list)
+    beacons: list[_StrictBeacon] = Field(default_factory=list)
+
+
+class _StrictGoal(BaseModel):
+    model_config = ConfigDict(extra="allow")
+    id: str = Field(..., min_length=1)
+    type: str = Field(..., min_length=1)
+    label: str = Field(..., min_length=1)
+
+
+class _StrictStarRule(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    requiredBadge: str | None = None
+    tip: str = ""
 
 
 class _StrictSyntaxCard(BaseModel):
+    model_config = ConfigDict(extra="ignore")
     title: str = Field(..., min_length=1)
     plainZh: str = Field(..., min_length=1)
     snippet: str = Field(..., min_length=1)
 
 
 class _StrictAiMappingCard(BaseModel):
+    model_config = ConfigDict(extra="ignore")
     title: str = Field(..., min_length=1)
     gameCode: str = Field(..., min_length=1)
     realAiCode: str = Field(..., min_length=1)
@@ -96,18 +176,23 @@ class _StrictAiMappingCard(BaseModel):
 
 
 class _StrictGeneratedLevel(BaseModel):
+    model_config = ConfigDict(extra="ignore")
     id: str = Field(..., min_length=1)
+    chapter: int = 0
+    chapterTitle: str = "AI 加练工坊"
+    order: int = 99
     title: str = Field(..., min_length=1)
     story: str = Field(..., min_length=1)
     topic: WorkshopTopic
     concepts: list[str] = Field(..., min_length=1)
     grid: _StrictGrid
     botStart: _StrictBotStart
-    entities: dict[str, Any] = Field(default_factory=dict)
+    entities: _StrictEntities = Field(default_factory=_StrictEntities)
     scenarioData: dict[str, Any] = Field(default_factory=dict)
     starterCode: str
     referenceSolution: str = Field(..., min_length=1)
-    goals: list[dict[str, Any]] = Field(..., min_length=1)
+    goals: list[_StrictGoal] = Field(..., min_length=1)
+    starRule: _StrictStarRule | None = None
     syntaxCard: _StrictSyntaxCard
     offlineHints: OfflineHints
     aiMappingCard: _StrictAiMappingCard
@@ -159,6 +244,7 @@ def _run_level_isolated(
         env=clean_env,
         capture_output=True,
         text=True,
+        encoding="utf-8",
         timeout=2.5,
         check=False,
     )
@@ -167,30 +253,41 @@ def _run_level_isolated(
     return json.loads(proc.stdout)
 
 
-def verify_generated_level(
+def _sanitize_and_verify_level(
     candidate: dict[str, Any],
     *,
     isolated: bool = False,
-) -> tuple[bool, str, WorkshopVerificationInfo]:
-    """Deterministically verify full UI schema, AST safety, and solvability of a generated level."""
+) -> tuple[bool, str, WorkshopVerificationInfo, dict[str, Any] | None]:
+    """Deterministically validate, whitelist-sanitize, and verify solvability of a generated level."""
     fail_info = WorkshopVerificationInfo(verified=False, action_steps=0, stars=0)
     if not isinstance(candidate, dict):
-        return False, "关卡不是合法对象", fail_info
+        return False, "关卡不是合法对象", fail_info, None
 
     # Gate 1: Strict Pydantic schema (prevents backend 500 & frontend white-screen)
     try:
         parsed = _StrictGeneratedLevel.model_validate(candidate)
     except (ValidationError, ValueError, TypeError) as exc:
-        return False, f"关卡结构校验不通过：{exc}", fail_info
+        return False, f"关卡结构校验不通过：{exc}", fail_info, None
 
     width = parsed.grid.width
     height = parsed.grid.height
     bx, by = parsed.botStart.x, parsed.botStart.y
     if not (0 <= bx < width and 0 <= by < height):
-        return False, "机器人起始坐标越界", fail_info
+        return False, "机器人起始坐标越界", fail_info, None
     walls = {(w[0], w[1]) for w in parsed.grid.walls}
     if (bx, by) in walls:
-        return False, "机器人起点不能落在障碍墙上", fail_info
+        return False, "机器人起点不能落在障碍墙上", fail_info, None
+
+    for entity in (
+        *parsed.entities.crystals,
+        *parsed.entities.brokenNodes,
+        *parsed.entities.chargers,
+        *parsed.entities.beacons,
+    ):
+        if not (0 <= entity.x < width and 0 <= entity.y < height):
+            return False, "关卡实体坐标越界", fail_info, None
+
+    sanitized = parsed.model_dump()
 
     # Gate 2: AST safety check on both referenceSolution and starterCode
     try:
@@ -198,32 +295,32 @@ def verify_generated_level(
         if parsed.starterCode.strip():
             validate_and_instrument_code(parsed.starterCode)
     except Exception as exc:
-        return False, f"代码未通过 AST 安全检查：{exc}", fail_info
+        return False, f"代码未通过 AST 安全检查：{exc}", fail_info, None
 
     # Gate 3: Deterministic sandbox execution of reference solution (isolated child process for LLM output)
     executor = _run_level_isolated if isolated else run_level
     try:
-        sim_res = executor(candidate, parsed.referenceSolution, max_ticks=1200, max_actions=120)
+        sim_res = executor(sanitized, parsed.referenceSolution, max_ticks=1200, max_actions=120)
     except Exception as exc:
-        return False, f"沙箱校验异常或超时：{exc}", fail_info
+        return False, f"沙箱校验异常或超时：{exc}", fail_info, None
 
     if not sim_res.get("ok"):
         err = sim_res.get("error") or {}
-        return False, f"参考答案执行报错：{err.get('friendly_zh', '未知错误')}", fail_info
+        return False, f"参考答案执行报错：{err.get('friendly_zh', '未知错误')}", fail_info, None
     if not sim_res.get("passed"):
-        return False, "参考答案未能满足全部通关目标", fail_info
+        return False, "参考答案未能满足全部通关目标", fail_info, None
 
     action_steps = int(sim_res.get("action_count", 0))
     if action_steps > 120:
-        return False, f"参考答案动作步数超限 ({action_steps} > 120)", fail_info
+        return False, f"参考答案动作步数超限 ({action_steps} > 120)", fail_info, None
 
     # Ensure starter code doesn't already pass trivially
     try:
-        starter_res = executor(candidate, parsed.starterCode, max_ticks=600, max_actions=60)
+        starter_res = executor(sanitized, parsed.starterCode, max_ticks=600, max_actions=60)
     except Exception:
         starter_res = {"passed": False}
     if starter_res.get("passed"):
-        return False, "初始代码未修改即直接通关", fail_info
+        return False, "初始代码未修改即直接通关", fail_info, None
 
     return (
         True,
@@ -234,7 +331,18 @@ def verify_generated_level(
             stars=int(sim_res.get("stars", 0)),
             reason="sim_engine_verified",
         ),
+        sanitized,
     )
+
+
+def verify_generated_level(
+    candidate: dict[str, Any],
+    *,
+    isolated: bool = False,
+) -> tuple[bool, str, WorkshopVerificationInfo]:
+    """Deterministically verify full UI schema, AST safety, and solvability of a generated level."""
+    ok, reason, info, _ = _sanitize_and_verify_level(candidate, isolated=isolated)
+    return ok, reason, info
 
 
 def _make_procedural_level(
@@ -596,23 +704,25 @@ class WorkshopService:
             for attempt in range(2):
                 candidate = await self._try_online_generate(req, attempt)
                 if candidate is not None:
-                    ok, _, verification = await asyncio.to_thread(
-                        verify_generated_level, candidate, isolated=True
+                    ok, _, verification, sanitized = await asyncio.to_thread(
+                        _sanitize_and_verify_level, candidate, isolated=True
                     )
-                    if ok:
+                    if ok and sanitized is not None:
                         return WorkshopGenerateResponse(
-                            level=candidate,
+                            level=sanitized,
                             source="ai_generated",
                             verification=verification,
                         )
 
         # Deterministic verified procedural fallback (also powers offline demo mode)
         fallback = _make_procedural_level(req.topic, req.difficulty, req.theme_hint)
-        ok, reason, verification = verify_generated_level(fallback, isolated=False)
-        if not ok:
+        ok, reason, verification, sanitized = _sanitize_and_verify_level(
+            fallback, isolated=False
+        )
+        if not ok or sanitized is None:
             raise RuntimeError(f"内置加练模板校验异常: {reason}")
         return WorkshopGenerateResponse(
-            level=fallback,
+            level=sanitized,
             source="procedural_fallback",
             verification=verification,
         )
@@ -621,17 +731,12 @@ class WorkshopService:
         self, req: WorkshopGenerateRequest, attempt: int
     ) -> dict[str, Any] | None:
         try:
-            client = AsyncOpenAI(
-                api_key=self.settings.ai_api_key,
-                base_url=self.settings.ai_base_url,
-                timeout=30.0,
-            )
             safe_hint = re.sub(r"[\r\n`{}\[\]]", "", (req.theme_hint or "").strip())[:40]
             template_example = _make_procedural_level(req.topic, req.difficulty, safe_hint)
             system_prompt = (
                 "你是星核工坊（PyBot Quest）关卡设计师。只输出一个合法 JSON 对象，不要多余解释。"
                 "规则：grid 宽高在 5..8，botStart 坐标在边界内且不能在 walls 上，"
-                "referenceSolution 必须仅用沙箱内置函数（move, turn_left, turn_right, front_is_clear, scan, collect, repair, say, get_energy, get_orders, submit_orders, get_signal_packets, apply_signal）且 100% 满足全部 goals，"
+                "referenceSolution 必须仅用沙箱内置函数（move, turn_left, turn_right, front_is_clear, front_is_wall, scan, collect, repair, say, get_energy, get_orders, submit_orders, get_signal_packets, apply_signal）且 100% 满足全部 goals，"
                 "starterCode 必须给新手留出练习空间且不能未修改就通关。"
             )
             user_prompt = (
@@ -639,21 +744,27 @@ class WorkshopService:
                 f"主题彩蛋「{safe_hint or '星际机器人工坊'}」设计一个全新小关卡（第 {attempt + 1} 次尝试）。"
                 f"字段结构严格参考示例 JSON：\n{json.dumps(template_example, ensure_ascii=False)}"
             )
-            resp = await client.chat.completions.create(
-                model=self.settings.ai_model,
-                messages=[
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": user_prompt},
-                ],
-                temperature=0.6,
-                max_tokens=1500,
-            )
-            content = resp.choices[0].message.content or ""
+            async with AsyncOpenAI(
+                api_key=self.settings.ai_api_key,
+                base_url=self.settings.ai_base_url,
+                timeout=30.0,
+            ) as client:
+                resp = await client.chat.completions.create(
+                    model=self.settings.ai_model,
+                    messages=[
+                        {"role": "system", "content": system_prompt},
+                        {"role": "user", "content": user_prompt},
+                    ],
+                    temperature=0.6,
+                    max_tokens=1500,
+                )
+            content = (resp.choices[0].message.content if resp.choices else "") or ""
             parsed = _extract_json_object(content)
             if parsed:
                 parsed["id"] = f"ai-{uuid.uuid4().hex[:6].upper()}"
                 parsed["chapter"] = 0
                 parsed["chapterTitle"] = "AI 加练工坊"
+                parsed["order"] = 99
                 parsed["topic"] = req.topic
             return parsed
         except Exception:

@@ -92,9 +92,18 @@ async def test_online_mentor_mock_applies_spoiler_guard(monkeypatch):
     class _FakeChat:
         completions = _FakeCompletions()
 
+    closed = {"n": 0}
+
     class _FakeClient:
         def __init__(self, *args, **kwargs):
             self.chat = _FakeChat()
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, exc_type, exc, tb):
+            closed["n"] += 1
+            return False
 
     monkeypatch.setattr("app.services.mentor.AsyncOpenAI", _FakeClient)
     service = MentorService(Settings(ai_api_key="sk-test-fake"))
@@ -110,3 +119,59 @@ async def test_online_mentor_mock_applies_spoiler_guard(monkeypatch):
     assert events[-1] == {"type": "done", "mode": "online"}
     assert "苏格拉底防剧透" in text
     assert "for i in range(5):\n    move()\n    collect()" not in text
+    assert closed["n"] == 1
+
+
+@pytest.mark.asyncio
+async def test_online_mentor_empty_reply_falls_back_to_offline_and_closes_client(monkeypatch):
+    closed = {"n": 0}
+
+    class _Delta:
+        def __init__(self, content):
+            self.content = content
+
+    class _Choice:
+        def __init__(self, content):
+            self.delta = _Delta(content)
+
+    class _Chunk:
+        def __init__(self, content):
+            self.choices = [_Choice(content)]
+
+    async def _fake_create(*args, **kwargs):
+        async def _gen():
+            yield _Chunk("   \n")
+        return _gen()
+
+    class _FakeCompletions:
+        create = staticmethod(_fake_create)
+
+    class _FakeChat:
+        completions = _FakeCompletions()
+
+    class _FakeClient:
+        def __init__(self, *args, **kwargs):
+            self.chat = _FakeChat()
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, exc_type, exc, tb):
+            closed["n"] += 1
+            return False
+
+    monkeypatch.setattr("app.services.mentor.AsyncOpenAI", _FakeClient)
+    service = MentorService(Settings(ai_api_key="sk-test-fake"))
+    req = MentorHintRequest(
+        level_id="1-1",
+        level_title="第一行代码",
+        objective="输出 Hello",
+        concepts=["print"],
+        user_code="",
+        hint_level=1,
+    )
+    text, events = await _collect_sse_text(service.stream_hint(req))
+    assert events[-1] == {"type": "done", "mode": "offline_fallback"}
+    assert "离线苏格拉底导师" in text
+    assert "Lv.1" in text
+    assert closed["n"] == 1

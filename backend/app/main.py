@@ -75,7 +75,9 @@ def _enforce_online_rate_limit(request: Request, settings: Settings) -> None:
     """Apply per-IP quota only when real online LLM calls are enabled."""
     if settings.ai_mode != "online":
         return
-    allowed, retry_after = rate_limiter.check_and_record(extract_client_ip(request))
+    allowed, retry_after = rate_limiter.check_and_record(
+        extract_client_ip(request, trust_proxy_headers=settings.trust_proxy_headers)
+    )
     if not allowed:
         wait_mins = max(1, (retry_after + 59) // 60)
         raise HTTPException(

@@ -37,12 +37,14 @@ class SlidingWindowRateLimiter:
         return True, 0
 
 
-def extract_client_ip(request: Request) -> str:
-    forwarded = request.headers.get("x-forwarded-for", "").strip()
-    if forwarded:
-        first_ip = forwarded.split(",")[0].strip()
-        if first_ip:
-            return first_ip
+def extract_client_ip(request: Request, *, trust_proxy_headers: bool = False) -> str:
+    if trust_proxy_headers:
+        forwarded = request.headers.get("x-forwarded-for", "").strip()
+        if forwarded:
+            parts = [p.strip() for p in forwarded.split(",") if p.strip()]
+            if parts:
+                # Rightmost proxy-appended entry resists client-spoofed prefix injection
+                return parts[-1]
     if request.client and request.client.host:
         return request.client.host
     return "unknown"

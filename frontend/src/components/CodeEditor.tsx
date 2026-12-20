@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { EditorState, StateEffect, StateField } from "@codemirror/state";
 import { Decoration, type DecorationSet, EditorView, keymap, lineNumbers } from "@codemirror/view";
-import { defaultKeymap, history, historyKeymap, indentWithTab, selectAll } from "@codemirror/commands";
+import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
 import { python } from "@codemirror/lang-python";
 import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
 import { tags } from "@lezer/highlight";
@@ -81,6 +81,7 @@ export function CodeEditor({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const viewRef = useRef<EditorView | null>(null);
   const onChangeRef = useRef(onChange);
+  const syncingExternalRef = useRef(false);
 
   onChangeRef.current = onChange;
 
@@ -103,7 +104,7 @@ export function CodeEditor({
           ...historyKeymap,
         ]),
         EditorView.updateListener.of((update) => {
-          if (update.docChanged) {
+          if (update.docChanged && !syncingExternalRef.current) {
             onChangeRef.current(update.state.doc.toString());
           }
         }),
@@ -126,9 +127,14 @@ export function CodeEditor({
     if (!view) return;
     const current = view.state.doc.toString();
     if (current !== value) {
-      view.dispatch({
-        changes: { from: 0, to: current.length, insert: value },
-      });
+      syncingExternalRef.current = true;
+      try {
+        view.dispatch({
+          changes: { from: 0, to: current.length, insert: value },
+        });
+      } finally {
+        syncingExternalRef.current = false;
+      }
     }
   }, [value]);
 
@@ -161,25 +167,12 @@ export function CodeEditor({
     <div className="flex flex-col flex-1 min-h-0">
       <div className="editor-strip">
         <span>Python 3</span>
-        <button
-          type="button"
-          title="全选编辑器内的代码；Ctrl+A 在工作台用于运行"
-          className="cursor-pointer underline underline-offset-4 hover:text-white"
-          onClick={() => {
-            const view = viewRef.current;
-            if (!view) return;
-            view.focus();
-            selectAll(view);
-          }}
-        >
-          全选代码
-        </button>
         <span>{activeLine ? `正在执行第 ${activeLine} 行` : `共 ${value.split("\n").length} 行`}</span>
       </div>
       <div
         ref={containerRef}
         data-idle={value.trim().startsWith("#") && !value.trim().includes("\n")}
-        className="editor-frame flex-1 min-h-[290px] sm:min-h-[320px] rounded-b-lg overflow-hidden border-2 border-[#1E242B] bg-[#232A36]"
+        className="editor-frame flex-1 min-h-[290px] sm:min-h-[320px] rounded-b-lg overflow-hidden border-2 border-[#1E242B]"
       />
 
       {/* Mobile-only symbol keys (desktop users type freely with zero spoiler chips) */}

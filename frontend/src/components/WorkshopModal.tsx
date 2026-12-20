@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, Loader2, Wand2, X } from "lucide-react";
 import type { LevelSpec, WorkshopGenerateResponse, WorkshopTopic } from "../types/game";
 import { WORKSHOP_TOPIC_META } from "../lib/levels";
@@ -32,23 +32,47 @@ export function WorkshopModal({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [generated, setGenerated] = useState<WorkshopGenerateResponse | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     setGenerated(null);
     setError(null);
   }, [topic, difficulty, themeHint]);
 
+  useEffect(() => {
+    return () => {
+      abortRef.current?.abort();
+      abortRef.current = null;
+    };
+  }, []);
+
+  const handleClose = () => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    onClose();
+  };
+
   const handleGenerate = async () => {
+    abortRef.current?.abort();
+    const ctrl = new AbortController();
+    abortRef.current = ctrl;
+
     setLoading(true);
     setError(null);
     setGenerated(null);
     try {
-      const res = await generateWorkshopLevel(topic, difficulty, themeHint);
-      setGenerated(res);
+      const res = await generateWorkshopLevel(topic, difficulty, themeHint, ctrl.signal);
+      if (abortRef.current === ctrl) {
+        setGenerated(res);
+      }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "生成失败，请重试");
+      if ((err as Error).name !== "AbortError" && abortRef.current === ctrl) {
+        setError(err instanceof Error ? err.message : "生成失败，请重试");
+      }
     } finally {
-      setLoading(false);
+      if (abortRef.current === ctrl) {
+        setLoading(false);
+      }
     }
   };
 
@@ -58,7 +82,7 @@ export function WorkshopModal({
       aria-modal="true"
       aria-label="AI 动态加练工坊"
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget) handleClose();
       }}
       className="fixed inset-0 z-50 bg-[#1E242B]/55 backdrop-blur-[1px] flex items-center justify-center p-3"
     >
@@ -72,7 +96,7 @@ export function WorkshopModal({
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleClose}
             aria-label="关闭"
             className="p-1.5 rounded-lg hover:bg-[#EAE1CE] cursor-pointer"
           >
@@ -182,7 +206,7 @@ export function WorkshopModal({
               type="button"
               onClick={() => {
                 onLoadCustomLevel(generated.level, generated.source);
-                onClose();
+                handleClose();
               }}
               className="pixel-btn w-full py-2 bg-[#E89B2D] text-[#1E242B] font-extrabold text-xs cursor-pointer"
             >

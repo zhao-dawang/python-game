@@ -28,6 +28,7 @@ import type {
 import { CURRICULUM_LEVELS } from "./lib/levels";
 import {
   getMostFrequentErrorTopic,
+  isLastSaveFailed,
   loadProgress,
   recordMistakeTopic,
   saveDraftCode,
@@ -69,8 +70,9 @@ function resolveInitialLevel(progress: PlayerProgress): LevelSpec {
 
 export default function App({ disableAutoInitRunner = false }: AppProps) {
   const [progress, setProgress] = useState<PlayerProgress>(() => loadProgress());
-  const [saveFailed, setSaveFailed] = useState(false);
+  const [saveFailed, setSaveFailed] = useState<boolean>(() => isLastSaveFailed());
   useEffect(() => {
+    setSaveFailed(isLastSaveFailed());
     const onSaveStatus = (event: Event) => setSaveFailed((event as CustomEvent<boolean>).detail);
     window.addEventListener(SAVE_STATUS_EVENT, onSaveStatus);
     return () => window.removeEventListener(SAVE_STATUS_EVENT, onSaveStatus);
@@ -113,13 +115,20 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
 
   const runnerRef = useRef<PythonRunner | null>(null);
   const runSeqRef = useRef(0);
+  const codeVersionRef = useRef(0);
   const victoryShownForResultRef = useRef<RunResult | null>(null);
 
   useEffect(() => {
     if (isPages) return;
+    let cancelled = false;
     void fetchHealth()
-      .then(setHealth)
+      .then((info) => {
+        if (!cancelled) setHealth(info);
+      })
       .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
@@ -132,6 +141,7 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
     });
     void runner.init().catch(() => {});
     return () => {
+      runSeqRef.current += 1;
       unsub();
       runner.dispose();
       runnerRef.current = null;
@@ -147,7 +157,7 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
   // Trigger VictoryModal once when playback reaches final frame (works for 1x, 2x, and mid-run switch to instant)
   useEffect(() => {
     const res = playback.result;
-    if (!res || !res.passed) return;
+    if (!res || !res.passed || playback.isStale) return;
     const lastIdx = Math.max(0, res.frames.length - 1);
     if (
       playback.currentIndex >= lastIdx &&
@@ -157,7 +167,7 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
       playSfx("win", progress.soundEnabled);
       setVictoryOpen(true);
     }
-  }, [playback.result, playback.currentIndex, progress.soundEnabled]);
+  }, [playback.result, playback.currentIndex, playback.isStale, progress.soundEnabled]);
 
   // Playback timer & tactile SFX
   useEffect(() => {
@@ -218,11 +228,12 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
 
   const handleCodeChange = useCallback(
     (next: string) => {
-      resetRun();
+      codeVersionRef.current += 1;
       setCode(next);
+      dispatchPlayback({ type: "MARK_STALE" });
       setProgress((prev) => saveDraftCode(prev, activeLevel.id, next, customSource !== null));
     },
-    [activeLevel.id, customSource, resetRun]
+    [activeLevel.id, customSource]
   );
 
   const handleQuizReaction = useCallback(
@@ -239,13 +250,14 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
     if (isRunning || engineStatus !== "ready" || !runnerRef.current) return;
     resetRun();
     const seq = runSeqRef.current;
+    const startCodeVersion = codeVersionRef.current;
     const targetLevel = activeLevel;
     const targetIsCustom = customSource !== null;
     setIsRunning(true);
     setStagePanelOpen(true);
     try {
       const res: RunResult = await runnerRef.current.run(targetLevel, code, 4000);
-      if (seq !== runSeqRef.current) return;
+      if (seq !== runSeqRef.current || codeVersionRef.current !== startCodeVersion) return;
       victoryShownForResultRef.current = null;
       dispatchPlayback({ type: "LOAD_RESULT", result: res, autoPlay: true });
 
@@ -267,7 +279,7 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
         );
       }
     } catch (err) {
-      if (seq === runSeqRef.current) {
+      if (seq === runSeqRef.current && codeVersionRef.current === startCodeVersion) {
         setEngineError(err instanceof Error ? err.message : "Python 沙箱运行异常");
       }
     } finally {
@@ -283,7 +295,11 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
   };
 
   const handleResetCode = () => {
-    handleCodeChange(activeLevel.starterCode);
+    resetRun();
+    setCode(activeLevel.starterCode);
+    setProgress((prev) =>
+      saveDraftCode(prev, activeLevel.id, activeLevel.starterCode, customSource !== null)
+    );
   };
 
   const handleRetryEngine = () => {
@@ -299,7 +315,7 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
     }
   }, [anyModalOpen]);
 
-  // Handle run shortcuts once, before CodeMirror handles select-all.
+  // Handle run shortcuts (Ctrl/Cmd+Enter, Alt+A) and Escape for modals.
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -324,9 +340,17 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
           return;
         }
       }
-      if (anyModalOpen || e.isComposing || e.metaKey || e.shiftKey) return;
-      const runKey = e.code === "KeyA" || e.key.toLowerCase() === "a";
-      if (!runKey || e.altKey === e.ctrlKey) return;
+      if (anyModalOpen || e.isComposing || e.shiftKey) return;
+      const isCtrlOrCmdEnter =
+        (e.key === "Enter" || e.code === "Enter" || e.code === "NumpadEnter") &&
+        (e.ctrlKey || e.metaKey) &&
+        !e.altKey;
+      const isAltA =
+        (e.code === "KeyA" || e.key.toLowerCase() === "a") &&
+        e.altKey &&
+        !e.ctrlKey &&
+        !e.metaKey;
+      if (!isCtrlOrCmdEnter && !isAltA) return;
       const target = e.target;
       if (
         target instanceof HTMLElement &&
@@ -356,19 +380,21 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
     ? playback.result.checks.find((check) => !check.passed && check.feedback)
     : undefined;
   const activeExecLine =
-    playback.result && currentFrame && playback.currentIndex > 0 ? currentFrame.line : null;
+    playback.result && !playback.isStale && currentFrame && playback.currentIndex > 0
+      ? currentFrame.line
+      : null;
 
   return (
     <div className="min-h-screen flex flex-col">
       {/* Compact Retro HUD Top Bar */}
-      <header className="cockpit sticky top-0 z-30 bg-[#FFFDF8]/95 backdrop-blur border-b-2 border-[#1E242B] px-3 py-2">
-        <div className="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-lg border-2 border-[#1E242B] bg-[#1F9D8B] flex items-center justify-center shadow-[2px_2px_0_#1E242B] shrink-0">
+      <header className="cockpit sticky top-0 z-30 border-b-2 border-[#1E242B]">
+        <div className="cockpit-inner max-w-[1440px] mx-auto flex flex-wrap items-center gap-2">
+          <div className="cockpit-brand flex items-center gap-2.5 min-w-0">
+            <div className="cockpit-logo w-8 h-8 rounded-lg border-2 border-[#1E242B] flex items-center justify-center shrink-0">
               <Orbit className="w-5 h-5 text-[#FFFDF8]" />
             </div>
             <div className="flex items-center gap-2 min-w-0">
-              <span className="game-brand font-black text-base tracking-tight truncate text-white">
+              <span className="game-brand font-black tracking-tight truncate text-white">
                 星核工坊 · PyBot Quest
               </span>
               {engineStatus === "ready" ? (
@@ -378,9 +404,14 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
                   className="w-2 h-2 rounded-full bg-[#1F9D8B] shrink-0"
                 />
               ) : engineStatus === "error" ? (
-                <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-[#DC5342]/15 text-[#DC5342] shrink-0">
+                <button
+                  type="button"
+                  onClick={handleRetryEngine}
+                  title="点击重试加载 Python 沙箱"
+                  className="text-[11px] font-bold px-2 py-0.5 rounded bg-[#FDE2DF] text-[#991B1B] border border-[#DC5342]/40 hover:bg-[#FBCBC6] shrink-0 cursor-pointer"
+                >
                   沙箱异常
-                </span>
+                </button>
               ) : (
                 <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-[#FDECC8] text-[#7D4E09] shrink-0">
                   预热中...
@@ -393,7 +424,7 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
           <button
             type="button"
             onClick={() => setLevelModalOpen(true)}
-            className="mission-select pixel-btn px-3 py-1 bg-[#FDECC8] text-xs font-extrabold flex items-center gap-1.5 cursor-pointer"
+            className="mission-select pixel-btn px-3 py-1 font-extrabold flex items-center gap-1.5 cursor-pointer"
           >
             <ListChecks className="w-3.5 h-3.5 text-[#1E242B]" />
             <span>
@@ -404,11 +435,11 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
           </button>
 
           {/* Right Action Controls */}
-          <div className="cockpit-actions flex items-center gap-1.5">
+          <div className="cockpit-actions flex items-center">
             <button
               type="button"
               onClick={openWorkshop}
-              className="pixel-btn px-2.5 py-1 bg-[#1F9D8B] text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
+              className="workshop-btn pixel-btn text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
             >
               <Wand2 className="w-3.5 h-3.5" />
               <span>{isPages ? "魔搭加练 ↗" : "AI 加练工坊"}</span>
@@ -416,7 +447,7 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
             <button
               type="button"
               onClick={() => setSkillTreeOpen(true)}
-              className="pixel-btn px-2.5 py-1 bg-[#FFFDF8] text-xs font-bold flex items-center gap-1 cursor-pointer"
+              className="pixel-btn bg-[#FFFDF8] text-xs font-bold flex items-center gap-1 cursor-pointer"
             >
               <Award className="w-3.5 h-3.5 text-[#E89B2D]" />
               <span className="hidden md:inline">能力图谱</span>
@@ -431,7 +462,7 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
               onClick={() =>
                 setProgress((prev) => setSoundPreference(prev, !prev.soundEnabled))
               }
-              className="pixel-btn p-1.5 bg-[#FFFDF8] cursor-pointer"
+              className="sound-btn pixel-btn bg-[#FFFDF8] cursor-pointer"
             >
               {progress.soundEnabled ? (
                 <Volume2 className="w-4 h-4" />
@@ -495,7 +526,7 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
           >
             <div className="flex flex-col items-stretch gap-2 pb-2 border-b border-[#1E242B]/15 sm:flex-row sm:items-start">
               <div className="min-w-0 sm:flex-1">
-                <h1 className="text-lg font-black leading-snug text-[#1E242B]">
+                <h1 className="font-black leading-snug">
                   {customSource ? "AI 加练" : activeLevel.id} · {activeLevel.title}
                 </h1>
                 <p className="text-sm text-[#3C444F] mt-0.5 leading-relaxed">
@@ -514,13 +545,13 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
                 <button
                   type="button"
                   disabled={isRunning || engineStatus !== "ready"}
-                  aria-keyshortcuts="Control+A Alt+A"
-                  title="运行代码（Ctrl+A 或 Alt+A）；请用「全选代码」选择整段"
+                  aria-keyshortcuts="Control+Enter Meta+Enter Alt+A"
+                  title="运行代码（Ctrl+Enter 或 Alt+A）"
                   onClick={() => void handleRun()}
-                  className="launch pixel-btn px-4 py-1.5 bg-[#E89B2D] text-[#1E242B] text-sm font-black flex items-center gap-1.5 cursor-pointer"
+                  className="launch pixel-btn text-[#1E242B] text-sm font-black flex items-center gap-1.5 cursor-pointer"
                 >
                   <Play className="w-4 h-4 fill-current" />
-                  {isRunning ? "执行中..." : "运行 (Ctrl+A)"}
+                  {isRunning ? "执行中..." : "运行 (Ctrl+Enter)"}
                 </button>
               </div>
             </div>
@@ -667,7 +698,7 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
             <button
               type="button"
               onClick={() => setStagePanelOpen((v) => !v)}
-              className="w-full flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 bg-[#EAE1CE] hover:bg-[#E1D5BC] border-b-2 border-[#1E242B]/15 text-left cursor-pointer"
+              className="stage-toggle w-full flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 border-b-2 border-[#1E242B]/15 text-left cursor-pointer"
             >
               <div className="flex items-center gap-2 min-w-0">
                 <span className="stage-title font-black text-sm">星核舞台</span>
@@ -689,7 +720,7 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
                   </span>
                 )}
               </div>
-              <span className="text-xs font-bold text-[#555E6B] flex items-center gap-1 shrink-0">
+              <span className="text-xs font-bold flex items-center gap-1 shrink-0">
                 {stagePanelOpen ? "收起" : "展开"}
                 {stagePanelOpen ? (
                   <ChevronUp className="w-4 h-4" />
@@ -755,11 +786,7 @@ export default function App({ disableAutoInitRunner = false }: AppProps) {
                     </button>
                     <button
                       type="button"
-                      onClick={() => {
-                        dispatchPlayback({ type: "RESET" });
-                        setRobotMood("idle");
-                        setRobotSpeech(null);
-                      }}
+                      onClick={resetRun}
                       aria-label="复位舞台"
                       className="pixel-btn p-1 bg-[#F6F1E7] cursor-pointer"
                     >

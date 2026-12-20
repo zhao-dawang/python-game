@@ -157,11 +157,6 @@ class MentorService:
     async def _stream_online(
         self, req: MentorHintRequest, reference_solution: str
     ) -> AsyncIterator[str]:
-        client = AsyncOpenAI(
-            api_key=self.settings.ai_api_key,
-            base_url=self.settings.ai_base_url,
-            timeout=25.0,
-        )
         tier_rule = {
             1: "只给大方向思路与 1 个引导性小问题，禁止出现本关完整代码。",
             2: "明确指出玩家代码可能的错误行或逻辑漏洞，用大白话翻译报错，但不直接给完整答案代码。",
@@ -184,23 +179,38 @@ class MentorService:
             f"玩家追问：{req.question or '请给我当前等级的引导提示'}\n"
         )
 
-        stream = await client.chat.completions.create(
-            model=self.settings.ai_model,
-            messages=[
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": user_payload},
-            ],
-            temperature=0.4,
-            max_tokens=320,
-            stream=True,
-        )
-
         collected: list[str] = []
-        async for chunk in stream:
-            delta = chunk.choices[0].delta.content if chunk.choices else None
-            if delta:
-                collected.append(delta)
+        async with AsyncOpenAI(
+            api_key=self.settings.ai_api_key,
+            base_url=self.settings.ai_base_url,
+            timeout=25.0,
+        ) as client:
+            stream = await client.chat.completions.create(
+                model=self.settings.ai_model,
+                messages=[
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_payload},
+                ],
+                temperature=0.4,
+                max_tokens=320,
+                stream=True,
+            )
 
-        safe_text = redact_spoiler_if_needed("".join(collected), reference_solution)
+            async for chunk in stream:
+                delta = chunk.choices[0].delta.content if chunk.choices else None
+                if delta:
+                    collected.append(delta)
+
+        full_text = "".join(collected)
+        if not full_text.strip():
+            fallback = (
+                "（在线模型暂时未返回有效内容，已自动切换为离线苏格拉底导师）\n\n"
+                + _build_offline_reply(req)
+            )
+            async for event in self._stream_text(fallback, mode="offline_fallback"):
+                yield event
+            return
+
+        safe_text = redact_spoiler_if_needed(full_text, reference_solution)
         async for event in self._stream_text(safe_text, mode="online"):
             yield event

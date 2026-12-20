@@ -16,12 +16,14 @@ let pyodidePromise: Promise<PyodideRuntime> | null = null;
 async function ensurePyodide(): Promise<PyodideRuntime> {
   if (!pyodidePromise) {
     pyodidePromise = (async () => {
-      const origin = self.location.origin + import.meta.env.BASE_URL.slice(0, -1);
-      const pyodideUrl = `${origin}/pyodide/pyodide.mjs`;
+      const base = (import.meta.env.BASE_URL || "/").replace(/\/?$/, "/");
+      const baseUrl = new URL(base, self.location.href);
+      const pyodideUrl = new URL("pyodide/pyodide.mjs", baseUrl).href;
+      const pyodideIndexUrl = new URL("pyodide/", baseUrl).href;
       const mod = (await import(/* @vite-ignore */ pyodideUrl)) as {
         loadPyodide: LoadPyodideFn;
       };
-      const py = await mod.loadPyodide({ indexURL: `${origin}/pyodide/` });
+      const py = await mod.loadPyodide({ indexURL: pyodideIndexUrl });
       // Load canonical sim_engine.py into Pyodide memory once
       py.globals.set("_SIM_ENGINE_SRC", simEngineSource);
       await py.runPythonAsync(`

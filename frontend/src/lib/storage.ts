@@ -106,6 +106,10 @@ export function loadProgress(): PlayerProgress {
 export const SAVE_STATUS_EVENT = "pybot-save-status";
 let lastSaveFailed = false;
 
+export function isLastSaveFailed(): boolean {
+  return lastSaveFailed;
+}
+
 export function persistProgress(progress: PlayerProgress): boolean {
   let failed = false;
   try {

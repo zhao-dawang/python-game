@@ -1558,11 +1558,11 @@
     "chapterTitle": "布尔与条件分支",
     "order": 14,
     "title": "多路分支：if / elif / else",
-    "story": "直路畅通就走直路；遇到挡板就从右边绕；遇到其他情况就停下求援。用 if / elif / else 选路线，修好故障节点。",
+    "story": "直路畅通就走直路；遇到挡板就从右边绕；遇到边界就停下求援。用 if / elif / else 选路线，修好故障节点。",
     "topic": "conditionals",
     "concepts": [
       "if / elif / else",
-      "按传感器选路线"
+      "front_is_wall()"
     ],
     "grid": {
       "width": 5,
@@ -1598,8 +1598,8 @@
       "beacons": []
     },
     "scenarioData": {},
-    "starterCode": "# 用 if front_is_clear() 检查直路，再用 elif scan()[\"front\"] == \"wall\" 判断挡板\n",
-    "referenceSolution": "if front_is_clear():\n    move(2)\n    turn_right()\n    move()\n    repair()\nelif scan()[\"front\"] == \"wall\":\n    turn_right()\n    move()\n    turn_left()\n    move(2)\n    repair()\nelse:\n    say(\"等待支援\")\n",
+    "starterCode": "# 用 if front_is_clear(): 检查直路，再用 elif front_is_wall(): 判断挡板，其余 else: 求援\n",
+    "referenceSolution": "if front_is_clear():\n    move(2)\n    turn_right()\n    move()\n    repair()\nelif front_is_wall():\n    turn_right()\n    move()\n    turn_left()\n    move(2)\n    repair()\nelse:\n    say(\"等待支援\")\n",
     "goals": [
       {
         "id": "g1",
@@ -1614,7 +1614,7 @@
     "syntaxCard": {
       "title": "if / elif / else（按顺序选一条路线）",
       "plainZh": "先判断 if；不成立才判断 elif；都不成立才走 else。只执行第一个命中的分支。",
-      "snippet": "if front_is_clear():\n    move()\nelif scan()[\"front\"] == \"wall\":\n    turn_right()\nelse:\n    say(\"等待支援\")"
+      "snippet": "if front_is_clear():\n    move()\nelif front_is_wall():\n    turn_right()\nelse:\n    say(\"等待支援\")"
     },
     "beat1Quiz": {
       "prompt": "猜一猜：x = 75 时，下面会打印哪一个等级？",
@@ -1629,7 +1629,7 @@
     },
     "beat2Debug": {
       "prompt": "找个茬：下面的 elif 为什么会报 SyntaxError（语法错误）？",
-      "buggyCode": "if front_is_clear():\n    move()\nelse:\n    say(\"等待支援\")\nelif scan()[\"front\"] == \"wall\":\n    turn_right()",
+      "buggyCode": "if front_is_clear():\n    move()\nelse:\n    say(\"等待支援\")\nelif front_is_wall():\n    turn_right()",
       "options": [
         "elif 必须放在 else 前面",
         "elif 后面不该写冒号",
@@ -1644,8 +1644,8 @@
         "zh": "检查正前方是否能走"
       },
       {
-        "code": "scan()[\"front\"]",
-        "zh": "读取前方格子类型；挡板是 wall"
+        "code": "front_is_wall()",
+        "zh": "检查正前方是不是挡板墙"
       },
       {
         "code": "turn_right() / turn_left()",
@@ -1657,19 +1657,19 @@
       }
     ],
     "offlineHints": {
-      "lv1": "先用 front_is_clear() 判断能否直走，再用 elif 检查前方是不是挡板；其余情况走 else。",
+      "lv1": "先用 front_is_clear() 判断能否直走，再用 elif front_is_wall(): 检查前方是不是挡板；其余情况（边界）走 else。",
       "lv2": "直路：东走 2 格、右转走 1 格。挡板：右转走 1 格、左转走 2 格。两条路线都在节点格上 repair()。",
-      "lv3": "if 检查直路，elif scan()[\"front\"] == \"wall\": 处理挡板，最后 else: 里用 say(\"等待支援\")。三个关键字竖直对齐，分支内缩进 4 格。"
+      "lv3": "if front_is_clear(): 检查直路，elif front_is_wall(): 处理挡板，最后 else: 里用 say(\"等待支援\")。三个关键字竖直对齐，分支内缩进 4 格。"
     },
     "aiMappingCard": {
       "title": "if / elif / else = 模型路由与离线兜底",
-      "gameCode": "if front_is_clear(): ...\nelif scan()[\"front\"] == \"wall\": ...\nelse: ...",
+      "gameCode": "if front_is_clear(): ...\nelif front_is_wall(): ...\nelse: ...",
       "realAiCode": "if mode == 'fast': use_flash()\nelif api_key: use_pro()\nelse: offline_demo()",
       "takeaway": "极速/深度模式切换、无 Key 降级离线，全靠清晰多路分支。"
     },
     "quickSnippets": [
       "if front_is_clear():",
-      "elif scan()[\"front\"] == \"wall\":",
+      "elif front_is_wall():",
       "else:",
       "repair()"
     ]
@@ -2617,7 +2617,7 @@
     "goals": [
       {
         "id": "g1",
-        "type": "stdout_json",
+        "type": "stdout_list",
         "expected": [85, 60],
         "label": "筛选并打印高能列表 [85, 60]"
       },
@@ -2860,7 +2860,7 @@
     "goals": [
       {
         "id": "g1",
-        "type": "stdout_json",
+        "type": "stdout_list",
         "expected": [95, 88],
         "label": "降序切片输出 Top-2：[95, 88]"
       },
@@ -2983,7 +2983,7 @@
     "goals": [
       {
         "id": "g1",
-        "type": "stdout_json",
+        "type": "stdout_list",
         "expected": [72, 91, 60],
         "label": "推导式筛出并输出 [72, 91, 60]"
       },

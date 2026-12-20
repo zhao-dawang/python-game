@@ -1,6 +1,13 @@
+import time
 import pytest
 
-from app.engine.sim_engine import run_level, translate_python_error, validate_and_instrument_code
+from app.engine.sim_engine import (
+    _matches_list_output,
+    _parse_trailing_list,
+    run_level,
+    translate_python_error,
+    validate_and_instrument_code,
+)
 
 
 def _base_level(**overrides):
@@ -150,3 +157,101 @@ def test_error_translator_and_ast_badges():
     err = translate_python_error("KeyError", "'core'", 4)
     assert err["error_topic"] == "list_dict"
     assert "字典" in err["friendly_zh"]
+
+
+def test_front_is_wall_distinguishes_wall_clear_and_boundary():
+    # Facing wall at (2, 1)
+    wall_level = _base_level(
+        grid={"width": 4, "height": 3, "walls": [[2, 1]]},
+        botStart={"x": 1, "y": 1, "dir": "E", "energy": 100},
+        entities={},
+        goals=[{"id": "g1", "type": "stdout_contains", "substring": "WALL", "label": "检测到墙"}],
+    )
+    code = (
+        "if front_is_clear():\n    print('CLEAR')\n"
+        "elif front_is_wall():\n    print('WALL')\n"
+        "else:\n    print('EDGE')\n"
+    )
+    assert run_level(wall_level, code)["passed"] is True
+
+    # Facing boundary at x=3 facing East
+    edge_level = _base_level(
+        grid={"width": 4, "height": 3, "walls": [[2, 1]]},
+        botStart={"x": 3, "y": 1, "dir": "E", "energy": 100},
+        entities={},
+        goals=[{"id": "g1", "type": "stdout_contains", "substring": "EDGE", "label": "检测到边界"}],
+    )
+    assert run_level(edge_level, code)["passed"] is True
+
+
+def test_stdout_list_accepts_python_string_lists_and_rejects_bool_int_confusion():
+    str_list_level = _base_level(
+        entities={},
+        goals=[{"id": "g1", "type": "stdout_list", "expected": ["a", "b"], "label": "打印字符串列表"}],
+    )
+    assert run_level(str_list_level, "print(['a', 'b'])")["passed"] is True
+    assert run_level(str_list_level, "print('结果:', ['a', 'b'])")["passed"] is True
+    assert run_level(str_list_level, "print(['b', 'a'])")["passed"] is False
+
+    int_list_level = _base_level(
+        entities={},
+        goals=[{"id": "g1", "type": "stdout_list", "expected": [1, 0], "label": "打印数字列表"}],
+    )
+    assert run_level(int_list_level, "print([True, False])")["passed"] is False
+    assert run_level(int_list_level, "print([1, 0])")["passed"] is True
+
+
+def test_parse_trailing_list_avoids_quadratic_dos_and_handles_multiline():
+    pathological = "[" * 15000 + "]"
+    t0 = time.perf_counter()
+    assert _parse_trailing_list(pathological) is None
+    elapsed = time.perf_counter() - t0
+    assert elapsed < 0.25, f"_parse_trailing_list took too long: {elapsed:.3f}s"
+
+    many_lines = ["[" * 500] * 30 + ["]"]
+    t1 = time.perf_counter()
+    assert _matches_list_output(many_lines, [1, 2]) is False
+    assert (time.perf_counter() - t1) < 0.25
+
+    # Pretty-printed multiline list still passes when whole output starts with '['
+    assert _matches_list_output(["[", "  1,", "  2", "]"], [1, 2]) is True
+    # Outer list still prevents inner sub-list false match
+    assert _matches_list_output(["[1, [85, 60]]"], [85, 60]) is False
+
+
+def test_aug_assign_power_dos_is_blocked_while_safe_aug_power_works():
+    level = _base_level(
+        entities={},
+        goals=[{"id": "g1", "type": "stdout_contains", "substring": "8", "label": "输出 8"}],
+    )
+    ok_res = run_level(level, "x = 2\nx **= 3\nprint(x)\n")
+    assert ok_res["ok"] is True
+    assert ok_res["passed"] is True
+
+    for exploit in [
+        "x = 2\nx **= 2000\n",
+        "arr = [2]\narr[0] **= 2000\n",
+        "class Box:\n    def __init__(self):\n        self.v = 2\nb = Box()\nb.v **= 2000\n",
+        "x = 10 ** 7\nx **= 10\n",
+    ]:
+        res = run_level(level, exploit)
+        assert res["ok"] is False, f"Exploit unexpectedly succeeded: {exploit}"
+        assert res["error"]["type"] == "PyBotSecurityError"
+
+
+def test_stdout_list_and_json_goals_defend_against_missing_expected_key():
+    list_level = _base_level(
+        entities={},
+        goals=[{"id": "g1", "type": "stdout_list", "label": "缺 expected 的列表目标"}],
+    )
+    res_list = run_level(list_level, "print([1, 2])\n")
+    assert res_list["ok"] is True
+    assert res_list["passed"] is False
+
+    json_level = _base_level(
+        entities={},
+        goals=[{"id": "g1", "type": "stdout_json", "label": "缺 expected 的 JSON 目标"}],
+    )
+    res_json = run_level(json_level, 'print("null")\n')
+    assert res_json["ok"] is True
+    assert res_json["passed"] is False

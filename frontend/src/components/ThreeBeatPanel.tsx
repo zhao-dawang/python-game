@@ -132,7 +132,7 @@ export function ThreeBeatPanel({
                         onQuizReaction?.("confused", "唔…再看一眼？");
                       }
                     }}
-                    className={`answer-key w-full text-left px-3.5 py-2.5 rounded-lg border-2 text-sm cursor-pointer transition-colors ${cls}`}
+                    className={`answer-key w-full text-left px-3.5 py-2.5 rounded-lg border-2 text-sm cursor-pointer ${cls}`}
                   >
                     {opt}
                   </button>
@@ -205,7 +205,7 @@ export function ThreeBeatPanel({
                         onQuizReaction?.("confused", "坑不在这，再找找！");
                       }
                     }}
-                    className={`answer-key w-full text-left px-3.5 py-2.5 rounded-lg border-2 text-sm cursor-pointer transition-colors ${cls}`}
+                    className={`answer-key w-full text-left px-3.5 py-2.5 rounded-lg border-2 text-sm cursor-pointer ${cls}`}
                   >
                     {opt}
                   </button>
@@ -238,7 +238,7 @@ export function ThreeBeatPanel({
                   type="button"
                   onClick={() => {
                     setActiveBeat(3);
-                    onQuizReaction?.("happy", "写完按 Ctrl+A 运行！");
+                    onQuizReaction?.("happy", "写完按 Ctrl+Enter 运行！");
                   }}
                   className="pixel-btn px-4 py-2 bg-[#E89B2D] text-[#1E242B] text-sm font-black flex items-center gap-1.5 cursor-pointer"
                 >

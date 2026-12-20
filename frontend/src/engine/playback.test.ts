@@ -38,4 +38,28 @@ describe("playbackReducer", () => {
     s = playbackReducer(s, { type: "SET_SPEED", speed: "instant" });
     expect(s.speed).toBe("instant");
   });
+
+  it("MARK_STALE stops playback, lands on the final frame, keeps result, and clears on reload/reset", () => {
+    let s = playbackReducer(initialPlaybackState, { type: "LOAD_RESULT", result: mockResult, autoPlay: true });
+    expect(s.isPlaying).toBe(true);
+    expect(s.isStale).toBe(false);
+    expect(s.currentIndex).toBe(0);
+
+    s = playbackReducer(s, { type: "MARK_STALE" });
+    expect(s.isPlaying).toBe(false);
+    expect(s.isStale).toBe(true);
+    expect(s.result).toBe(mockResult);
+    expect(s.currentIndex).toBe(mockResult.frames.length - 1);
+
+    // Calling MARK_STALE again is a no-op returning the same state object
+    expect(playbackReducer(s, { type: "MARK_STALE" })).toBe(s);
+
+    // Next run or reset clears isStale
+    const reloaded = playbackReducer(s, { type: "LOAD_RESULT", result: mockResult, autoPlay: false });
+    expect(reloaded.isStale).toBe(false);
+
+    const reset = playbackReducer(s, { type: "RESET" });
+    expect(reset.isStale).toBe(false);
+    expect(reset.result).toBeNull();
+  });
 });

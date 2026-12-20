@@ -74,10 +74,10 @@ def test_online_rate_limit_blocks_excess_calls_and_exempts_offline(monkeypatch):
         )
         assert resp.status_code == 200
 
-    # 2. Online mode enforces 429 + Retry-After after 2 calls from the same IP
+    # 2. Online mode enforces 429 + Retry-After and ignores spoofed X-Forwarded-For by default
     monkeypatch.setattr(
         "app.main.get_settings",
-        lambda: Settings(ai_api_key="sk-fake-test-key"),
+        lambda: Settings(ai_api_key="sk-fake-test-key", trust_proxy_headers=False),
     )
 
     async def _fake_stream(_self, _req):
@@ -94,19 +94,88 @@ def test_online_rate_limit_blocks_excess_calls_and_exempts_offline(monkeypatch):
         "user_code": "print()",
         "hint_level": 1,
     }
-    for _ in range(2):
+    for fake_ip in ("198.51.100.1", "198.51.100.2"):
         ok_resp = client.post(
             "/api/mentor/hint",
             json=payload,
-            headers={"x-forwarded-for": "203.0.113.9"},
+            headers={"x-forwarded-for": fake_ip},
         )
         assert ok_resp.status_code == 200
 
+    # Rotating X-Forwarded-For cannot bypass quota when trust_proxy_headers is False
     blocked = client.post(
         "/api/mentor/hint",
         json=payload,
-        headers={"x-forwarded-for": "203.0.113.9"},
+        headers={"x-forwarded-for": "198.51.100.3"},
     )
     assert blocked.status_code == 429
     assert "Retry-After" in blocked.headers
     assert "每小时上限" in blocked.json()["detail"]
+
+
+def test_online_rate_limit_trusted_proxy_uses_rightmost_xff(monkeypatch):
+    tight_limiter = SlidingWindowRateLimiter(limit_per_hour=2)
+    monkeypatch.setattr("app.main.rate_limiter", tight_limiter)
+    monkeypatch.setattr(
+        "app.main.get_settings",
+        lambda: Settings(ai_api_key="sk-fake-test-key", trust_proxy_headers=True),
+    )
+
+    async def _fake_stream(_self, _req):
+        yield 'data: {"type": "delta", "content": "ok"}\n\n'
+        yield 'data: {"type": "done", "mode": "online"}\n\n'
+
+    monkeypatch.setattr("app.services.mentor.MentorService.stream_hint", _fake_stream)
+
+    payload = {
+        "level_id": "1-1",
+        "level_title": "测试",
+        "objective": "输出 Hello",
+        "concepts": ["print"],
+        "user_code": "print()",
+        "hint_level": 1,
+    }
+    # Client-spoofed left-side prefixes still map to rightmost proxy-appended IP 203.0.113.9
+    for spoofed_prefix in ("10.0.0.1", "10.0.0.2"):
+        resp = client.post(
+            "/api/mentor/hint",
+            json=payload,
+            headers={"x-forwarded-for": f"{spoofed_prefix}, 203.0.113.9"},
+        )
+        assert resp.status_code == 200
+
+    blocked = client.post(
+        "/api/mentor/hint",
+        json=payload,
+        headers={"x-forwarded-for": "10.0.0.3, 203.0.113.9"},
+    )
+    assert blocked.status_code == 429
+
+    # Distinct rightmost client IP gets its own quota bucket
+    other_ip = client.post(
+        "/api/mentor/hint",
+        json=payload,
+        headers={"x-forwarded-for": "10.0.0.3, 198.51.100.7"},
+    )
+    assert other_ip.status_code == 200
+
+
+def test_mentor_hint_enforces_field_length_limits():
+    base = {
+        "level_id": "1-1",
+        "level_title": "测试",
+        "objective": "输出 Hello",
+        "concepts": ["print"],
+        "user_code": "print()",
+        "hint_level": 1,
+    }
+    oversized_cases = [
+        {**base, "error_type": "E" * 81},
+        {**base, "error_message": "M" * 1001},
+        {**base, "concepts": [f"c{i}" for i in range(21)]},
+        {**base, "concepts": ["x" * 81]},
+        {**base, "offline_hints": {"lv1": "h" * 601, "lv2": "ok", "lv3": "ok"}},
+    ]
+    for bad_payload in oversized_cases:
+        resp = client.post("/api/mentor/hint", json=bad_payload)
+        assert resp.status_code == 422, f"Expected 422 for payload: {bad_payload.keys()}"

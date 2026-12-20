@@ -78,7 +78,7 @@ jobs:
   deploy-modelscope:
     name: Deploy free ModelScope Studio
     needs: [backend-test, frontend-check]
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    if: github.repository == 'zhao-dawang/python-game' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     concurrency: modelscope
@@ -96,7 +96,7 @@ jobs:
           STUDIO: zyynoah/Python-Game
         shell: bash
         run: |
-          set -eu
+          set -euo pipefail
           current=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
           if [[ "$current" != "$GITHUB_SHA" ]]; then
             echo "Newer main commit available, skipping this revision."
@@ -105,30 +105,56 @@ jobs:
           : "${MS_TOKEN:?Configure MODELSCOPE_TOKEN in Actions secrets}"
           api="https://modelscope.cn/openapi/v1/studios/$STUDIO"
           remote="https://www.modelscope.cn/studios/$STUDIO.git"
+          cred_helper='!f() { printf "%s\n" "username=oauth2"; printf "password=%s\n" "$MS_TOKEN"; }; f'
           studio_info() {
-            curl -fsS --max-time 30 --retry 2 "$api" |
+            curl -fsS --max-time 30 --retry 2 -H "Authorization: Bearer $MS_TOKEN" "$api" |
               jq -e '.data | select(.hardware == "platform/2v-cpu-8g-mem" and .sdk_type == "docker")'
           }
+          studio_fields() {
+            jq -r '[.status, .runtime.created_at, (.updated_at // .gmt_modified)] | map(if . == null then "" else tostring end) | join("|")' <<< "$1"
+          }
           before=$(studio_info)
-          created=$(jq -r '.runtime.created_at' <<< "$before")
+          before_fields=$(studio_fields "$before")
+          IFS='|' read -r before_status created _ <<< "$before_fields"
 
-          git -c credential.helper='!f() { echo username=oauth2; echo "password=$MS_TOKEN"; }; f' \
-            push "$remote" HEAD:refs/heads/master
-          revision=$(git ls-remote "$remote" refs/heads/master | cut -f1)
+          git -c credential.helper="$cred_helper" push "$remote" HEAD:refs/heads/master
+          revision=$(git -c credential.helper="$cred_helper" ls-remote "$remote" refs/heads/master | cut -f1)
           test "$revision" = "$GITHUB_SHA"
 
           curl -fsS --max-time 60 -X POST -H "Authorization: Bearer $MS_TOKEN" "$api/deploy" |
             jq -e '.success == true' > /dev/null
+          saw_transition=0
           for attempt in {1..60}; do
             sleep 20
             info=$(studio_info) || continue
-            status=$(jq -r '.status' <<< "$info")
-            started=$(jq -r '.runtime.created_at' <<< "$info")
-            echo "$STUDIO: $status ($started)"
-            if [[ "$status" == Running && "$started" != null && "$started" != "$created" ]]; then
+            fields=$(studio_fields "$info") || continue
+            IFS='|' read -r status started updated <<< "$fields"
+            echo "$STUDIO: $status ($started${updated:+, updated=$updated})"
+            if [[ "$status" == "Running" && -n "$started" && "$started" != "$created" ]]; then
               echo "Deployed $GITHUB_SHA to $STUDIO"
               exit 0
             fi
+            case "$status" in
+              Stopped|STOPPED)
+                # Hibernated free studios start in Stopped; allow an extended cold-start grace window
+                # until we observe a non-terminal transition or a new runtime instance.
+                if [[ "$saw_transition" -eq 1 || "$started" != "$created" || "$status" != "$before_status" || "$attempt" -ge 15 ]]; then
+                  echo "::error::ModelScope deployment entered terminal stopped state: $status ($started)"
+                  exit 1
+                fi
+                ;;
+              *Failed|*FAILED|Failed|*Error|*ERROR)
+                if [[ "$saw_transition" -eq 1 || "$started" != "$created" || "$status" != "$before_status" || "$attempt" -ge 6 ]]; then
+                  echo "::error::ModelScope deployment entered terminal failure state: $status ($started)"
+                  exit 1
+                fi
+                ;;
+              *)
+                if [[ -n "$status" && ( "$status" != "$before_status" || "$started" != "$created" ) ]]; then
+                  saw_transition=1
+                fi
+                ;;
+            esac
           done
           echo "::error::New running instance not confirmed. Check ModelScope build logs."
           exit 1

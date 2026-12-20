@@ -106,11 +106,13 @@ export async function streamMentorHint(
 export async function generateWorkshopLevel(
   topic: WorkshopTopic,
   difficulty: "easy" | "normal",
-  themeHint?: string
+  themeHint?: string,
+  signal?: AbortSignal
 ): Promise<WorkshopGenerateResponse> {
   const resp = await fetch("/api/workshop/generate", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
+    signal,
     body: JSON.stringify({
       topic,
       difficulty,

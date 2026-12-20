@@ -52,7 +52,13 @@ export function PixelStage({
   const botEnergy = currentFrame?.bot.energy ?? level.botStart.energy;
   const botAction = currentFrame?.action ?? "start";
 
-  const crates = (level.scenarioData?.crates as { id: string; item?: string; qty?: unknown }[] | undefined) ?? [];
+  const rawCrates = level.scenarioData?.crates;
+  const crates = Array.isArray(rawCrates)
+    ? rawCrates.filter(
+        (c): c is { id: string; item?: string; qty?: unknown } =>
+          Boolean(c) && typeof c === "object" && typeof (c as { id?: unknown }).id === "string"
+      )
+    : [];
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -350,7 +356,7 @@ export function PixelStage({
         <canvas
           ref={canvasRef}
           aria-label="PyBot 像素工坊舞台"
-          className="board relative rounded-lg border-2 border-[#1E242B] shadow-[3px_3px_0_#1E242B] w-full h-auto block"
+          className="board relative rounded-lg border-2 border-[#1E242B] w-full h-auto block"
         />
       </div>
 

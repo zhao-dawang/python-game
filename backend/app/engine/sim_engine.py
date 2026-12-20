@@ -292,7 +292,7 @@ class _SafetyAndBadgeVisitor(ast.NodeVisitor):
 
 
 class _LoopTickInstrumenter(ast.NodeTransformer):
-    """Injects loop/comprehension tick guards and wraps `**` to block CPU/RAM DoS."""
+    """Injects loop/comprehension tick guards and wraps `**` / `**=` to block CPU/RAM DoS."""
 
     def _make_tick_stmt(self, lineno: int) -> ast.Expr:
         call = ast.Expr(
@@ -358,6 +358,24 @@ class _LoopTickInstrumenter(ast.NodeTransformer):
                     func=ast.Name(id="_pybot_pow", ctx=ast.Load()),
                     args=[node.left, node.right],
                     keywords=[],
+                ),
+                node,
+            )
+        return node
+
+    def visit_AugAssign(self, node: ast.AugAssign) -> ast.AST:
+        self.generic_visit(node)
+        if isinstance(node.op, ast.Pow):
+            load_target = copy.deepcopy(node.target)
+            load_target.ctx = ast.Load()
+            return ast.copy_location(
+                ast.Assign(
+                    targets=[node.target],
+                    value=ast.Call(
+                        func=ast.Name(id="_pybot_pow", ctx=ast.Load()),
+                        args=[load_target, node.value],
+                        keywords=[],
+                    ),
                 ),
                 node,
             )
@@ -657,6 +675,70 @@ def _contains_output(text: str, target: str) -> bool:
     return target in text
 
 
+def _same_typed_value(actual: Any, expected: Any) -> bool:
+    if type(actual) is not type(expected):
+        if isinstance(actual, bool) or isinstance(expected, bool):
+            return False
+        if isinstance(actual, (int, float)) and isinstance(expected, (int, float)):
+            return actual == expected
+        return False
+    if isinstance(actual, list):
+        return len(actual) == len(expected) and all(
+            _same_typed_value(a, b) for a, b in zip(actual, expected)
+        )
+    if isinstance(actual, dict):
+        return actual.keys() == expected.keys() and all(
+            _same_typed_value(actual[k], expected[k]) for k in expected
+        )
+    return actual == expected
+
+
+def _parse_list_literal(candidate: str) -> list[Any] | None:
+    for parser in (ast.literal_eval, json.loads):
+        try:
+            parsed = parser(candidate)
+        except (ValueError, SyntaxError, TypeError, RecursionError, MemoryError):
+            continue
+        if isinstance(parsed, list):
+            return parsed
+    return None
+
+
+def _parse_trailing_list(text: str, *, max_attempts: int = 16) -> list[Any] | None:
+    stripped = text.strip()
+    if not stripped.endswith("]"):
+        return None
+    # Scan '[' left-to-right (capped at max_attempts to prevent O(N^2) DoS) so an
+    # outer list like '[1, [85, 60]]' is parsed as a whole rather than falsely
+    # matching an inner sub-list, while prefixed prints such as '高能: [85, 60]'
+    # still extract the trailing list cleanly.
+    pos = stripped.find("[")
+    attempts = 0
+    while pos != -1 and attempts < max_attempts:
+        attempts += 1
+        parsed = _parse_list_literal(stripped[pos:])
+        if parsed is not None:
+            return parsed
+        pos = stripped.find("[", pos + 1)
+    return None
+
+
+def _matches_list_output(lines: list[str], expected: Any) -> bool:
+    if not isinstance(expected, list):
+        return False
+    for line in lines:
+        actual = _parse_trailing_list(line)
+        if actual is not None and _same_typed_value(actual, expected):
+            return True
+    if len(lines) > 1:
+        joined = "\n".join(lines).strip()
+        if joined.startswith("[") and joined.endswith("]"):
+            actual = _parse_list_literal(joined)
+            if actual is not None and _same_typed_value(actual, expected):
+                return True
+    return False
+
+
 def _matches_json_output(lines: list[str], expected: Any) -> bool:
     # Compare parsed values independent of indentation and key order. Keep true distinct from 1.
     expected_json = json.dumps(expected, sort_keys=True)
@@ -672,13 +754,18 @@ def _matches_json_output(lines: list[str], expected: Any) -> bool:
 
 def _goal_feedback(gtype: str, state: dict[str, Any]) -> str | None:
     """Explain observed results without regrading or exposing expected answers."""
-    if gtype in {"stdout_contains", "stdout_json"}:
+    if gtype in {"stdout_contains", "stdout_list", "stdout_json"}:
         lines = state["printed"]
         if not lines:
             return "没有 print() 输出。检查打印语句是否执行了。"
         last = lines[-1]
         shown = json.dumps(last[:64] + ("…" if len(last) > 64 else ""), ensure_ascii=False)
-        check = "检查 JSON 格式以及实际打印的值。" if gtype == "stdout_json" else "核对 print() 输出的内容。"
+        if gtype == "stdout_json":
+            check = "检查 JSON 格式以及实际打印的值。"
+        elif gtype == "stdout_list":
+            check = "请直接 print(...) 打印结果列表，并核对元素顺序和数值。"
+        else:
+            check = "核对 print() 输出的内容。"
         return f"最后一条输出：{shown}。{check}"
     if gtype == "collect_all":
         count = len(state["collected"])
@@ -760,8 +847,14 @@ def _evaluate_goals(
                 all_out = all_out.casefold()
                 substrings = [str(s).casefold() for s in substrings]
             passed = all(_contains_output(all_out, str(s)) for s in substrings)
+        elif gtype == "stdout_list":
+            passed = "expected" in goal and _matches_list_output(
+                state["printed"], goal.get("expected")
+            )
         elif gtype == "stdout_json":
-            passed = _matches_json_output(state["printed"], goal["expected"])
+            passed = "expected" in goal and _matches_json_output(
+                state["printed"], goal.get("expected")
+            )
         elif gtype == "say_exact":
             passed = str(goal.get("text", "")) in state["speeches"]
         elif gtype == "energy_min":
@@ -1001,6 +1094,11 @@ def run_level(
         dx, dy = DIR_DELTAS[state["bot"]["dir"]]
         nx, ny = state["bot"]["x"] + dx, state["bot"]["y"] + dy
         return _in_bounds(nx, ny) and (nx, ny) not in walls
+
+    def front_is_wall() -> bool:
+        dx, dy = DIR_DELTAS[state["bot"]["dir"]]
+        nx, ny = state["bot"]["x"] + dx, state["bot"]["y"] + dy
+        return _in_bounds(nx, ny) and (nx, ny) in walls
 
     def _tile_info(x: int, y: int) -> dict[str, Any]:
         if not _in_bounds(x, y):
@@ -1296,6 +1394,7 @@ def run_level(
         "turn_left": turn_left,
         "turn_right": turn_right,
         "front_is_clear": front_is_clear,
+        "front_is_wall": front_is_wall,
         "scan": scan,
         "scan_all": scan_all,
         "collect": collect,

@@ -5,7 +5,9 @@ import {
   defaultProgress,
   getMostFrequentErrorTopic,
   importProgressJson,
+  isLastSaveFailed,
   loadProgress,
+  persistProgress,
   recordMistakeTopic,
   saveDraftCode,
   saveLastLevelId,
@@ -91,5 +93,23 @@ describe("storage persistence and weak-topic tracker", () => {
     const replayed = saveLevelResult(loadProgress(), "3-4", 2, 8, false);
     expect(replayed.completed["3-4"].stars).toBe(3);
     expect(replayed.xp).toBe(previous.xp);
+  });
+
+  it("exposes isLastSaveFailed() in sync with localStorage write failures and recovery", () => {
+    expect(persistProgress(defaultProgress())).toBe(true);
+    expect(isLastSaveFailed()).toBe(false);
+
+    const spy = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("Full", "QuotaExceededError");
+    });
+    try {
+      expect(persistProgress(defaultProgress())).toBe(false);
+      expect(isLastSaveFailed()).toBe(true);
+    } finally {
+      spy.mockRestore();
+    }
+
+    expect(persistProgress(defaultProgress())).toBe(true);
+    expect(isLastSaveFailed()).toBe(false);
   });
 });

@@ -127,9 +127,9 @@ export function LevelSelector({
                           onSelect(lv);
                           onClose();
                         }}
-                        className={`level-tile min-w-0 text-left p-2.5 rounded-lg border-2 cursor-pointer transition-colors flex flex-col justify-between gap-1 ${
+                        className={`level-tile min-w-0 text-left p-2.5 rounded-lg border-2 cursor-pointer flex flex-col justify-between gap-1 ${
                           active
-                            ? "border-[#1E242B] bg-[#FDECC8] shadow-[2px_2px_0_#1E242B]"
+                            ? "border-[#213353] bg-[#ffe4a5]"
                             : "border-[#1E242B]/25 bg-white hover:border-[#1E242B]"
                         }`}
                       >

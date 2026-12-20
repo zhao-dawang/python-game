@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     ai_model: str = "deepseek-chat"
     port: int = 7860
     rate_limit_per_hour: int = 30
+    trust_proxy_headers: bool = False
 
     model_config = SettingsConfigDict(
         env_file=str(ROOT_DIR / ".env"),

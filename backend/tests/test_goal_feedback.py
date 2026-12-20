@@ -61,3 +61,22 @@ def test_feedback_other_examples_and_no_guess_when_execution_has_an_error():
     parse_error = run_level(LEVELS["1-1"], 'print("GO"')
     assert not parse_error["ok"] and parse_error["error"]["lineno"] == 1
     assert all("feedback" not in check for check in parse_error["checks"])
+
+
+def test_list_levels_give_python_list_feedback_without_mentioning_json():
+    for level_id in ("5-2", "5-4", "5-5"):
+        wrong = run_level(LEVELS[level_id], "print([1, 2])\nmove(2)\ncollect()")
+        assert wrong["ok"] and not wrong["passed"]
+        feedback = wrong["checks"][0]["feedback"]
+        assert "JSON" not in feedback.upper()
+        assert "列表" in feedback
+        assert '最后一条输出："[1, 2]"' in feedback
+
+    # Chapter 8 JSON level still keeps strict JSON feedback
+    wrong_json = run_level(
+        LEVELS["8-3"],
+        'move(2)\ncollect()\nprint({"bot": "PyBot", "ok": True, "count": 1})',
+    )
+    assert wrong_json["ok"] and not wrong_json["passed"]
+    json_feedback = wrong_json["checks"][1]["feedback"]
+    assert "JSON" in json_feedback

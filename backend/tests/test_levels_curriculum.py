@@ -60,7 +60,13 @@ def test_output_checks_compare_numbers_lists_and_json_by_value():
         assert not passes("1-3", wrong, 3)
     assert not passes("4-2", "150", 3)
     assert not passes("5-2", "[20, 85, 60, 15]")
+    assert not passes("5-2", "[60, 85]")
+    assert not passes("5-2", "[1, [85, 60]]")
+    assert not passes("5-2", "[850, 60]")
     assert passes("5-2", "[85,60]")
+    assert passes("5-2", "高能: [85, 60]")
+    assert passes("5-4", "Top-2: [95, 88]")
+    assert not passes("5-4", "[88, 95]")
     assert passes("8-3", '{"ok":true,"count":1,"bot":"PyBot"}')
     assert not passes("8-3", 'not JSON "ok": true')
     assert not passes("8-3", '{"ok":1,"count":1,"bot":"PyBot"}')
@@ -83,6 +89,10 @@ def test_level_3_4_rewards_a_complete_elif_chain_and_preserves_two_star_routes()
         level for level in json.loads(LEVELS_PATH.read_text(encoding="utf-8"))
         if level["id"] == "3-4"
     )
+    # Chapter 3 must not require Chapter 6 dict indexing like scan()["front"]
+    assert "scan()" not in json.dumps(level, ensure_ascii=False)
+    assert "front_is_wall()" in level["referenceSolution"]
+
     reference = level["referenceSolution"]
     detour = run_level(level, reference)
     assert detour["passed"] and detour["stars"] == 3
@@ -107,7 +117,7 @@ def test_level_3_4_rewards_a_complete_elif_chain_and_preserves_two_star_routes()
     assert run_level(level, reference.split("else:")[0])["stars"] == 2
     nested = (
         "if front_is_clear():\n    move()\nelse:\n"
-        "    if scan()[\"front\"] == \"wall\":\n"
+        "    if front_is_wall():\n"
         "        turn_right()\n        move()\n        turn_left()\n        move(2)\n        repair()\n"
         "    else:\n        say(\"等待支援\")\n"
     )
